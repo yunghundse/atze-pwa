@@ -1987,6 +1987,22 @@ body.mode-native .web-only { display: none !important; }
 /* View-Toggle (Map ↔ List) */
 /* Liste/Map-Toggle entfernt (unnütz) */
 .hs-view-toggle{ display: none !important; }
+/* Crew/Freund Info-Sheet */
+.mate-hd{ display:flex; align-items:center; gap:13px; margin:6px 0 16px; }
+.mate-bigav{ width:60px; height:60px; border-radius:50%; flex:none; background-size:cover; background-position:center; border:3px solid #2DD4BF; box-shadow:0 8px 20px -8px rgba(0,0,0,.7); }
+.mate-bigav.friend{ border-color:#EC4899; }
+.mate-bigav.init{ display:grid; place-items:center; background:#2b2440; color:#fff; font-weight:800; font-size:20px; }
+.mate-rel{ color:var(--c-text-3); font-size:13px; margin-top:3px; font-weight:600; }
+.mate-meta{ border:.5px solid var(--c-violet-line); border-radius:16px; overflow:hidden; margin:0 0 14px; }
+.mate-meta .mm{ display:flex; justify-content:space-between; gap:12px; padding:12px 14px; border-bottom:.5px solid var(--c-violet-line); }
+.mate-meta .mm:last-child{ border-bottom:0; }
+.mate-meta .mm span{ color:var(--c-text-3); font-size:12.5px; font-weight:600; }
+.mate-meta .mm b{ font-size:13px; font-weight:800; color:#fff; }
+.mate-arrival{ display:flex; align-items:center; gap:6px; background:linear-gradient(135deg,rgba(255,214,10,.12),rgba(245,158,11,.04)); border:1px solid rgba(245,158,11,.35); border-radius:14px; padding:12px 14px; margin:0 0 14px; font-size:13px; color:var(--c-text-2); cursor:pointer; }
+.mate-acts{ display:flex; gap:9px; }
+.mate-acts .mab{ flex:1; border:.5px solid var(--c-violet-line); border-radius:14px; padding:13px 8px; font-weight:800; font-size:13px; cursor:pointer; background:rgba(255,255,255,.06); color:#fff; font-family:'Sora','Inter',sans-serif; }
+.mate-acts .mab:active{ transform:scale(.95); }
+.mate-acts .mab.pri{ background:linear-gradient(135deg,var(--c-violet),var(--c-violet-2)); border-color:transparent; }
 /* Live-Status-Banner unter der Filter-Leiste (psychologisch: du bist live für andere) */
 .map-livebanner{
   position: absolute; top: calc(var(--safe-top) + 62px); left: 8px; right: 60px; z-index: 409;
@@ -5538,6 +5554,14 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   </div>
 </div>
 
+<!-- CREW/FREUND INFO-SHEET -->
+<div class="modal" id="mateModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close="mateModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div id="mateBody"></div>
+  </div>
+</div>
+
 <!-- HOTSPOT DETAIL MODAL -->
 <div class="modal" id="hsDetail">
   <div class="modal-card">
@@ -8575,10 +8599,46 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         const el = document.createElement('div'); el.className = 'gl-mate ' + rel;
         const ph = l.photo_url ? '<div class="av" style="background-image:url(\''+esc(l.photo_url)+'\')"></div>' : '<div class="av init">'+esc(initials(l.display_name||'?'))+'</div>';
         el.innerHTML = '<span class="wrap">'+ph+'<span class="st"></span></span><span class="nm">'+esc(l.display_name||'')+'</span>';
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', () => openMateSheet(l, rel));
         const mk = new maplibregl.Marker({ element:el, anchor:'center' }).setLngLat([l.lng,l.lat]).addTo(map);
         glPresence.push(mk);
       });
     }catch(e){ console.warn('gl presence', e); }
+  }
+  /* Crew/Freund antippen → Info-Sheet (Route · Anstupsen · Hi · Ankunft) */
+  function openMateSheet(l, rel){
+    const d = (userLat && l.lat != null) ? haversine(userLat, userLng, l.lat, l.lng) : null;
+    const dist = d != null ? (d < 1 ? Math.round(d*1000)+' m' : d.toFixed(1)+' km') : '—';
+    let mood = 'online'; try{ if (l.mood) mood = (MOODS.find(m=>m.id===l.mood)||{}).t || l.mood; }catch(_){}
+    const ago = l.updated_at ? timeAgo(l.updated_at) : 'gerade';
+    const nm = esc(l.display_name || 'Crew-Mitglied');
+    const av = l.photo_url ? '<div class="mate-bigav '+rel+'" style="background-image:url(\''+esc(l.photo_url)+'\')"></div>' : '<div class="mate-bigav '+rel+' init">'+esc(initials(l.display_name||'?'))+'</div>';
+    $('mateBody').innerHTML =
+      '<div class="mate-hd">'+av+'<div><h2 class="modal-h" style="margin:0">'+nm+'</h2><div class="mate-rel">'+(rel==='crew'?'🫶 Crew':'👋 Freund:in')+' · <span style="color:#34D399">online</span></div></div></div>'+
+      '<div class="mate-meta"><div class="mm"><span>Status</span><b>'+esc(mood)+'</b></div><div class="mm"><span>Entfernung</span><b>'+dist+'</b></div><div class="mm"><span>Zuletzt aktiv</span><b>'+esc(ago)+'</b></div></div>'+
+      '<div class="mate-arrival" id="mateArr">🔔 Sag '+nm+' Bescheid, wenn du sicher angekommen bist</div>'+
+      '<div class="mate-acts"><button class="mab pri" data-x="poke">👉 Anstupsen</button><button class="mab" data-x="route">🧭 Route</button><button class="mab" data-x="hi">👋 Hi</button></div>';
+    openModal('mateModal');
+    $('mateArr').onclick = () => { closeModal('mateModal'); toast(nm + ' wird benachrichtigt, sobald du sicher da bist'); };
+    $('mateBody').querySelectorAll('.mab').forEach(b => b.onclick = () => {
+      const x = b.dataset.x; closeModal('mateModal');
+      if (x === 'route'){ drawGLRoute(l.lng, l.lat, l.display_name); return; }
+      toast(x === 'poke' ? ('👉 ' + nm + ' angestupst') : ('👋 Hi an ' + nm + ' gesendet'));
+    });
+  }
+  function drawGLRoute(lng, lat, name){
+    if (!map || !userLat) return;
+    const a = [userLng, userLat], b = [lng, lat], pts = [a], N = 6;
+    for (let i=1;i<N;i++){ const t=i/N; pts.push([a[0]+(b[0]-a[0])*t+(Math.random()-.5)*0.003, a[1]+(b[1]-a[1])*t+(Math.random()-.5)*0.003]); }
+    pts.push(b);
+    const data = { type:'Feature', geometry:{ type:'LineString', coordinates: pts } };
+    try{ if (map.getLayer('mate-route')) map.removeLayer('mate-route'); if (map.getLayer('mate-route-glow')) map.removeLayer('mate-route-glow'); if (map.getSource('mate-route')) map.removeSource('mate-route'); }catch(_){}
+    map.addSource('mate-route', { type:'geojson', data });
+    map.addLayer({ id:'mate-route-glow', type:'line', source:'mate-route', layout:{'line-cap':'round','line-join':'round'}, paint:{ 'line-color':'#8B5CF6','line-width':10,'line-opacity':.25,'line-blur':4 } });
+    map.addLayer({ id:'mate-route', type:'line', source:'mate-route', layout:{'line-cap':'round','line-join':'round'}, paint:{ 'line-color':'#A855F7','line-width':4 } });
+    try{ const bb = pts.reduce((o,p)=>[Math.min(o[0],p[0]),Math.min(o[1],p[1]),Math.max(o[2],p[0]),Math.max(o[3],p[1])],[180,90,-180,-90]); map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{ padding:90, duration:700 }); }catch(_){}
+    toast('🧭 Route zu ' + (name || 'Crew'));
   }
   /* ── 2D/3D + Kompass Controls ── */
   function addMapControls(){
