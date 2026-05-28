@@ -6779,9 +6779,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<!-- MapLibre GL + Leaflet-Bridge: ersetzt die flachen Raster-Tiles durch Vektor-Basemap -->
+<!-- MapLibre GL: Karten-Tab läuft auf echtem MapLibre (Leaflet nur noch für cwMap/cdmMap/hmMap) -->
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <!-- Sprint 1.1: Code-Split — Konstanten + Helpers in Module ausgelagert -->
 <script src="src/utils.js"></script>
 <script src="src/fx.js"></script>
@@ -8484,6 +8483,46 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     document.getElementById('glCompass').onclick = () => map.easeTo({bearing:0,duration:500});
     map.on('rotate', () => { const n=document.querySelector('#glCompass .needle'); if(n) n.style.transform='rotate('+(-map.getBearing())+'deg)'; });
   }
+  /* Build 2: Heimweg-Linie auf MapLibre */
+  async function renderGLHomeway(){
+    if (!map) return;
+    try{ if (map.getLayer('crew-homeway')) map.removeLayer('crew-homeway'); }catch(_){}
+    try{ if (map.getSource('crew-homeway')) map.removeSource('crew-homeway'); }catch(_){}
+    if (window.__hwDest){ try{ window.__hwDest.remove(); }catch(_){} window.__hwDest = null; }
+    if (window.__hwBadge){ try{ window.__hwBadge.remove(); }catch(_){} window.__hwBadge = null; }
+    try{
+      const r = await sb.from('home_routes').select('dest_lat,dest_lng,started_at,expected_arrival_at,status')
+        .eq('user_id', user.id).eq('status','active').order('started_at',{ascending:false}).limit(1);
+      const row = r && r.data && r.data[0];
+      if (!row || !row.dest_lat || !row.dest_lng || !userLat) return;
+      map.addSource('crew-homeway', { type:'geojson', data:{ type:'Feature', geometry:{ type:'LineString', coordinates:[[userLng,userLat],[row.dest_lng,row.dest_lat]] } } });
+      map.addLayer({ id:'crew-homeway', type:'line', source:'crew-homeway', layout:{'line-cap':'round','line-join':'round'},
+        paint:{ 'line-color':'#28C878','line-width':4,'line-opacity':.9,'line-dasharray':[2,2] } });
+      const el = document.createElement('div'); el.className='hm-dest'; el.innerHTML = '<img class="emo3d" src="'+FX.house+'" alt=""/>';
+      window.__hwDest = new maplibregl.Marker({ element:el, anchor:'bottom' }).setLngLat([row.dest_lng,row.dest_lat]).addTo(map);
+      const distKm = haversine(userLat, userLng, row.dest_lat, row.dest_lng);
+      const exp = row.expected_arrival_at ? new Date(row.expected_arrival_at) : null;
+      const remMin = exp ? Math.max(0, Math.round((exp - Date.now())/60000)) : Math.round(distKm*12);
+      const b = document.createElement('div'); b.className='hm-badge';
+      b.innerHTML = '<img class="emo3d" src="'+FX.house+'" alt=""/><span class="hm-badge-time">'+remMin+' min</span><span class="hm-badge-dist">'+distKm.toFixed(1)+' km · noch unterwegs</span>';
+      const mapEl = document.getElementById('map'); if (mapEl) mapEl.appendChild(b); window.__hwBadge = b;
+    }catch(e){ console.warn('gl homeway', e); }
+  }
+  /* Build 2: Heatmap auf MapLibre */
+  function renderGLHeat(on){
+    if (!map) return;
+    try{ if (map.getLayer('crew-heat')) map.removeLayer('crew-heat'); }catch(_){}
+    try{ if (map.getSource('crew-heat')) map.removeSource('crew-heat'); }catch(_){}
+    if (!on) return;
+    const spots = (window._lastHsSpots || []).filter(s => s.lat != null && s.lng != null);
+    map.addSource('crew-heat', { type:'geojson', data:{ type:'FeatureCollection', features: spots.map(s => ({ type:'Feature', properties:{ w:(s.member_count||1) }, geometry:{ type:'Point', coordinates:[s.lng,s.lat] } })) } });
+    map.addLayer({ id:'crew-heat', type:'heatmap', source:'crew-heat',
+      paint:{ 'heatmap-weight':['interpolate',['linear'],['get','w'],0,0.3,20,1],
+        'heatmap-radius':['interpolate',['linear'],['zoom'],10,18,16,42],
+        'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',0.4,'#6366F1',0.7,'#8B5CF6',1,'#EC4899'],
+        'heatmap-opacity':0.75 } });
+  }
+
   function initMap(){
     if (map) { forceMapResize(); return; }
     if (typeof maplibregl === 'undefined') return;
@@ -8500,6 +8539,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       revealFog(lng, lat, 3);
       renderMeAvatar();
       renderGLPresence();
+      renderGLHomeway();
       addMapControls();
       forceMapResize();
     });
@@ -12420,7 +12460,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   $('mapModeToggle').addEventListener('click', () => {
     heatMode = !heatMode;
     $('mapModeToggle').classList.toggle('heat', heatMode);
-    loadHotspots();
+    if (window.__crewGL) renderGLHeat(heatMode); else loadHotspots();
   });
   /* Override loadHotspots um Cluster + Heatmap + 3D-Emoji-Pins zu nutzen */
   const _origLoad = loadHotspots;
