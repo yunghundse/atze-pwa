@@ -2290,8 +2290,25 @@ body.mode-native .web-only { display: none !important; }
   box-shadow: 0 12px 32px rgba(139,92,246,.5), 0 4px 12px rgba(0,0,0,.3);
   color: #fff;
 }
-.hs-fab svg{ width: 26px; height: 26px; }
+.hs-fab svg{ width: 26px; height: 26px; transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
 .hs-fab:active{ transform: scale(.92); }
+.hs-fab.open svg{ transform: rotate(135deg); }
+/* ===== Speed-Dial (Multi-Action) ===== */
+.hs-fab-scrim{ position: fixed; inset: 0; z-index: 1160; background: rgba(8,5,18,.55); opacity:0; pointer-events:none; transition:.25s; -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
+.hs-fab-scrim.show{ opacity:1; pointer-events:auto; }
+.hs-fab-actions{ position: absolute; right: 16px; bottom: calc(var(--nav-h) + var(--safe-bot) + 88px); z-index: 1181; display:flex; flex-direction:column; align-items:flex-end; gap:11px; pointer-events:none; }
+.hs-fab-act{ display:flex; align-items:center; gap:11px; border:0; background:transparent; cursor:pointer; opacity:0; transform:translateY(14px) scale(.85); transition:opacity .24s, transform .24s cubic-bezier(.22,1,.36,1); pointer-events:none; }
+.hs-fab-actions.open .hs-fab-act{ opacity:1; transform:none; pointer-events:auto; }
+.hs-fab-actions.open .hs-fab-act:nth-child(4){ transition-delay:.02s; }
+.hs-fab-actions.open .hs-fab-act:nth-child(3){ transition-delay:.06s; }
+.hs-fab-actions.open .hs-fab-act:nth-child(2){ transition-delay:.10s; }
+.hs-fab-actions.open .hs-fab-act:nth-child(1){ transition-delay:.14s; }
+.hs-fab-act .lbl{ background:rgba(15,15,28,.85); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border:.5px solid var(--c-violet-line); border-radius:12px; padding:9px 13px; font-weight:700; font-size:13.5px; color:#fff; box-shadow:0 8px 20px -8px rgba(0,0,0,.6); white-space:nowrap; }
+.hs-fab-act .ic{ width:48px; height:48px; border-radius:16px; display:grid; place-items:center; flex:none; font-size:23px; box-shadow:0 8px 20px -8px rgba(0,0,0,.6); }
+.hs-fab-act.sos .ic{ background:linear-gradient(135deg,#FF6B6B,#E03131); }
+.hs-fab-act.home .ic{ background:linear-gradient(135deg,#34D399,#10B981); }
+.hs-fab-act.checkin .ic{ background:linear-gradient(135deg,#8B5CF6,#6366F1); }
+.hs-fab-act.spot .ic{ background:linear-gradient(135deg,#FF9D6E,#F97A4D); }
 
 /* Map-State */
 .map-state{
@@ -5148,7 +5165,14 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       <button class="map-mode-toggle" id="mapModeToggle" aria-label="Heatmap toggle">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6" opacity=".5"/><circle cx="12" cy="12" r="9" opacity=".25"/></svg>
       </button>
-      <button class="hs-fab" id="hsFab" aria-label="Spot anlegen">
+      <div class="hs-fab-scrim" id="hsFabScrim"></div>
+      <div class="hs-fab-actions" id="hsFabActions">
+        <button class="hs-fab-act sos" data-a="sos"><span class="lbl">SOS · Hilfe holen</span><span class="ic">🆘</span></button>
+        <button class="hs-fab-act home" data-a="home"><span class="lbl">Heimweg starten</span><span class="ic">🏠</span></button>
+        <button class="hs-fab-act checkin" data-a="checkin"><span class="lbl">Check-in · Bin hier</span><span class="ic">✋</span></button>
+        <button class="hs-fab-act spot" data-a="spot"><span class="lbl">Spot anlegen</span><span class="ic">📍</span></button>
+      </div>
+      <button class="hs-fab" id="hsFab" aria-label="Aktionen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
       <div class="hs-list-view" id="hsListView" hidden>
@@ -9007,10 +9031,23 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     }
   });
 
-  $('hsFab').addEventListener('click', () => {
-    resetWizard();
-    openModal('hsWizard');
-  });
+  function toggleHsFab(open){
+    const acts = $('hsFabActions'); if(!acts) return;
+    const o = (open !== undefined) ? open : !acts.classList.contains('open');
+    $('hsFab').classList.toggle('open', o);
+    acts.classList.toggle('open', o);
+    $('hsFabScrim').classList.toggle('show', o);
+  }
+  $('hsFab').addEventListener('click', () => toggleHsFab());
+  $('hsFabScrim').addEventListener('click', () => toggleHsFab(false));
+  $$('.hs-fab-act').forEach(b => b.addEventListener('click', () => {
+    toggleHsFab(false);
+    const a = b.dataset.a;
+    if (a === 'spot'){ resetWizard(); openModal('hsWizard'); }
+    else if (a === 'sos'){ try{ openSosConfirm(); }catch(_){ if(typeof toast==='function') toast('SOS'); } }
+    else if (a === 'home'){ try{ (typeof startHomemodeWithSetup==='function' ? startHomemodeWithSetup : toggleHome)(); }catch(_){ if(typeof toast==='function') toast('Heimweg starten'); } }
+    else if (a === 'checkin'){ if(typeof toast==='function') toast('Check-in · du bist jetzt hier sichtbar'); }
+  }));
 
   /* ============= HOTSPOT DETAIL ============= */
   let dtIsMember = false, dtMembers = [], dtMessages = [];
