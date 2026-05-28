@@ -1975,7 +1975,30 @@ body.mode-native .web-only { display: none !important; }
 .hs-cluster span{ line-height: 1; }
 
 /* View-Toggle (Map ↔ List) */
-.hs-view-toggle{
+/* Liste/Map-Toggle entfernt (unnütz) */
+.hs-view-toggle{ display: none !important; }
+/* Live-Status-Banner unter der Filter-Leiste (psychologisch: du bist live für andere) */
+.map-livebanner{
+  position: absolute; top: calc(var(--safe-top) + 62px); left: 8px; right: 60px; z-index: 409;
+  display: flex; align-items: center; gap: 11px; text-align: left; cursor: pointer;
+  background: linear-gradient(135deg, rgba(40,200,120,.2), rgba(40,200,120,.05));
+  border: 1px solid rgba(40,200,120,.4); border-radius: 16px; padding: 9px 13px;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 26px -12px rgba(0,0,0,.7); color: #fff;
+}
+.map-livebanner:active{ transform: scale(.99); }
+.map-livebanner.off{ background: linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border-color: var(--c-violet-line); }
+.mlb-ic{ position: relative; width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; background: rgba(40,200,120,.22); }
+.map-livebanner.off .mlb-ic{ background: rgba(255,255,255,.08); }
+.mlb-dot{ width: 10px; height: 10px; border-radius: 50%; background: #28C878; }
+.map-livebanner.off .mlb-dot{ background: var(--c-text-3); }
+.mlb-pulse{ position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(40,200,120,.7); animation: mlbPulse 2s ease-out infinite; }
+.map-livebanner.off .mlb-pulse{ display: none; }
+@keyframes mlbPulse{ 0%{ transform: scale(.7); opacity: .8 } 70%{ transform: scale(1.5); opacity: 0 } 100%{ opacity: 0 } }
+.mlb-tx{ flex: 1; min-width: 0; }
+.mlb-tx b{ font-size: 13px; font-weight: 800; display: block; line-height: 1.15; font-family: 'Sora','Inter',sans-serif; }
+.mlb-tx span{ font-size: 11px; color: var(--c-text-2); }
+.mlb-cta{ font-size: 11.5px; font-weight: 800; color: var(--c-violet-3); flex: none; font-family: 'Sora','Inter',sans-serif; }
+.hs-view-toggle-HIDDEN{
   position: absolute;
   top: calc(var(--safe-top) + 60px);
   right: 12px;
@@ -5154,6 +5177,11 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     <section class="tab" id="tab-hotspots">
       <div id="map"></div>
       <div class="hs-bar" id="hsBar"></div>
+      <button class="map-livebanner" id="mapLiveBanner">
+        <span class="mlb-ic"><span class="mlb-pulse"></span><span class="mlb-dot"></span></span>
+        <span class="mlb-tx"><b id="mlbT">Du bist live</b><span id="mlbS">deine Crew sieht dich</span></span>
+        <span class="mlb-cta" id="mlbCta">Ändern</span>
+      </button>
       <div class="hs-view-toggle" id="hsViewToggle">
         <button class="hs-vt-btn on" data-vt="map" aria-label="Karte">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
@@ -8361,8 +8389,18 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       $('safeBtn').querySelector('span:last-child').textContent = 'Safe';
     }
     renderHomePriority();
+    updateMapLiveBanner();
+  }
+  function updateMapLiveBanner(){
+    const b = $('mapLiveBanner'); if (!b) return;
+    const on = !!(profile && profile.share_live_with_crew);
+    b.classList.toggle('off', !on);
+    const t = $('mlbT'), s = $('mlbS');
+    if (t) t.textContent = on ? 'Du bist live für deine Crew' : 'Geistmodus · unsichtbar';
+    if (s) s.textContent = on ? 'Crew + Safety-Circle sehen dich' : 'Niemand sieht deinen Standort';
   }
   $('liveBtn').addEventListener('click', toggleLive);
+  $('mapLiveBanner').addEventListener('click', toggleLive);
   $('safeBtn').addEventListener('click', () => homeOn ? toggleHome() : toast('Du bist sicher · Crew online'));
 
   /* ============= SOS ============= */
