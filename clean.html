@@ -2260,9 +2260,21 @@ body.mode-native .web-only { display: none !important; }
 .dt-partner-card.premium .dt-perk-chip{ background: rgba(255,214,10,.18); color: #FCD34D; }
 
 /* Filter-Bar */
+/* Top-Scrim: lässt die oberen Controls angedockt wirken statt mitten in der Karte */
+.map-top-scrim{ position: absolute; top: 0; left: 0; right: 0; height: 150px; z-index: 404; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,6,15,.7), rgba(8,6,15,.25) 55%, transparent); }
+/* „Für dich empfohlen" — unter Header, über den Filtern */
+.map-recos{ position: absolute; top: 8px; left: 0; right: 0; z-index: 410; display: flex; gap: 8px; overflow-x: auto; padding: 0 10px 2px; scrollbar-width: none; }
+.map-recos::-webkit-scrollbar{ display: none; }
+.map-recos:empty{ display: none; }
+.reco{ flex: 0 0 auto; display: flex; align-items: center; gap: 8px; background: rgba(15,15,28,.82); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: .5px solid var(--c-violet-line); border-radius: 14px; padding: 7px 12px 7px 7px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.7); cursor: pointer; }
+.reco .em{ width: 28px; height: 28px; border-radius: 9px; background: rgba(139,92,246,.2); display: grid; place-items: center; flex: none; }
+.reco .em img{ width: 17px; height: 17px; }
+.reco .t{ font-weight: 800; font-size: 12.5px; line-height: 1; font-family: 'Sora','Inter',sans-serif; }
+.reco .s{ font-size: 10.5px; color: var(--c-text-3); margin-top: 2px; }
 .hs-bar{
   position: absolute;
-  top: calc(var(--safe-top) + 8px);
+  top: 56px;
   left: 8px;
   right: 8px;
   z-index: 410;
@@ -2317,6 +2329,9 @@ body.mode-native .web-only { display: none !important; }
 .gl-c{ width:44px; height:44px; border-radius:14px; border:1px solid var(--c-violet-line); background:rgba(15,15,28,.82); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); color:var(--c-violet-3); display:grid; place-items:center; cursor:pointer; box-shadow:0 8px 20px -8px rgba(0,0,0,.6); }
 .gl-c:active{ transform:scale(.92); }
 .gl-c#glDim.on{ color:#fff; background:linear-gradient(135deg,#8B5CF6,#6366F1); border-color:transparent; }
+.gl-c#glGhost.on{ color:#fff; background:linear-gradient(135deg,#3A4A5C,#2b2440); border-color:transparent; box-shadow:0 0 0 3px rgba(255,255,255,.08); }
+.gl-area{ cursor: pointer; }
+.gl-area:active{ transform: scale(.96); }
 .hs-chip svg{ width: 13px; height: 13px; }
 .hs-chip.on{
   background: linear-gradient(135deg, var(--c-violet), var(--c-violet-2));
@@ -5210,12 +5225,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     <!-- HOTSPOTS / MAP -->
     <section class="tab" id="tab-hotspots">
       <div id="map"></div>
+      <div class="map-top-scrim"></div>
+      <div class="map-recos" id="mapRecos"></div>
       <div class="hs-bar" id="hsBar"></div>
-      <button class="map-livebanner" id="mapLiveBanner">
-        <span class="mlb-ic"><span class="mlb-pulse"></span><span class="mlb-dot"></span></span>
-        <span class="mlb-tx"><b id="mlbT">Du bist live</b><span id="mlbS">deine Crew sieht dich</span></span>
-        <span class="mlb-cta" id="mlbCta">Ändern</span>
-      </button>
       <div class="hs-view-toggle" id="hsViewToggle">
         <button class="hs-vt-btn on" data-vt="map" aria-label="Karte">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
@@ -5551,6 +5563,14 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       </div>
       <p class="auth-foot" style="margin-top:14px">Wir prüfen innerhalb 48h. Free = Standard-Sichtbarkeit · Verified = Blauer Haken + Öffnungszeiten · Premium = Highlight-Pin mit Logo + Crew-Rabatte.</p>
     </div>
+  </div>
+</div>
+
+<!-- ENTDECKT / WELT -->
+<div class="modal" id="discoverModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close="discoverModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div id="discoverBody"></div>
   </div>
 </div>
 
@@ -8434,15 +8454,11 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     updateMapLiveBanner();
   }
   function updateMapLiveBanner(){
-    const b = $('mapLiveBanner'); if (!b) return;
-    const on = !!(profile && profile.share_live_with_crew);
-    b.classList.toggle('off', !on);
-    const t = $('mlbT'), s = $('mlbS');
-    if (t) t.textContent = on ? 'Du bist live für deine Crew' : 'Geistmodus · unsichtbar';
-    if (s) s.textContent = on ? 'Crew + Safety-Circle sehen dich' : 'Niemand sieht deinen Standort';
+    /* spiegelt den Geistmodus-Button in der Karten-Spalte (on = unsichtbar) */
+    const g = $('glGhost'); if (!g) return;
+    g.classList.toggle('on', !(profile && profile.share_live_with_crew));
   }
   $('liveBtn').addEventListener('click', toggleLive);
-  $('mapLiveBanner').addEventListener('click', toggleLive);
   $('safeBtn').addEventListener('click', () => homeOn ? toggleHome() : toast('Du bist sicher · Crew online'));
 
   /* ============= SOS ============= */
@@ -8659,18 +8675,20 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   function addMapControls(){
     const host = document.getElementById('map'); if(!host || host.querySelector('.gl-ctrls')) return;
     const w = document.createElement('div'); w.className = 'gl-ctrls';
-    w.innerHTML = '<button class="gl-c" id="glCompass" aria-label="Norden"><svg class="needle" width="20" height="20" viewBox="0 0 24 24"><polygon points="12,3 8.5,12 12,10.5 15.5,12" fill="#FF5A5A"/><polygon points="12,21 8.5,12 12,13.5 15.5,12" fill="#cfc6e8"/></svg></button>' +
+    w.innerHTML = '<button class="gl-c" id="glGhost" aria-label="Geistmodus"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 0 1 6 0"/><path d="M5 21V9a7 7 0 0 1 14 0v12l-2.5-2-2.5 2-2.5-2-2.5 2L7 19z"/><line x1="9" y1="10" x2="9.01" y2="10"/><line x1="15" y1="10" x2="15.01" y2="10"/></svg></button>' +
       '<button class="gl-c" id="glDim" aria-label="2D/3D"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></button>' +
       '<button class="gl-c" id="glLocate" aria-label="Auf mich zentrieren"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>';
     host.appendChild(w);
     document.getElementById('glDim').onclick = () => { crewIs3d=!crewIs3d; document.getElementById('glDim').classList.toggle('on',crewIs3d); map.easeTo({pitch:crewIs3d?48:0,duration:600}); if(map.getLayer('crew-3d')) try{ map.setLayoutProperty('crew-3d','visibility',crewIs3d?'visible':'none'); }catch(_){}};
-    document.getElementById('glCompass').onclick = () => map.easeTo({bearing:0,duration:500});
+    document.getElementById('glGhost').onclick = () => { if (typeof toggleLive==='function') toggleLive(); };  /* Geistmodus an/aus */
     document.getElementById('glLocate').onclick = () => { if (userLat) map.easeTo({ center:[userLng, userLat], zoom:Math.max(map.getZoom(),15), duration:700 }); };
+    updateMapLiveBanner();
     map.on('rotate', () => { const n=document.querySelector('#glCompass .needle'); if(n) n.style.transform='rotate('+(-map.getBearing())+'deg)'; });
     /* Bereichs-Anzeige: % erkundet (Fog-of-War) */
     if (!host.querySelector('.gl-area')){
       const a = document.createElement('div'); a.className = 'gl-area'; a.id = 'glArea';
       a.innerHTML = '👣 <b id="glAreaPct">0%</b> entdeckt';
+      a.addEventListener('click', openDiscover);
       host.appendChild(a);
     }
     updateAreaPct();
@@ -8679,6 +8697,34 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     const el = document.getElementById('glAreaPct');
     if (!el || !FOG || !fogCells) return;
     el.textContent = Math.round(100 * fogCells.size / (FOG.cols * FOG.rows)) + '%';
+  }
+  /* „Für dich empfohlen" — Leiste unter dem Header, über den Filtern */
+  function renderMapRecos(){
+    const host = document.getElementById('mapRecos'); if (!host) return;
+    const spots = (window._lastHsSpots || []).filter(s => s.lat != null && s.lng != null);
+    if (!spots.length){ host.innerHTML = ''; return; }
+    const list = spots.map(s => ({ ...s, _d: (userLat ? haversine(userLat, userLng, s.lat, s.lng) : 0) })).sort((a,b) => a._d - b._d).slice(0, 8);
+    host.innerHTML = list.map(s => {
+      const dist = s.distance_km != null ? (s.distance_km < 1 ? Math.round(s.distance_km*1000)+' m' : s.distance_km.toFixed(1)+' km') : (s._d ? (s._d<1?Math.round(s._d*1000)+' m':s._d.toFixed(1)+' km') : 'in der Nähe');
+      return '<div class="reco"><span class="em"><img src="'+hsFx(s.kind, s.subcategory)+'" alt=""/></span><div><div class="t">'+esc(s.name || hsLabel(s.kind, s.subcategory) || 'Spot')+'</div><div class="s">'+dist+'</div></div></div>';
+    }).join('');
+    host.querySelectorAll('.reco').forEach((el, i) => el.addEventListener('click', () => openHotspotDetail(list[i])));
+  }
+  /* „Entdeckt" aufklappen: lokaler Fortschritt + Welt-Freischaltung (Snap-Style) */
+  function openDiscover(){
+    const total = FOG ? FOG.cols*FOG.rows : 1;
+    const done = fogCells ? fogCells.size : 0;
+    const pct = Math.round(100*done/total);
+    const ring = 2*Math.PI*46, off = ring*(1-pct/100);
+    $('discoverBody').innerHTML =
+      '<h2 class="modal-h" style="text-align:center;margin:6px 0 2px">Deine Entdeckung</h2>'+
+      '<p class="modal-sub" style="text-align:center">Lauf durch deine Stadt — jedes neue Gebiet schaltet sich frei.</p>'+
+      '<div style="display:grid;place-items:center;margin:14px 0"><div style="position:relative;width:120px;height:120px">'+
+        '<svg width="120" height="120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="46" stroke="rgba(255,255,255,.1)" stroke-width="9" fill="none"/><circle cx="60" cy="60" r="46" stroke="url(#dgrad)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="'+ring.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/><defs><linearGradient id="dgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs></svg>'+
+        '<div style="position:absolute;inset:0;display:grid;place-items:center;font-family:\'Sora\',sans-serif;font-weight:900;font-size:26px">'+pct+'%</div></div></div>'+
+      '<div class="detail-info" style="margin:0 0 14px"><div class="detail-stat"><span class="num">'+done+'</span><span class="lbl">Felder</span></div><div class="detail-stat"><span class="num">'+Math.max(0,Math.round(done/9))+'</span><span class="lbl">Gebiete</span></div><div class="detail-stat"><span class="num">'+(done>0?1:0)+'</span><span class="lbl">Länder</span></div></div>'+
+      '<p style="color:var(--c-text-2);font-size:14px;line-height:1.55;text-align:center;margin:0">🌍 Reise & erkunde neue Städte, um nach und nach die <b style="color:#fff">ganze Welt</b> freizuschalten — wie bei Snap Map.</p>';
+    openModal('discoverModal');
   }
   /* Build 2: Heimweg-Linie auf MapLibre */
   async function renderGLHomeway(){
@@ -8929,6 +8975,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       });
       const spots = (r && r.data) || [];
       window._lastHsSpots = spots;
+      renderMapRecos();
       /* MapLibre-Marker: alte entfernen, neue als HTML-Marker */
       mapMarkers.forEach(m => { try { m.remove(); } catch(e){} });
       mapMarkers = [];
