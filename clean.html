@@ -947,12 +947,12 @@ body.mode-native .web-only { display: none !important; }
   padding: 6px;
   width: calc(100% - 24px);
   max-width: 480px;
-  background: rgba(15,15,28,.92);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: .5px solid var(--c-violet-line);
-  border-radius: var(--r-5);
-  box-shadow: 0 12px 40px rgba(139,92,246,.2), inset 0 1px 0 rgba(139,92,246,.1);
+  background: rgba(15,11,28,.62);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 24px;
+  box-shadow: 0 18px 44px -14px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.08);
   z-index: 1100;
 }
 .nav-btn{
@@ -975,19 +975,17 @@ body.mode-native .web-only { display: none !important; }
   letter-spacing: .04em;
   text-transform: uppercase;
 }
-.nav-btn.active{
-  background: linear-gradient(135deg, rgba(139,92,246,.3), rgba(99,102,241,.12));
-  color: #fff;
-}
-.nav-btn.active::after{
+.nav-btn.active{ color: #fff; }
+.nav-btn.active::before{
   content: '';
   position: absolute;
-  bottom: 4px; left: 50%;
-  transform: translateX(-50%);
-  width: 4px; height: 4px;
-  background: var(--c-violet);
-  border-radius: 50%;
+  inset: 4px 6px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(139,92,246,.32), rgba(99,102,241,.18));
+  box-shadow: 0 6px 16px -8px rgba(139,92,246,.8);
+  z-index: -1;
 }
+.nav-btn.active svg{ color: var(--c-violet-3); }
 .nav-btn:active{ transform: scale(.92); }
 
 /* ============================================================
@@ -2245,6 +2243,26 @@ body.mode-native .web-only { display: none !important; }
   transition: transform .14s var(--ease);
 }
 .hs-chip:active{ transform: scale(.94); }
+/* ===== MapLibre v5: Me-Avatar, Crew/Freunde-Präsenz, 2D/3D + Kompass ===== */
+.gl-me{ position: relative; display: grid; place-items: center; pointer-events: none; }
+.gl-me::before{ content:''; position:absolute; width:48px; height:48px; border-radius:50%; border:2px solid rgba(139,92,246,.6); animation: glpulse 2.6s ease-out infinite; z-index:1; }
+@keyframes glpulse{ 0%{transform:scale(.9);opacity:.7} 70%{transform:scale(2.1);opacity:0} 100%{opacity:0} }
+.gl-me .av{ width:48px; height:48px; border-radius:50%; border:3px solid #fff; background-size:cover; background-position:center; box-shadow:0 0 0 4px rgba(139,92,246,.55),0 10px 22px -6px rgba(0,0,0,.85); z-index:2; }
+.gl-me .av.init{ display:grid; place-items:center; background:linear-gradient(135deg,#8B5CF6,#6366F1); color:#fff; font-weight:900; font-size:17px; }
+.gl-me .beam{ position:absolute; top:42px; width:72px; height:48px; background:radial-gradient(54% 100% at 50% 0%,rgba(139,92,246,.55),rgba(139,92,246,0) 72%); clip-path:polygon(50% 0,100% 100%,0 100%); filter:blur(2px); z-index:0; }
+.gl-me .lbl{ position:absolute; top:-23px; background:rgba(8,6,15,.84); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid rgba(168,140,255,.25); border-radius:100px; padding:4px 11px; font-weight:800; font-size:11px; white-space:nowrap; z-index:3; }
+.gl-me .lbl b{ color:#fff; } .gl-me .lbl span{ color:#34D399; font-weight:700; margin-left:5px; }
+.gl-mate{ cursor:pointer; display:grid; place-items:center; }
+.gl-mate .wrap{ position:relative; }
+.gl-mate .av{ width:42px; height:42px; border-radius:50%; border:3px solid #2DD4BF; background-size:cover; background-position:center; box-shadow:0 8px 18px -6px rgba(0,0,0,.7); }
+.gl-mate .av.init{ display:grid; place-items:center; background:#2b2440; color:#fff; font-weight:800; font-size:14px; }
+.gl-mate.friend .av{ border-color:#EC4899; }
+.gl-mate .st{ position:absolute; right:-1px; bottom:-1px; width:13px; height:13px; border-radius:50%; background:#34D399; border:2px solid #0A0A14; }
+.gl-mate .nm{ margin-top:5px; background:rgba(8,6,15,.8); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid rgba(168,140,255,.25); border-radius:100px; padding:3px 9px; font-weight:700; font-size:10.5px; white-space:nowrap; }
+.gl-ctrls{ position:absolute; right:12px; bottom:120px; z-index:500; display:flex; flex-direction:column; gap:10px; }
+.gl-c{ width:44px; height:44px; border-radius:14px; border:1px solid var(--c-violet-line); background:rgba(15,15,28,.82); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); color:var(--c-violet-3); display:grid; place-items:center; cursor:pointer; box-shadow:0 8px 20px -8px rgba(0,0,0,.6); }
+.gl-c:active{ transform:scale(.92); }
+.gl-c#glDim.on{ color:#fff; background:linear-gradient(135deg,#8B5CF6,#6366F1); border-color:transparent; }
 .hs-chip svg{ width: 13px; height: 13px; }
 .hs-chip.on{
   background: linear-gradient(135deg, var(--c-violet), var(--c-violet-2));
@@ -8368,18 +8386,24 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   /* ============= MAP ============= */
   function forceMapResize(){
     if (!map) return;
-    /* Mehrere Versuche mit aufsteigender Verzögerung — fixt invalidateSize-Race-Conditions */
-    [50, 150, 350, 700].forEach(d => setTimeout(() => { try { map.invalidateSize(); } catch(_){} }, d));
+    [60, 180, 400, 800, 1400].forEach(d => setTimeout(() => { try { map.resize(); } catch(_){} }, d));
   }
   /* ── Cosmic-Violet Vektor-Basemap (v4-Design) ──────────────────────────
      Bridge maplibre-gl-leaflet: rendert eine MapLibre-GL-Vektorkarte als
      Leaflet-Layer. Alle bestehenden Leaflet-Marker/Cluster/Heat/Popups
      liegen unverändert darüber. Bei fehlender Lib → Fallback auf Raster. */
   const CREW_MAP_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+  window.__crewGL = true;            /* Karten-Tab läuft jetzt auf echtem MapLibre (nicht Leaflet) */
+  let glColored = false, crewIs3d = false, FOG = null, fogCells = null;
+  let meGLMarker = null, glPresence = [];
+
   function recolorCrewBasemap(ml){
     let layers; try{ layers = (ml.getStyle().layers) || []; }catch(_){ return; }
+    if (glColored){ addExtrusion(ml); return; }
+    let firstSym;
     for (const ly of layers){
       const id = (ly.id||'').toLowerCase(), t = ly.type;
+      if (!firstSym && t === 'symbol') firstSym = ly.id;
       try{
         if (t === 'background') ml.setPaintProperty(ly.id, 'background-color', '#0F0A1F');
         else if (id.includes('water')) ml.setPaintProperty(ly.id, 'fill-color', '#0a0716');
@@ -8396,43 +8420,95 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         }
       }catch(_){}
     }
+    ml._firstSym = firstSym; glColored = true; addExtrusion(ml); ensureFog(ml);
   }
-  function addCrewBasemap(leafletMap){
-    /* Vektor-Basemap wenn Bridge + MapLibre da, sonst Raster-Fallback */
-    if (window.L && L.maplibreGL && window.maplibregl){
-      try{
-        const gl = L.maplibreGL({ style: CREW_MAP_STYLE, attribution: '&copy; OpenStreetMap, &copy; CARTO' }).addTo(leafletMap);
-        let colored = false;
-        const ml = gl.getMaplibreMap && gl.getMaplibreMap();
-        const tryColor = () => { if (!colored && ml && ml.isStyleLoaded && ml.isStyleLoaded()){ recolorCrewBasemap(ml); colored = true; } };
-        if (ml){ ml.on('load', tryColor); ml.on('styledata', tryColor); }
-        return;
-      }catch(e){ console.warn('crew basemap (gl) fail, fallback raster', e); }
-    }
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap, &copy; CARTO', subdomains: 'abcd', maxZoom: 20
-    }).addTo(leafletMap);
+  function addExtrusion(ml){
+    try{ if (ml.getLayer('crew-3d')) return; const src = ml.getStyle().sources;
+      const vk = Object.keys(src).find(k => src[k].type === 'vector'); if (!vk) return;
+      ml.addLayer({ id:'crew-3d', type:'fill-extrusion', source:vk, 'source-layer':'building', minzoom:14,
+        paint:{ 'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],['get','height'],0],0,'#1c1533',60,'#2a1f4a',160,'#3a2a63'],
+          'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.78 } }, ml._firstSym);
+      ml.setLayoutProperty('crew-3d','visibility', crewIs3d?'visible':'none');
+    }catch(_){}
+  }
+  /* ── Fog-of-War: Gitter um die Nutzerposition ── */
+  function initFog(lat,lng){ FOG = { lat0:lat-0.06, lat1:lat+0.06, lng0:lng-0.09, lng1:lng+0.09, cols:18, rows:16 }; fogCells = new Set(); }
+  function fogCell(lng,lat){ if(!FOG) return -1; const c=Math.floor((lng-FOG.lng0)/(FOG.lng1-FOG.lng0)*FOG.cols), r=Math.floor((lat-FOG.lat0)/(FOG.lat1-FOG.lat0)*FOG.rows); return (c<0||c>=FOG.cols||r<0||r>=FOG.rows)?-1:r*FOG.cols+c; }
+  function fogRing(cx,cy,rx,ry){ const a=[]; for(let k=0;k<=18;k++){ const t=k/18*2*Math.PI; a.push([cx+Math.cos(t)*rx, cy+Math.sin(t)*ry]); } return a.reverse(); }
+  function fogFeature(){ const W=FOG.lng0-0.06,E=FOG.lng1+0.06,S=FOG.lat0-0.06,N=FOG.lat1+0.06; const outer=[[W,S],[E,S],[E,N],[W,N],[W,S]];
+    const lw=(FOG.lng1-FOG.lng0)/FOG.cols, lh=(FOG.lat1-FOG.lat0)/FOG.rows;
+    const holes=[...fogCells].map(i=>{ const r=Math.floor(i/FOG.cols),c=i%FOG.cols; return fogRing(FOG.lng0+(c+0.5)*lw, FOG.lat0+(r+0.5)*lh, lw*0.9, lh*0.9); });
+    return { type:'Feature', geometry:{ type:'Polygon', coordinates:[outer,...holes] } };
+  }
+  function ensureFog(ml){ if(!FOG) return; if(!ml.getSource('crew-fog')){ ml.addSource('crew-fog',{type:'geojson',data:fogFeature()});
+      ml.addLayer({ id:'crew-fog', type:'fill', source:'crew-fog', paint:{ 'fill-color':'#0a0716','fill-opacity':0.5 } }, ml._firstSym); } else ml.getSource('crew-fog').setData(fogFeature()); }
+  function revealFog(lng,lat,rad){ if(!FOG) return; const ci=fogCell(lng,lat); if(ci<0) return; const cc=ci%FOG.cols, cr=Math.floor(ci/FOG.cols);
+    for(let dr=-rad;dr<=rad;dr++) for(let dc=-rad;dc<=rad;dc++){ const rr=cr+dr,c2=cc+dc; if(rr<0||rr>=FOG.rows||c2<0||c2>=FOG.cols) continue; fogCells.add(rr*FOG.cols+c2); } if(map) ensureFog(map); }
+
+  /* ── Me-Avatar + Crew/Freunde-Präsenz als MapLibre-Marker ── */
+  function renderMeAvatar(){
+    if (!map || !userLat) return;
+    const photo = (profile && profile.photo_url) || '';
+    const el = document.createElement('div'); el.className = 'gl-me';
+    el.innerHTML = '<div class="lbl"><b>Ich</b><span>eben</span></div>' +
+      (photo ? '<div class="av" style="background-image:url(\''+esc(photo)+'\')"></div>' : '<div class="av init">'+esc(initials((profile&&profile.name)||'?'))+'</div>') +
+      '<div class="beam"></div>';
+    try{ if(meGLMarker) meGLMarker.remove(); }catch(_){}
+    meGLMarker = new maplibregl.Marker({ element:el, anchor:'center' }).setLngLat([userLng,userLat]).addTo(map);
+  }
+  async function renderGLPresence(){
+    if (!map) return;
+    glPresence.forEach(m => { try{ m.remove(); }catch(_){}}); glPresence = [];
+    try{
+      const [c,f] = await Promise.all([ sb.rpc('get_crew_live_locations'), sb.rpc('get_friend_live_locations') ]);
+      const list = [].concat((c&&c.data)||[], (f&&f.data)||[]);
+      list.forEach((l, i) => {
+        if (l.lat == null || l.lng == null) return;
+        const rel = i < (((c&&c.data)||[]).length) ? 'crew' : 'friend';
+        const el = document.createElement('div'); el.className = 'gl-mate ' + rel;
+        const ph = l.photo_url ? '<div class="av" style="background-image:url(\''+esc(l.photo_url)+'\')"></div>' : '<div class="av init">'+esc(initials(l.display_name||'?'))+'</div>';
+        el.innerHTML = '<span class="wrap">'+ph+'<span class="st"></span></span><span class="nm">'+esc(l.display_name||'')+'</span>';
+        const mk = new maplibregl.Marker({ element:el, anchor:'center' }).setLngLat([l.lng,l.lat]).addTo(map);
+        glPresence.push(mk);
+      });
+    }catch(e){ console.warn('gl presence', e); }
+  }
+  /* ── 2D/3D + Kompass Controls ── */
+  function addMapControls(){
+    const host = document.getElementById('map'); if(!host || host.querySelector('.gl-ctrls')) return;
+    const w = document.createElement('div'); w.className = 'gl-ctrls';
+    w.innerHTML = '<button class="gl-c" id="glCompass" aria-label="Norden"><svg class="needle" width="20" height="20" viewBox="0 0 24 24"><polygon points="12,3 8.5,12 12,10.5 15.5,12" fill="#FF5A5A"/><polygon points="12,21 8.5,12 12,13.5 15.5,12" fill="#cfc6e8"/></svg></button>' +
+      '<button class="gl-c" id="glDim" aria-label="2D/3D"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></button>';
+    host.appendChild(w);
+    document.getElementById('glDim').onclick = () => { crewIs3d=!crewIs3d; document.getElementById('glDim').classList.toggle('on',crewIs3d); map.easeTo({pitch:crewIs3d?48:0,duration:600}); if(map.getLayer('crew-3d')) try{ map.setLayoutProperty('crew-3d','visibility',crewIs3d?'visible':'none'); }catch(_){}};
+    document.getElementById('glCompass').onclick = () => map.easeTo({bearing:0,duration:500});
+    map.on('rotate', () => { const n=document.querySelector('#glCompass .needle'); if(n) n.style.transform='rotate('+(-map.getBearing())+'deg)'; });
   }
   function initMap(){
     if (map) { forceMapResize(); return; }
-    if (typeof L === 'undefined') return;
-    const center = userLat ? [userLat, userLng] : [48.137, 11.575];
-    map = L.map('map', { zoomControl: true, attributionControl: true }).setView(center, 14);
-    addCrewBasemap(map);
-    forceMapResize();
-    /* ResizeObserver für Container-Größen-Änderungen (Tab-Switch, Window-Resize) */
-    if (window.ResizeObserver){
-      const ro = new ResizeObserver(() => { try { map.invalidateSize(); } catch(_){} });
-      ro.observe(document.getElementById('map'));
-    }
-    /* Window-Resize + Orientation-Change als Backup */
+    if (typeof maplibregl === 'undefined') return;
+    const lat = userLat || 48.137, lng = userLng || 11.575;
+    initFog(lat, lng);
+    try{
+      map = new maplibregl.Map({ container:'map', style:CREW_MAP_STYLE, center:[lng,lat], zoom:14,
+        pitch:0, bearing:0, antialias:true, attributionControl:{compact:true},
+        dragRotate:true, pitchWithRotate:true, touchZoomRotate:true });
+      map.touchZoomRotate && map.touchZoomRotate.enableRotation();
+    }catch(e){ console.warn('MapLibre init', e); return; }
+    map.on('load', () => {
+      recolorCrewBasemap(map);
+      revealFog(lng, lat, 3);
+      renderMeAvatar();
+      renderGLPresence();
+      addMapControls();
+      forceMapResize();
+    });
+    map.on('styledata', () => { try{ recolorCrewBasemap(map); }catch(_){} });
+    map.on('error', () => {});
+    if (window.ResizeObserver){ try{ new ResizeObserver(() => { try{ map.resize(); }catch(_){} }).observe(document.getElementById('map')); }catch(_){} }
     window.addEventListener('resize', forceMapResize);
     window.addEventListener('orientationchange', forceMapResize);
-    /* Filter-Bar */
     renderHsBar();
-    /* Karten-Layer-Pill (Crew / Friends / Hier los) einblenden + verdrahten */
-    if (typeof addMapLayerPill === 'function') addMapLayerPill(document.getElementById('map'));
-    window.addEventListener('crew:mapLayerChange', applyMapLayer);
   }
 
   /* Hotspot-Filter-State */
@@ -8592,7 +8668,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
           userLng = parseFloat(b.dataset.lng);
           try{ window.crew.store.set('crew_last_loc', JSON.stringify({ lat: userLat, lng: userLng, source: 'manual', t: Date.now() }), 24*3600e3); }catch(_){}
           $('mapState').hidden = true;
-          if (window.L && map) try { map.setView([userLat, userLng], 13); } catch(_){}
+          initFog(userLat, userLng);
+          if (map) try { map.jumpTo({ center:[userLng, userLat], zoom:14 }); recolorCrewBasemap(map); revealFog(userLng, userLat, 3); renderMeAvatar(); renderGLPresence(); } catch(_){}
           loadHotspots();
         }));
       }
@@ -8607,13 +8684,16 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       });
       const spots = (r && r.data) || [];
       window._lastHsSpots = spots;
-      mapMarkers.forEach(m => { try { map.removeLayer(m); } catch(e){} });
+      /* MapLibre-Marker: alte entfernen, neue als HTML-Marker */
+      mapMarkers.forEach(m => { try { m.remove(); } catch(e){} });
       mapMarkers = [];
       spots.forEach(h => {
-        const html = buildHsPinHtml(h);
-        const icon = L.divIcon({ html, className: 'hs-pin-wrap', iconSize: [34, 42], iconAnchor: [17, 42] });
-        const marker = L.marker([h.lat, h.lng], { icon }).addTo(map);
-        marker.on('click', () => openHotspotDetail(h));
+        if (h.lat == null || h.lng == null) return;
+        const el = document.createElement('div');
+        el.className = 'hs-pin-wrap';
+        el.innerHTML = buildHsPinHtml(h);
+        el.addEventListener('click', () => openHotspotDetail(h));
+        const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([h.lng, h.lat]).addTo(map);
         mapMarkers.push(marker);
       });
     }catch(e){ console.warn('loadHotspots', e); }
@@ -10414,7 +10494,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     });
   }
   async function loadCrewLive(){
-    if (!map || !window.L) return;
+    if (!map || !window.L || window.__crewGL) return;  /* Build 1: auf MapLibre abgeklemmt (Port folgt) */
     crewLiveMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
     crewLiveMarkers = [];
     try{
@@ -10435,7 +10515,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   /* ─── Friends-Layer: Live-Standorte von friend-Beziehungen (State 'open') ─── */
   let friendLiveMarkers = [];
   async function loadFriendsLive(){
-    if (!map || !window.L) return;
+    if (!map || !window.L || window.__crewGL) return;  /* Build 1: auf MapLibre abgeklemmt (Port folgt) */
     friendLiveMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
     friendLiveMarkers = [];
     try{
@@ -10455,7 +10535,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 
   /* ─── Karten-Layer-Orchestrierung (Crew / Friends / Hier los) ─── */
   function clearMapLayerMarkers(){
-    if (!map) return;
+    if (!map || window.__crewGL) return;
     crewLiveMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
     crewLiveMarkers = [];
     friendLiveMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
@@ -10466,7 +10546,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     if (heatLayer){ try { map.removeLayer(heatLayer); } catch(_){} heatLayer = null; }
   }
   async function applyMapLayer(){
-    if (!map || !window.L) return;
+    if (!map || !window.L || window.__crewGL) return;  /* Build 1: auf MapLibre abgeklemmt (Port folgt) */
     const layer = window.crewMapLayer || 'crew';
     clearMapLayerMarkers();
     if (layer === 'here'){
@@ -10481,7 +10561,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     renderMyHomeway();
   }
   function renderMyLiveMarker(){
-    if (!map || !window.L || !userLat) return;
+    if (!map || !window.L || !userLat || window.__crewGL) return;
     if (myLiveMarker){ try{ map.removeLayer(myLiveMarker); }catch(_){} myLiveMarker = null; }
     const live = !!(profile && profile.share_live_with_crew);
     const icon = buildLivePinIcon({
@@ -10495,7 +10575,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       : '<strong>Du</strong><br/><small>Live ist aus — nur du siehst dich hier</small>');
   }
   async function renderMyHomeway(){
-    if (!map || !window.L) return;
+    if (!map || !window.L || window.__crewGL) return;  /* Build 1: auf MapLibre abgeklemmt (Port folgt) */
     /* Cleanup alte Layer */
     if (homewayLine){ try{ map.removeLayer(homewayLine); }catch(_){} homewayLine = null; }
     if (homewayDestMarker){ try{ map.removeLayer(homewayDestMarker); }catch(_){} homewayDestMarker = null; }
@@ -12345,7 +12425,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   /* Override loadHotspots um Cluster + Heatmap + 3D-Emoji-Pins zu nutzen */
   const _origLoad = loadHotspots;
   async function loadHotspotsEnhanced(){
-    if (!map || !window.L) return;
+    if (!map || !window.L || window.__crewGL) return;  /* Build 1: auf MapLibre abgeklemmt (Port folgt) */
     if (!userLat){ $('mapState').hidden = false; return; }
     $('mapState').hidden = true;
     try{
