@@ -31,6 +31,8 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<!-- MapLibre GL: Vektor-Basemap (Cosmic-Violet v4-Design) unter den Leaflet-Markern -->
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
 <!-- Favicons (Sprint 3.6) -->
 <link rel="icon" type="image/x-icon" href="/img/brand/favicon.ico" />
 <link rel="icon" type="image/png" sizes="16x16" href="/img/brand/favicon-16.png" />
@@ -4924,7 +4926,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       </label>
       <label class="ob-check">
         <input type="checkbox" id="obAgreeRules" />
-        <span>Bei echter Notlage rufe ich <strong>112</strong> — crew. ist ein Crew-Tool, kein Notruf-Ersatz.</span>
+        <span>Bei akuter Gefahr gilt immer <strong>112</strong> — crew. ergänzt nur deine eigenen Kontakte.</span>
       </label>
       <div class="ob-actions">
         <button class="ob-btn-sec" id="obStep4Back">Zurück</button>
@@ -5204,7 +5206,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         </button>
         <button class="pr-act" data-pr-act="discover">
           <div class="pr-act-ic"><img class="emo3d" style="width:22px;height:22px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Magnifying%20glass%20tilted%20left/3D/magnifying_glass_tilted_left_3d.png" alt=""/></div>
-          <div class="pr-act-main"><div class="t">Crew finden</div><div class="s">Match nach Modus + Stadt</div></div>
+          <div class="pr-act-main"><div class="t">Crew finden</div><div class="s">Filter nach Modus + Stadt</div></div>
           <span class="pr-act-arrow"></span>
         </button>
         <button class="pr-act" data-pr-act="settings">
@@ -5895,12 +5897,12 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   </div>
 </div>
 
-<!-- SAG-HI-SHEET — kontextuelle Begegnung am Spot (v2 Sprint C) -->
+<!-- KONTAKT-SHEET — kontextuelle Begegnung am Spot (v2 Sprint C) -->
 <div class="modal center" id="hiSheetModal">
   <div class="modal-card" style="max-width:420px">
     <button class="modal-close" data-close="hiSheetModal" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-    <h2 class="modal-h" style="text-align:center;margin-top:6px;margin-bottom:6px">Sag „Hi"</h2>
-    <p class="modal-sub" style="text-align:center;margin-bottom:14px;font-size:13px;color:rgba(255,255,255,.6)">Drei Sätze. Such dir einen aus.</p>
+    <h2 class="modal-h" style="text-align:center;margin-top:6px;margin-bottom:6px">Crew ansprechen</h2>
+    <p class="modal-sub" style="text-align:center;margin-bottom:14px;font-size:13px;color:rgba(255,255,255,.6)">Drei kurze Einstiegssätze. Such dir einen aus.</p>
 
     <div class="hi-sheet-target" id="hiTargetRow">
       <div class="crew-avatar" id="hiTargetAvatar">?</div>
@@ -5912,7 +5914,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 
     <div class="hi-icebreakers" id="hiIcebreakers">
       <button class="hi-ib" data-code="here_too">
-        <div class="hi-ib-text">Hi, ich bin auch hier.</div>
+        <div class="hi-ib-text">Ich bin auch gerade am Spot.</div>
         <div class="hi-ib-mood">zurückhaltend</div>
       </button>
       <button class="hi-ib" data-code="who_knows">
@@ -5921,11 +5923,11 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       </button>
       <button class="hi-ib" data-code="first_time">
         <div class="hi-ib-text">Erstes Mal hier — gut?</div>
-        <div class="hi-ib-mood">offen</div>
+        <div class="hi-ib-mood">freundlich</div>
       </button>
     </div>
 
-    <p style="font-size:11px;color:rgba(255,255,255,.4);text-align:center;margin:0">Wenn er/sie antwortet, seid ihr automatisch befreundet.</p>
+    <p style="font-size:11px;color:rgba(255,255,255,.4);text-align:center;margin:0">Wenn die Person antwortet, entscheidet ihr selbst ob ihr euch vernetzt.</p>
   </div>
 </div>
 
@@ -5937,11 +5939,6 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     <p class="modal-sub" style="text-align:center;margin-bottom:18px;font-size:13px;color:rgba(255,255,255,.6)">Einstellung gilt ab jetzt. Du kannst jederzeit wechseln.</p>
 
     <div class="state-grid">
-      <button class="state-card" data-state="home">
-        <div class="state-emo">🏠</div>
-        <div class="state-name">Daheim</div>
-        <div class="state-desc">Crew sieht „daheim" — keine genaue Position. Default.</div>
-      </button>
       <button class="state-card" data-state="out">
         <div class="state-emo">🚶</div>
         <div class="state-name">Unterwegs</div>
@@ -5949,8 +5946,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       </button>
       <button class="state-card" data-state="open">
         <div class="state-emo">💬</div>
-        <div class="state-name">Offen</div>
-        <div class="state-desc">Crew + Friends + Spot-Crew sehen dich. Andere können „Hi" sagen.</div>
+        <div class="state-name">Kontaktbereit</div>
+        <div class="state-desc">Crew + Friends + Spot-Crew sehen dich. Andere können dich am Spot ansprechen.</div>
       </button>
       <button class="state-card" data-state="private">
         <div class="state-emo">🤫</div>
@@ -6702,6 +6699,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<!-- MapLibre GL + Leaflet-Bridge: ersetzt die flachen Raster-Tiles durch Vektor-Basemap -->
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <!-- Sprint 1.1: Code-Split — Konstanten + Helpers in Module ausgelagert -->
 <script src="src/utils.js"></script>
 <script src="src/fx.js"></script>
@@ -6748,8 +6748,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   let map = null, mapMarkers = [];
   let currentDetailSpot = null;
   let detailChannel = null;
-  let liveOn = localStorage.getItem('crew-live') === '1';
-  let homeOn = localStorage.getItem('crew-home') === '1';
+  let liveOn = window.crew.store.get('crew-live') === '1';
+  let homeOn = window.crew.store.get('crew-home') === '1';
   let emergencyContactCount = 0;
   let safetyCircleCount = 0;
   let totalCrewCount = 0;
@@ -7529,12 +7529,12 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     /* GPS — mit Fallback auf Profil-Home-City oder manueller Stadt-Auswahl */
     function setUserLocation(lat, lng, source){
       userLat = lat; userLng = lng;
-      try{ localStorage.setItem('crew_last_loc', JSON.stringify({ lat, lng, source, t: Date.now() })); }catch(_){}
+      try{ window.crew.store.set('crew_last_loc', JSON.stringify({ lat, lng, source, t: Date.now() }), 24*3600e3); }catch(_){}
       refreshAll();
     }
     function tryLastKnown(){
       try{
-        const v = JSON.parse(localStorage.getItem('crew_last_loc') || 'null');
+        const v = JSON.parse(window.crew.store.get('crew_last_loc') || 'null');
         /* QW-4: TTL auf 24h verschärft (war 7 Tage). Standort-Daten
            sind DSGVO-relevant und sollen nicht unbegrenzt cachen. */
         if (v && typeof v.lat === 'number' && Date.now() - v.t < 24*3600e3){
@@ -7542,7 +7542,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
           return true;
         }
         /* Stale-Daten bewusst entfernen statt nur ignorieren */
-        if (v) localStorage.removeItem('crew_last_loc');
+        if (v) window.crew.store.remove('crew_last_loc');
       }catch(_){}
       return false;
     }
@@ -7598,9 +7598,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 
     /* ─── Header-Pill UI (v2: zeigt State-Emoji + Label) ─── */
     const STATE_META = {
-      home:    { emoji: '🏠', label: 'Daheim',    cls: 'state-home' },
+      home:    { emoji: '•',  label: 'Ruhig',     cls: 'state-home' },
       out:     { emoji: '🚶', label: 'Unterwegs', cls: 'state-out'  },
-      open:    { emoji: '💬', label: 'Offen',     cls: 'state-open' },
+      open:    { emoji: '💬', label: 'Kontakt',   cls: 'state-open' },
       private: { emoji: '🤫', label: 'Privat',    cls: 'state-priv' },
     };
     function renderLocPill(){
@@ -7645,7 +7645,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       });
     });
 
-    /* ─── Sprint C: Avatar-Helper + Sag-Hi-Sheet ─── */
+    /* ─── Sprint C: Avatar-Helper + Kontakt-Sheet ─── */
 
     /** Render einen Crew-Avatar als HTML-String.
      *  Nutzt Initialen aus Name. State-Badge unten rechts. */
@@ -7653,8 +7653,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       const name = (person && person.name) || '?';
       const initials = name.split(/\s+/).map(s => s[0]).filter(Boolean).slice(0,2).join('').toUpperCase() || '?';
       const state = (person && person.state) || 'home';
-      const STATE_EMO = { home:'🏠', out:'🚶', open:'💬', private:'🤫' };
-      const badge = STATE_EMO[state] || '🏠';
+      const STATE_EMO = { home:'•', out:'🚶', open:'💬', private:'🤫' };
+      const badge = STATE_EMO[state] || '•';
       const sizeCls = size === 32 ? ' size-32' : (size === 56 ? ' size-56' : '');
       return '<div class="crew-avatar state-' + state + sizeCls + '">'
            + esc(initials)
@@ -7755,9 +7755,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     /* Onboarding für neue User */
     maybeStartOnboarding();
     /* Heimweg-Tracking falls aktiv */
-    if (localStorage.getItem('crew-home') === '1') startHmLiveTracking();
+    if (window.crew.store.get('crew-home') === '1') startHmLiveTracking();
     /* Theme */
-    if (localStorage.getItem('crew-theme') === 'light') document.body.classList.add('light');
+    if (window.crew.store.get('crew-theme') === 'light') document.body.classList.add('light');
     /* Achievements */
     loadAchievements();
     /* Live-Crew-Broadcast wenn aktiv */
@@ -7829,7 +7829,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     const card = $('onboardCard');
     if (!card) return;
     /* Wenn manuell geskippt → nicht zeigen */
-    if (localStorage.getItem('crew_onboard_skipped') === '1'){ card.hidden = true; return; }
+    if (window.crew.store.get('crew_onboard_skipped') === '1'){ card.hidden = true; return; }
     /* Status der 3 Steps prüfen */
     let hasContacts = false, hasCircle = false, hasMood = !!myMood;
     try{
@@ -7869,7 +7869,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     card.hidden = false;
   }
   $('onboardSkip')?.addEventListener('click', () => {
-    localStorage.setItem('crew_onboard_skipped', '1');
+    window.crew.store.set('crew_onboard_skipped', '1');
     $('onboardCard').hidden = true;
     toast('Erste-Schritte ausgeblendet — kannst du im Profil wieder anzeigen', null, null, 'info');
   });
@@ -7891,7 +7891,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   }
 
   function formatHomeEta(){
-    const eta = parseInt(localStorage.getItem('crew-home-eta') || '0', 10);
+    const eta = parseInt(window.crew.store.get('crew-home-eta') || '0', 10);
     if (!eta) return 'Deine Crew ist im Heimweg-Modus aufmerksam.';
     const left = Math.max(0, Math.ceil((eta - Date.now()) / 60000));
     if (left <= 0) return 'ETA überschritten. Deine Safety-Personen sollen aufmerksam sein.';
@@ -7900,7 +7900,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   }
 
   function getHomePriority(){
-    if (homeOn || localStorage.getItem('crew-home') === '1'){
+    if (homeOn || window.crew.store.get('crew-home') === '1'){
       return {
         state: 'active',
         kicker: 'Heimweg aktiv',
@@ -7966,7 +7966,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 
   function runHomePriorityAction(action){
     if (action === 'arrived'){
-      if (homeOn || localStorage.getItem('crew-home') === '1') toggleHome();
+      if (homeOn || window.crew.store.get('crew-home') === '1') toggleHome();
       return;
     }
     if (action === 'contacts'){
@@ -8046,7 +8046,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         sLive.closest('.sp-status-card')?.classList.toggle('on', live);
       }
       if (sHome){
-        const homeOn = (typeof window !== 'undefined') && (window.homeOn || localStorage.getItem('crew-home') === '1');
+        const homeOn = (typeof window !== 'undefined') && (window.homeOn || window.crew.store.get('crew-home') === '1');
         sHome.textContent = homeOn ? 'läuft' : 'aus';
         sHome.closest('.sp-status-card')?.classList.toggle('on', !!homeOn);
       }
@@ -8176,7 +8176,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       return;
     }
     liveOn = !liveOn;
-    localStorage.setItem('crew-live', liveOn ? '1' : '0');
+    window.crew.store.set('crew-live', liveOn ? '1' : '0', 12*3600e3);
     /* Profile-Flag mitziehen damit Map-Marker + Crew-RPC den Status sehen */
     if (profile){ profile.share_live_with_crew = liveOn; }
     try{ await sb.from('profiles').update({ share_live_with_crew: liveOn }).eq('user_id', user.id); }catch(_){}
@@ -8193,7 +8193,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       toast('Live gestoppt');
     }
     /* Map-Marker sofort updaten — auf beiden Maps */
-    if (typeof loadCrewLive === 'function') loadCrewLive();
+    if (typeof applyMapLayer === 'function') applyMapLayer();
     if (typeof renderCrewMapTab === 'function' && cwTab === 'map') renderCrewMapTab();
     if (typeof refreshSafeplaceState === 'function') refreshSafeplaceState();
   }
@@ -8201,7 +8201,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   async function toggleHome(){
     homeOn = !homeOn;
     if (homeOn){
-      localStorage.setItem('crew-home', '1');
+      window.crew.store.set('crew-home', '1', 12*3600e3);
       /* 1-Klick-Flow: wenn Home-City im Profil → direkt Route anlegen, sonst Setup-Modal öffnen */
       const hasHome = profile && typeof profile.home_city_lat === 'number' && typeof profile.home_city_lng === 'number';
       if (hasHome && userLat){
@@ -8209,7 +8209,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
           const distKm = haversine(userLat, userLng, profile.home_city_lat, profile.home_city_lng);
           const minutes = Math.max(8, Math.round(distKm * 12));
           const eta = new Date(Date.now() + minutes * 60 * 1000);
-          localStorage.setItem('crew-home-eta', String(eta.getTime()));
+          window.crew.store.set('crew-home-eta', String(eta.getTime()), 12*3600e3);
           await sb.from('home_routes').insert({
             user_id: user.id,
             destination_lat: profile.home_city_lat, destination_lng: profile.home_city_lng,
@@ -8229,16 +8229,16 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       } else {
         /* Kein Home-City gesetzt → Setup-Modal */
         if (typeof openHomemodeSetup === 'function') openHomemodeSetup();
-        else { localStorage.setItem('crew-home-eta', String(Date.now() + 30*60*1000)); toast('Heimweg läuft · 30 min', 'Stop', toggleHome); }
+        else { window.crew.store.set('crew-home-eta', String(Date.now() + 30*60*1000), 12*3600e3); toast('Heimweg läuft · 30 min', 'Stop', toggleHome); }
       }
       /* Map sofort updaten — Heimweg-Linie + Restzeit-Badge */
-      if (typeof loadCrewLive === 'function') loadCrewLive();
+      if (typeof applyMapLayer === 'function') applyMapLayer();
     } else {
-      localStorage.removeItem('crew-home');
-      localStorage.removeItem('crew-home-eta');
+      window.crew.store.remove('crew-home');
+      window.crew.store.remove('crew-home-eta');
       try{ await sb.from('home_routes').update({ status: 'arrived', completed_at: new Date().toISOString() }).eq('user_id', user.id).eq('status', 'active'); }catch(_){}
       toast('Heimweg beendet');
-      if (typeof loadCrewLive === 'function') loadCrewLive();
+      if (typeof applyMapLayer === 'function') applyMapLayer();
     }
     syncHeader();
     if (typeof refreshSafeplaceState === 'function') refreshSafeplaceState();
@@ -8309,16 +8309,54 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     /* Mehrere Versuche mit aufsteigender Verzögerung — fixt invalidateSize-Race-Conditions */
     [50, 150, 350, 700].forEach(d => setTimeout(() => { try { map.invalidateSize(); } catch(_){} }, d));
   }
+  /* ── Cosmic-Violet Vektor-Basemap (v4-Design) ──────────────────────────
+     Bridge maplibre-gl-leaflet: rendert eine MapLibre-GL-Vektorkarte als
+     Leaflet-Layer. Alle bestehenden Leaflet-Marker/Cluster/Heat/Popups
+     liegen unverändert darüber. Bei fehlender Lib → Fallback auf Raster. */
+  const CREW_MAP_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+  function recolorCrewBasemap(ml){
+    let layers; try{ layers = (ml.getStyle().layers) || []; }catch(_){ return; }
+    for (const ly of layers){
+      const id = (ly.id||'').toLowerCase(), t = ly.type;
+      try{
+        if (t === 'background') ml.setPaintProperty(ly.id, 'background-color', '#0F0A1F');
+        else if (id.includes('water')) ml.setPaintProperty(ly.id, 'fill-color', '#0a0716');
+        else if (/park|wood|grass|green|forest/.test(id)){ if (t==='fill') ml.setPaintProperty(ly.id,'fill-color','#14112a'); }
+        else if (id.includes('building')){ if (t==='fill'){ ml.setPaintProperty(ly.id,'fill-color','#1b1530'); ml.setPaintProperty(ly.id,'fill-opacity',.85); } }
+        else if (/road|street|transport|bridge|tunnel|rail/.test(id)){ if (t==='line'){ const major=/motorway|trunk|primary/.test(id); ml.setPaintProperty(ly.id,'line-color',major?'#3a2e5e':'#241c3d'); } }
+        else if (t === 'fill') ml.setPaintProperty(ly.id, 'fill-color', '#120d24');
+        if (t === 'symbol'){
+          try{ if (ml.getLayoutProperty(ly.id,'text-field')!==undefined)
+            ml.setLayoutProperty(ly.id,'text-field',['coalesce',['get','name:de'],['get','name:latin'],['get','name']]); }catch(_){}
+          ml.setPaintProperty(ly.id,'text-color','#A88CFF');
+          ml.setPaintProperty(ly.id,'text-halo-color','#0a0716');
+          ml.setPaintProperty(ly.id,'text-halo-width',1.4);
+        }
+      }catch(_){}
+    }
+  }
+  function addCrewBasemap(leafletMap){
+    /* Vektor-Basemap wenn Bridge + MapLibre da, sonst Raster-Fallback */
+    if (window.L && L.maplibreGL && window.maplibregl){
+      try{
+        const gl = L.maplibreGL({ style: CREW_MAP_STYLE, attribution: '&copy; OpenStreetMap, &copy; CARTO' }).addTo(leafletMap);
+        let colored = false;
+        const ml = gl.getMaplibreMap && gl.getMaplibreMap();
+        const tryColor = () => { if (!colored && ml && ml.isStyleLoaded && ml.isStyleLoaded()){ recolorCrewBasemap(ml); colored = true; } };
+        if (ml){ ml.on('load', tryColor); ml.on('styledata', tryColor); }
+        return;
+      }catch(e){ console.warn('crew basemap (gl) fail, fallback raster', e); }
+    }
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap, &copy; CARTO', subdomains: 'abcd', maxZoom: 20
+    }).addTo(leafletMap);
+  }
   function initMap(){
     if (map) { forceMapResize(); return; }
     if (typeof L === 'undefined') return;
     const center = userLat ? [userLat, userLng] : [48.137, 11.575];
     map = L.map('map', { zoomControl: true, attributionControl: true }).setView(center, 14);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap, &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 20
-    }).addTo(map);
+    addCrewBasemap(map);
     forceMapResize();
     /* ResizeObserver für Container-Größen-Änderungen (Tab-Switch, Window-Resize) */
     if (window.ResizeObserver){
@@ -8330,6 +8368,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     window.addEventListener('orientationchange', forceMapResize);
     /* Filter-Bar */
     renderHsBar();
+    /* Karten-Layer-Pill (Crew / Friends / Hier los) einblenden + verdrahten */
+    if (typeof addMapLayerPill === 'function') addMapLayerPill(document.getElementById('map'));
+    window.addEventListener('crew:mapLayerChange', applyMapLayer);
   }
 
   /* Hotspot-Filter-State */
@@ -8487,7 +8528,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         acts.querySelectorAll('[data-lat]').forEach(b => b.addEventListener('click', () => {
           userLat = parseFloat(b.dataset.lat);
           userLng = parseFloat(b.dataset.lng);
-          try{ localStorage.setItem('crew_last_loc', JSON.stringify({ lat: userLat, lng: userLng, source: 'manual', t: Date.now() })); }catch(_){}
+          try{ window.crew.store.set('crew_last_loc', JSON.stringify({ lat: userLat, lng: userLng, source: 'manual', t: Date.now() }), 24*3600e3); }catch(_){}
           $('mapState').hidden = true;
           if (window.L && map) try { map.setView([userLat, userLng], 13); } catch(_){}
           loadHotspots();
@@ -8523,7 +8564,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     { id: 'trust',      t: 'Vertrauensort',      s: 'Zuhause, Job',         fx: 'house' },
     { id: 'community',  t: 'Community',          s: 'Gruppe, Verein',       fx: 'handshake' },
     { id: 'safehaven',  t: 'Schutzort melden',   s: '24h Tankstelle, Frauenhaus', fx: 'folded', submission: true },
-    { id: 'help_point', t: 'Hilfe-Stelle melden',s: 'Beratung, Notruf, Klinik', fx: 'sosbtn', submission: true }
+    { id: 'help_point', t: 'Hilfe-Stelle melden',s: 'Beratung, Klinik, Hotline', fx: 'sosbtn', submission: true }
   ];
   const HS_SUBCATS = [
     { id: 'gas_station_24h',  t: 'Tankstelle 24h',   fx: 'fuel' },
@@ -8994,7 +9035,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   function renderDetailMessages(){
     const host = $('dtMessages');
     if (!dtMessages.length){
-      host.innerHTML = '<div class="empty" style="text-align:center;padding:24px 16px"><img class="emo3d" style="width:42px;height:42px;margin-bottom:8px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Speech%20balloon/3D/speech_balloon_3d.png" alt=""/><h4 style="margin:0 0 4px;font-size:14px">Sag Hi.</h4><p style="font-size:12.5px;color:var(--c-text-3);margin:0">Crews ohne Stille sind Crews, die bleiben.</p></div>';
+        host.innerHTML = '<div class="empty" style="text-align:center;padding:24px 16px"><img class="emo3d" style="width:42px;height:42px;margin-bottom:8px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Speech%20balloon/3D/speech_balloon_3d.png" alt=""/><h4 style="margin:0 0 4px;font-size:14px">Schreib etwas.</h4><p style="font-size:12.5px;color:var(--c-text-3);margin:0">Crews ohne Stille sind Crews, die bleiben.</p></div>';
       return;
     }
     host.innerHTML = dtMessages.map(m => `
@@ -9500,10 +9541,12 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     /* Eigener Marker */
     if (cwMapMyMarker){ try{ cwMap.removeLayer(cwMapMyMarker); }catch(_){} cwMapMyMarker = null; }
     if (typeof userLat === 'number' && typeof userLng === 'number'){
-      const meHtml = '<div class="live-pin"><div class="live-pin-ava" style="border-color:#6EE7B7">' +
-        (profile.photo_url ? '<img src="'+esc(profile.photo_url)+'"/>' : esc(initials(profile.name || 'Du'))) +
-        '</div><div class="live-pin-tail" style="border-top-color:#6EE7B7"></div></div>';
-      const meIcon = L.divIcon({ html: meHtml, className: 'live-pin-wrap', iconSize: [44,50], iconAnchor: [22,50] });
+      const meLive = !!(profile && profile.share_live_with_crew);
+      const meIcon = buildLivePinIcon({
+        photoUrl: profile && profile.photo_url,
+        displayName: (profile && profile.name) || 'Du',
+        mood: myMood, isMe: true, live: meLive
+      });
       cwMapMyMarker = L.marker([userLat, userLng], { icon: meIcon }).addTo(cwMap);
       cwMapMyMarker.bindPopup('<strong>Du</strong><br/><small>Dein Standort</small>');
     }
@@ -9517,13 +9560,10 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         const bounds = L.latLngBounds([]);
         if (cwMapMyMarker) bounds.extend([userLat, userLng]);
         locs.forEach(l => {
-          const moodObj = MOODS.find(m => m.id === l.mood);
-          const moodImg = moodObj ? '<img class="emo3d" style="width:14px;height:14px" src="'+FX[moodObj.fx]+'" alt=""/>' : '';
-          const html = '<div class="live-pin"><div class="live-pin-ava">' +
-            (l.photo_url ? '<img src="'+esc(l.photo_url)+'"/>' : esc(initials(l.display_name))) +
-            '</div>' + (moodImg ? '<div class="live-pin-status">'+moodImg+'</div>' : '') +
-            '<div class="live-pin-tail"></div></div>';
-          const icon = L.divIcon({ html, className: 'live-pin-wrap', iconSize: [44,50], iconAnchor: [22,50] });
+          const icon = buildLivePinIcon({
+            photoUrl: l.photo_url, displayName: l.display_name,
+            mood: l.mood, isMe: false, live: true
+          });
           const marker = L.marker([l.lat, l.lng], { icon }).addTo(cwMap);
           const moodLbl = l.mood ? (MOODS.find(m=>m.id===l.mood)?.t || l.mood) : 'online';
           marker.bindPopup('<strong>' + esc(l.display_name) + '</strong><br/><small>' + esc(moodLbl) + ' · ' + timeAgo(l.updated_at) + '</small>');
@@ -9693,7 +9733,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       !tl || !tl.isBlocked(m.sender_id) || m.sender_id === user.id
     );
     if (!visible.length){
-      host.innerHTML = '<div class="dm-empty" style="text-align:center;padding:30px 20px;color:var(--c-text-3)"><img class="emo3d" style="width:42px;height:42px;margin-bottom:8px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Speech%20balloon/3D/speech_balloon_3d.png" alt=""/><div style="font-weight:600;color:#fff;margin-bottom:4px">Sag Hi.</div><div style="font-size:12px">Erste Nachrichten kosten nichts.</div></div>';
+      host.innerHTML = '<div class="dm-empty" style="text-align:center;padding:30px 20px;color:var(--c-text-3)"><img class="emo3d" style="width:42px;height:42px;margin-bottom:8px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Speech%20balloon/3D/speech_balloon_3d.png" alt=""/><div style="font-weight:600;color:#fff;margin-bottom:4px">Schreib etwas.</div><div style="font-size:12px">Kurze Nachrichten reichen.</div></div>';
       return;
     }
     let html = '';
@@ -9944,7 +9984,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         : allMsgs;
       const host = $('cdmThread');
       if (!msgs.length){
-        host.innerHTML = '<div class="dm-empty" style="text-align:center;padding:30px 20px;color:var(--c-text-3)"><img class="emo3d" style="width:42px;height:42px;margin-bottom:8px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Speech%20balloon/3D/speech_balloon_3d.png" alt=""/><div style="font-weight:600;color:#fff;margin-bottom:4px">Sag Hi.</div><div style="font-size:12px">Erste Nachrichten kosten nichts.</div></div>';
+        host.innerHTML = '<div class="dm-empty" style="text-align:center;padding:30px 20px;color:var(--c-text-3)"><img class="emo3d" style="width:42px;height:42px;margin-bottom:8px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Speech%20balloon/3D/speech_balloon_3d.png" alt=""/><div style="font-weight:600;color:#fff;margin-bottom:4px">Schreib etwas.</div><div style="font-size:12px">Kurze Nachrichten reichen.</div></div>';
         return;
       }
       let html = '', lastDay = '';
@@ -10017,13 +10057,10 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         const bounds = window.L && L.latLngBounds ? L.latLngBounds([]) : null;
         if (typeof userLat === 'number' && bounds) bounds.extend([userLat, userLng]);
         locs.forEach(l => {
-          const moodObj = MOODS.find(m => m.id === l.mood);
-          const moodImg = moodObj ? '<img class="emo3d" style="width:14px;height:14px" src="'+FX[moodObj.fx]+'" alt=""/>' : '';
-          const html = '<div class="live-pin"><div class="live-pin-ava">' +
-            (l.photo_url ? '<img src="'+esc(l.photo_url)+'"/>' : esc(initials(l.display_name))) +
-            '</div>' + (moodImg ? '<div class="live-pin-status">'+moodImg+'</div>' : '') +
-            '<div class="live-pin-tail"></div></div>';
-          const icon = L.divIcon({ html, className: 'live-pin-wrap', iconSize: [44,50], iconAnchor: [22,50] });
+          const icon = buildLivePinIcon({
+            photoUrl: l.photo_url, displayName: l.display_name,
+            mood: l.mood, isMe: false, live: true
+          });
           const marker = L.marker([l.lat, l.lng], { icon }).addTo(cdmMap)
             .bindPopup('<strong>' + esc(l.display_name) + '</strong><br/><small>' + timeAgo(l.updated_at) + '</small>');
           cdmMapMarkers.push(marker);
@@ -10259,7 +10296,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     const cls = 'live-pin' + (isMe ? ' me-pin' : '') + (isMe && !live ? ' off' : '');
     const photo = photoUrl
       ? '<img src="' + esc(photoUrl) + '"/>'
-      : esc((displayName || '?').slice(0, 2).toUpperCase());
+      : esc(initials(displayName || '?'));
     const html = '<div class="' + cls + '">' +
       '<div class="live-pin-ava">' + photo + '</div>' +
       (moodImg ? '<div class="live-pin-status">' + moodImg + '</div>' : '') +
@@ -10288,9 +10325,54 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         crewLiveMarkers.push(marker);
       });
     }catch(e){ console.warn('crew-live', e); }
-    /* Eigener Live-Marker wenn aktiv */
+  }
+
+  /* ─── Friends-Layer: Live-Standorte von friend-Beziehungen (State 'open') ─── */
+  let friendLiveMarkers = [];
+  async function loadFriendsLive(){
+    if (!map || !window.L) return;
+    friendLiveMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
+    friendLiveMarkers = [];
+    try{
+      const r = await sb.rpc('get_friend_live_locations');
+      const locs = (r && r.data) || [];
+      locs.forEach(l => {
+        const icon = buildLivePinIcon({
+          photoUrl: l.photo_url, displayName: l.display_name,
+          mood: l.mood, isMe: false, live: true
+        });
+        const marker = L.marker([l.lat, l.lng], { icon }).addTo(map);
+        marker.bindPopup('<strong>' + esc(l.display_name) + '</strong><br/><small>' + (l.mood ? (MOODS.find(m=>m.id===l.mood)?.t || l.mood) : 'offen') + ' · ' + timeAgo(l.updated_at) + '</small>');
+        friendLiveMarkers.push(marker);
+      });
+    }catch(e){ console.warn('friends-live', e); }
+  }
+
+  /* ─── Karten-Layer-Orchestrierung (Crew / Friends / Hier los) ─── */
+  function clearMapLayerMarkers(){
+    if (!map) return;
+    crewLiveMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
+    crewLiveMarkers = [];
+    friendLiveMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
+    friendLiveMarkers = [];
+    mapMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
+    mapMarkers = [];
+    if (clusterGroup){ try { map.removeLayer(clusterGroup); } catch(_){} clusterGroup = null; }
+    if (heatLayer){ try { map.removeLayer(heatLayer); } catch(_){} heatLayer = null; }
+  }
+  async function applyMapLayer(){
+    if (!map || !window.L) return;
+    const layer = window.crewMapLayer || 'crew';
+    clearMapLayerMarkers();
+    if (layer === 'here'){
+      await loadHotspotsEnhanced();
+    } else if (layer === 'friends'){
+      await loadFriendsLive();
+    } else {
+      await loadCrewLive();
+    }
+    /* Eigener Marker + Heimweg-Route layer-unabhängig */
     renderMyLiveMarker();
-    /* Heimweg-Route + Restzeit wenn aktiv */
     renderMyHomeway();
   }
   function renderMyLiveMarker(){
@@ -10514,7 +10596,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 
   /* ============= LIGHT-MODE TOGGLE ============= */
   function applyTheme(){
-    const light = profile.lang === 'light' || localStorage.getItem('crew-theme') === 'light';
+    const light = profile.lang === 'light' || window.crew.store.get('crew-theme') === 'light';
     document.body.classList.toggle('light', light);
   }
   /* ============= I18N ============= */
@@ -10549,7 +10631,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     const on = !$('setLightMode').classList.contains('on');
     $('setLightMode').classList.toggle('on', on);
     document.body.classList.toggle('light', on);
-    localStorage.setItem('crew-theme', on ? 'light' : 'dark');
+    window.crew.store.set('crew-theme', on ? 'light' : 'dark');
   });
   if ($('setCity')) $('setCity').addEventListener('blur', async () => {
     const c = $('setCity').value.trim() || null;
@@ -10825,9 +10907,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     const note = $('hmNote').value.trim();
     const eta = Date.now() + hmEta * 60 * 1000;
     try{
-      localStorage.setItem('crew-home', '1');
-      localStorage.setItem('crew-home-eta', String(eta));
-      localStorage.setItem('crew-home-note', note);
+      window.crew.store.set('crew-home', '1', 12*3600e3);
+      window.crew.store.set('crew-home-eta', String(eta), 12*3600e3);
+      window.crew.store.set('crew-home-note', note, 12*3600e3);
       /* In DB schreiben (best effort) */
       try{
         await sb.from('home_routes').insert({
@@ -10846,8 +10928,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   });
 
   function showHmBanner(){
-    const eta = parseInt(localStorage.getItem('crew-home-eta') || '0', 10);
-    if (!localStorage.getItem('crew-home') || !eta){ $('hmBanner').hidden = true; return; }
+    const eta = parseInt(window.crew.store.get('crew-home-eta') || '0', 10);
+    if (!window.crew.store.get('crew-home') || !eta){ $('hmBanner').hidden = true; return; }
     $('hmBanner').hidden = false;
     const update = () => {
       const remain = Math.max(0, eta - Date.now());
@@ -10869,9 +10951,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     window.__hmInterval = setInterval(update, 30000);
   }
   $('hmBannerArrived').addEventListener('click', async () => {
-    localStorage.removeItem('crew-home');
-    localStorage.removeItem('crew-home-eta');
-    localStorage.removeItem('crew-home-note');
+    window.crew.store.remove('crew-home');
+    window.crew.store.remove('crew-home-eta');
+    window.crew.store.remove('crew-home-note');
     homeOn = false;
     if (window.__hmInterval) clearInterval(window.__hmInterval);
     $('hmBanner').hidden = true;
@@ -10899,7 +10981,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   }, true);
 
   /* Banner-Init wenn Heimweg schon läuft */
-  if (localStorage.getItem('crew-home') === '1') showHmBanner();
+  if (window.crew.store.get('crew-home') === '1') showHmBanner();
 
   /* Admin-Panel sichtbar wenn is_admin */
   function syncAdminBtn(){
@@ -11766,12 +11848,12 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
     if (!isIos || isStandalone) return;
-    if (localStorage.getItem('crew-ios-dismissed') === '1') return;
+    if (window.crew.store.get('crew-ios-dismissed') === '1') return;
     setTimeout(() => {
       const b = document.createElement('div');
       b.style.cssText = 'position:fixed;bottom:120px;left:12px;right:12px;z-index:2500;padding:14px 18px;background:rgba(15,15,28,.95);backdrop-filter:blur(20px);border:.5px solid var(--c-violet-line);border-radius:var(--r-3);box-shadow:var(--shadow-2);display:flex;gap:12px;align-items:center';
       b.innerHTML = '<img class="emo3d sz-md" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Mobile%20phone/3D/mobile_phone_3d.png" alt=""/><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">Aufs Home-Screen?</div><div style="font-size:11px;color:var(--c-text-3);margin-top:2px">Tippe ↗ Teilen → „Zum Home-Bildschirm"</div></div><button style="background:var(--c-violet);color:#fff;border-radius:var(--r-1);padding:8px 12px;font-size:11px;font-weight:700">OK</button>';
-      b.querySelector('button').onclick = () => { b.remove(); localStorage.setItem('crew-ios-dismissed', '1'); };
+      b.querySelector('button').onclick = () => { b.remove(); window.crew.store.set('crew-ios-dismissed', '1'); };
       document.body.appendChild(b);
     }, 5000);
   }
@@ -11971,8 +12053,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     const note = $('hmNote').value.trim();
     const eta = Date.now() + hmEta * 60 * 1000;
     try{
-      localStorage.setItem('crew-home', '1');
-      localStorage.setItem('crew-home-eta', String(eta));
+      window.crew.store.set('crew-home', '1', 12*3600e3);
+      window.crew.store.set('crew-home-eta', String(eta), 12*3600e3);
       try{
         await sb.from('home_routes').insert({
           user_id: user.id, eta: new Date(eta).toISOString(), note: note || null, status: 'active',
@@ -11992,12 +12074,12 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   function startHmLiveTracking(){
     if (hmTrackInterval) clearInterval(hmTrackInterval);
     hmTrackInterval = setInterval(() => {
-      if (!localStorage.getItem('crew-home')){ clearInterval(hmTrackInterval); return; }
+      if (!window.crew.store.get('crew-home')){ clearInterval(hmTrackInterval); return; }
       navigator.geolocation.getCurrentPosition(async p => {
         userLat = p.coords.latitude; userLng = p.coords.longitude;
         await sb.rpc('update_home_route_position', { p_lat: userLat, p_lng: userLng });
         /* Auto-Arrived: wenn Distance zur Dest < 50m */
-        const eta = parseInt(localStorage.getItem('crew-home-eta')||'0', 10);
+        const eta = parseInt(window.crew.store.get('crew-home-eta')||'0', 10);
         const r = await sb.from('home_routes').select('dest_lat,dest_lng').eq('user_id', user.id).eq('status','active').limit(1);
         if (r.data && r.data[0] && r.data[0].dest_lat){
           const d = haversine(userLat, userLng, r.data[0].dest_lat, r.data[0].dest_lng);
@@ -12217,11 +12299,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       if (typeof renderHsList === 'function') renderHsList();
     }catch(e){ console.warn('loadHotspotsEnhanced', e); }
   }
-  loadHotspots = async function(){
-    await loadHotspotsEnhanced();
-    /* Live-Crew zusätzlich anzeigen */
-    await loadCrewLive();
-  };
+  /* loadHotspots ist jetzt layer-aware: Crew / Friends / Hier los */
+  loadHotspots = applyMapLayer;
 
   /* ============= INIT ============= */
   function refreshAll(){
