@@ -244,6 +244,26 @@ footer{padding:80px 32px 36px;border-top:.5px solid var(--line);background:linea
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
 
+/* FOUNDERS */
+.founders{position:relative;padding:120px 24px;max-width:920px;margin:0 auto;text-align:center}
+.founders .eyebrow-f{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:rgba(168,140,255,.7);font-weight:700;margin-bottom:18px}
+.founders h2{font-size:clamp(32px,5vw,60px);font-weight:900;letter-spacing:-.04em;line-height:.98;color:#F5F3FF;margin-bottom:36px}
+.founders h2 em{font-style:normal;font-family:var(--serif);font-weight:400;background:linear-gradient(135deg,#A88CFF,#FF9D6E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.founders-note{position:relative;max-width:680px;margin:0 auto 40px;padding:34px 38px;background:linear-gradient(135deg,rgba(168,140,255,.07),rgba(255,157,110,.03));border:.5px solid rgba(168,140,255,.22);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:left}
+.founders-note p{font-size:15.5px;line-height:1.7;color:rgba(245,243,255,.82);margin-bottom:14px}
+.founders-note p:last-of-type{margin-bottom:0}
+.founders-note p em{font-family:var(--serif);font-style:italic;color:var(--muted)}
+.founders-sign{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:20px;border-top:.5px solid var(--line)}
+.founders-sign .sig{font-family:var(--serif);font-style:italic;font-size:21px;color:#F5F3FF}
+.founders-sign .role{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(168,140,255,.6);font-weight:700}
+.founders-team{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:26px}
+@media (max-width:620px){.founders-team{grid-template-columns:1fr}}
+.founder-card{display:flex;align-items:center;gap:15px;padding:18px 20px;background:rgba(168,140,255,.04);border:.5px solid rgba(168,140,255,.16);border-radius:18px;text-align:left}
+.founder-av{width:50px;height:50px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(135deg,#8B5CF6,#A88CFF);box-shadow:0 6px 18px rgba(139,92,246,.4)}
+.founder-card .fn{font-size:16px;font-weight:800;color:#F5F3FF;letter-spacing:-.02em}
+.founder-card .fr{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.founders-promise{font-size:13.5px;color:rgba(245,243,255,.55);font-family:var(--serif);font-style:italic;line-height:1.6;max-width:520px;margin:0 auto}
+
 /* === Anti-Copy-Guard v2 — Butterbread Technologies === */
 html,body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,select,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text}
@@ -261,6 +281,7 @@ img,video{pointer-events:auto;-webkit-user-drag:none;-khtml-user-drag:none;-moz-
       <a href="#stories">Was es kann</a>
       <a href="#app">App</a>
       <a href="#vision">crew+</a>
+      <a href="#founders">Team</a>
     </div>
   </div>
   <div class="nav-r">
@@ -433,6 +454,40 @@ img,video{pointer-events:auto;-webkit-user-drag:none;-khtml-user-drag:none;-moz-
       <p class="vision-body">Erst die Crew, die du wirklich kennst. Was danach kommt, hat noch keinen Namen — nur eine Richtung.</p>
       <p class="vision-meta">Nicht jetzt. Wenn die Basis steht.</p>
     </div>
+  </section>
+
+  <section class="founders" id="founders">
+    <div class="eyebrow-f">Wer dahinter steht</div>
+    <h2>Kein Konzern. <em>Zwei Gründer,</em><br>die selbst nachts heimgehen.</h2>
+
+    <blockquote class="founders-note">
+      <p>crew. ist entstanden, weil zu viele Wege nachts allein enden — und weil die Apps, die es dafür gibt, entweder Dating sind oder dich rund um die Uhr orten. Wir wollten das Gegenteil: <em>so wenig teilen wie möglich, und trotzdem nie ganz allein heimgehen.</em></p>
+      <p>Wir sind zwei Gründer, kein großes Team und kein Investoren-Konzern. Wir starten bewusst klein, lesen jede Nachricht auf der Warteliste selbst und bauen crew. Schritt für Schritt mit den ersten Pionieren zusammen.</p>
+      <p>Unser Versprechen: Deine Standort-Daten gehören dir. crew. teilt nur, was nötig ist — und nur mit den Menschen, die du selbst auswählst. Kein Verkauf, keine Überwachung, kein Mitlesen durch Fremde.</p>
+      <div class="founders-sign">
+        <span class="sig">— Jan &amp; Brian</span>
+        <span class="role">Gründer von crew.</span>
+      </div>
+    </blockquote>
+
+    <div class="founders-team">
+      <div class="founder-card">
+        <div class="founder-av">J</div>
+        <div>
+          <div class="fn">Jan</div>
+          <div class="fr">Co-Founder · Produkt &amp; Brand</div>
+        </div>
+      </div>
+      <div class="founder-card">
+        <div class="founder-av">B</div>
+        <div>
+          <div class="fn">Brian</div>
+          <div class="fr">Co-Founder · Technik &amp; Architektur</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="founders-promise">Butterbread Technologies · gegründet und gebaut in Stuttgart · info@butterbread-tech.com</p>
   </section>
 
   <section class="final" id="cta">

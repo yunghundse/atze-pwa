@@ -44,6 +44,50 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
   };
 
+  /* ===========================================================
+     localStorage mit TTL — crew.store   (Pending-Task #11)
+     -----------------------------------------------------------
+     Werte liegen als { __cttl, v } im Storage. __cttl ist der
+     Ablauf-Zeitstempel in ms (0 = kein Ablauf). get() ist
+     abwärtskompatibel: alte, ungewrappte Roh-Werte werden
+     unverändert als String zurückgegeben — keine Migration
+     nötig, kein Bruch für bestehende Nutzer.
+     =========================================================== */
+  const store = {
+    /* set(key, value[, ttlMs]) — value wird als String abgelegt.
+       ttlMs weggelassen oder 0  →  kein Ablauf. */
+    set(key, value, ttlMs){
+      try {
+        localStorage.setItem(key, JSON.stringify({
+          __cttl: (ttlMs && ttlMs > 0) ? Date.now() + ttlMs : 0,
+          v: String(value)
+        }));
+      } catch (_) {}
+    },
+    /* get(key) → String | null. Abgelaufene Werte werden entfernt. */
+    get(key){
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return null;
+        let rec;
+        try { rec = JSON.parse(raw); }
+        catch (_) { return raw; }                 /* Legacy-Roh-Wert */
+        if (!rec || typeof rec !== 'object' || !('__cttl' in rec)) {
+          return raw;                             /* Legacy-Roh-Wert */
+        }
+        if (rec.__cttl && rec.__cttl < Date.now()){
+          localStorage.removeItem(key);
+          return null;                            /* abgelaufen */
+        }
+        return rec.v;
+      } catch (_) { return null; }
+    },
+    /* remove(key) */
+    remove(key){
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+  };
+
   /* Globals (für IIFE-Scope-Kompatibilität) */
   window.$         = $;
   window.$$        = $$;
@@ -51,4 +95,8 @@
   window.initials  = initials;
   window.timeAgo   = timeAgo;
   window.haversine = haversine;
+
+  /* crew-Namespace: store (crew.native / crew.location kommen aus native.js) */
+  window.crew       = window.crew || {};
+  window.crew.store = store;
 })();

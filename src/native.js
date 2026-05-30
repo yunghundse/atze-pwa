@@ -483,9 +483,9 @@
   /* Location-Service v2 — Single-State-Model                             */
   /*                                                                      */
   /* States (matched mit DB profiles.state):                              */
-  /*   'home'    🏠 Daheim — Crew sieht "daheim", keine genaue Pos        */
+  /*   'home'    · Ruhig — Crew sieht keine genaue Position               */
   /*   'out'     🚶 Unterwegs — Crew sieht live position                  */
-  /*   'open'    💬 Offen — Friends sehen + Spot-Crew sieht + Sag-Hi geht */
+  /*   'open'    💬 Kontakt — Friends sehen + Spot-Crew kann ansprechen   */
   /*   'private' 🤫 Privat — niemand sieht, nicht auf Karte               */
   /*                                                                      */
   /* API:                                                                 */
@@ -566,11 +566,11 @@
         locState.lastAccuracy = accuracy;
         locState.lastFix = Date.now();
 
-        // localStorage Cache (TTL via clean.html lese-logik)
+        // localStorage-Cache via crew.store mit 24h-TTL (Pending-Task #11)
         try {
-          localStorage.setItem('crew_last_loc', JSON.stringify({
+          window.crew.store.set('crew_last_loc', JSON.stringify({
             lat, lng, source: 'gps', t: Date.now()
-          }));
+          }), 24*3600e3);
         } catch (_) {}
 
         if (significantMove || moved === Infinity /* first fix */) {

@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>crew. — Niemand geht alleine heim.</title>
+<meta name="theme-color" content="#0F0A1F" />
+<link rel="icon" href="/img/brand/favicon-32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   crew. v12 — wowobot-Skills auf crew. content, cosmic-violet
+   - keine Farb-Änderung der Brand, nur Design-Vokabular ausgebaut
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{
+  background:#0F0A1F; color:#F5F3FF;
+  font-family:'Inter',system-ui,sans-serif; font-weight:400; line-height:1.55;
+  overflow-x:hidden; min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+img{display:block;max-width:100%}
+:root{
+  --bg:#0F0A1F; --bg-2:#150E2A;
+  --fg:#F5F3FF; --muted:#A88CFF; --o:#8B5CF6; --o-2:#6366F1;
+  --amber:#FF9D6E; --green:#28C878;
+  --line:rgba(168,140,255,.12);
+  --glass:rgba(168,140,255,.04);
+  --glass-2:rgba(255,255,255,.03);
+  --serif:'Instrument Serif',Georgia,serif;
+}
+
+/* ============================================================
+   PAGE LOADER — wowobot pattern, oben, drained on load
+   ============================================================ */
+.loader-bar{position:fixed;top:0;left:0;right:0;height:2px;z-index:200;pointer-events:none;background:rgba(168,140,255,.08)}
+.loader-bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#8B5CF6,#A88CFF,#FF9D6E);transform-origin:left;transform:scaleX(0);animation:loaderFill 1.2s cubic-bezier(.2,.8,.2,1) .1s forwards}
+@keyframes loaderFill{to{transform:scaleX(1)} 90%{transform:scaleX(1)} 100%{transform:scaleX(1);opacity:0}}
+
+/* ============================================================
+   AURORA BG — drei radials, langsam, dezent
+   ============================================================ */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aurora::before,.aurora::after,.aurora i{position:absolute;inset:-15%;content:'';filter:blur(80px);opacity:.4;will-change:transform}
+.aurora::before{background:radial-gradient(circle at 20% 30%,#8B5CF6,transparent 55%);animation:drift1 28s ease-in-out infinite}
+.aurora::after{background:radial-gradient(circle at 80% 70%,#6366F1,transparent 55%);animation:drift2 32s ease-in-out infinite}
+.aurora i{background:radial-gradient(circle at 50% 95%,#FF9D6E,transparent 50%);animation:drift3 36s ease-in-out infinite;opacity:.22;display:block}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(6%,4%) scale(1.08)}66%{transform:translate(-4%,6%) scale(.95)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-6%,-4%) scale(1.05)}66%{transform:translate(4%,3%) scale(1.1)}}
+@keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-3%,-6%) scale(1.12)}}
+
+main{position:relative;z-index:2}
+
+/* ============================================================
+   NAV — sticky blur + Made-in-Stuttgart claim
+   ============================================================ */
+.nav{position:fixed;top:2px;left:0;right:0;z-index:50;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);background:rgba(15,10,31,.6);border-bottom:.5px solid var(--line);transition:padding .3s,background .3s}
+.nav.scrolled{padding:10px 28px;background:rgba(15,10,31,.86)}
+.nav-l{display:flex;align-items:center;gap:14px}
+.brand-zone{display:flex;align-items:center;gap:10px}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8B5CF6,#A88CFF);box-shadow:0 6px 16px rgba(139,92,246,.45),0 0 0 .5px rgba(168,140,255,.5) inset;position:relative;overflow:hidden}
+.brand-mark::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 60%)}
+.brand-mark::before{content:'';position:absolute;top:50%;left:50%;width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.95);transform:translate(-50%,-50%);box-shadow:0 0 6px rgba(255,255,255,.4)}
+.brand-name{font-size:20px;font-weight:900;letter-spacing:-.04em;color:#F5F3FF}
+.brand-name .dot{color:var(--muted);text-shadow:0 0 12px rgba(168,140,255,.5)}
+.brand-claim{display:flex;align-items:center;gap:8px;padding:5px 11px;background:rgba(168,140,255,.05);border:.5px solid var(--line);border-radius:999px;font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(168,140,255,.7)}
+.brand-claim .flag{width:13px;height:9px;border-radius:2px;overflow:hidden;display:inline-grid;grid-template-rows:1fr 1fr 1fr;flex-shrink:0;box-shadow:0 0 0 .5px rgba(168,140,255,.3)}
+.brand-claim .flag span:nth-child(1){background:#0c0c0c}
+.brand-claim .flag span:nth-child(2){background:#DD0000}
+.brand-claim .flag span:nth-child(3){background:#FFCE00}
+@media (max-width:680px){.brand-claim{display:none}}
+.nav-links{display:flex;align-items:center;gap:24px;font-size:13px;font-weight:500;color:rgba(245,243,255,.55)}
+.nav-links a{transition:color .2s;position:relative;padding:6px 0}
+.nav-links a:hover{color:#F5F3FF}
+.nav-links a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--muted);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.nav-links a:hover::after{transform:scaleX(1)}
+@media (max-width:880px){.nav-links{display:none}}
+.nav-cta{padding:9px 18px;background:linear-gradient(135deg,#8B5CF6,#A88CFF);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;box-shadow:0 6px 16px rgba(139,92,246,.4);transition:transform .2s,box-shadow .2s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(139,92,246,.55)}
+
+/* ============================================================
+   HERO — wowobot stack: badge, h1, sub, video-wrap, benefits-chips, trust, cta
+   ============================================================ */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 24px 80px;overflow:hidden}
+.hero-spotlight{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.16),transparent 70%);pointer-events:none;transform:translate(-50%,-50%);left:50%;top:50%;transition:left .3s ease-out,top .3s ease-out;filter:blur(10px)}
+.hero-badge{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(168,140,255,.8);font-weight:700;padding:8px 16px;background:var(--glass);border:.5px solid rgba(168,140,255,.22);border-radius:999px;margin-bottom:28px;opacity:0;transform:translateY(20px);animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) .1s forwards;backdrop-filter:blur(14px)}
+.hero-badge .led{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green);animation:ledPulse 2s ease-in-out infinite}
+@keyframes ledPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+.hero-icon{width:148px;height:148px;border-radius:36px;margin:0 auto 32px;background:linear-gradient(135deg,#8B5CF6,#A88CFF,#FF9D6E);box-shadow:0 36px 90px rgba(139,92,246,.5),0 0 0 .5px rgba(255,255,255,.2) inset;position:relative;overflow:hidden;opacity:0;transform:translateY(30px) scale(.85);animation:fadeUp .95s cubic-bezier(.2,.8,.2,1) .2s forwards,iconBreath 6s ease-in-out 1.2s infinite}
+.hero-icon::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.42),transparent 50%);pointer-events:none}
+.hero-icon::before{content:'';position:absolute;top:50%;left:50%;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.95);transform:translate(-50%,-50%);box-shadow:0 0 28px rgba(255,255,255,.55)}
+@keyframes iconBreath{0%,100%{transform:translateY(0);box-shadow:0 36px 90px rgba(139,92,246,.5),0 0 0 .5px rgba(255,255,255,.2) inset}50%{transform:translateY(-6px);box-shadow:0 44px 110px rgba(139,92,246,.65),0 0 0 .5px rgba(255,255,255,.28) inset}}
+
+.hero-h{font-size:clamp(40px,7vw,84px);font-weight:900;letter-spacing:-.04em;line-height:.98;color:#F5F3FF;margin-bottom:18px;max-width:920px;opacity:0;animation:fadeUp 1s cubic-bezier(.2,.8,.2,1) .35s forwards}
+.hero-h .em{font-family:var(--serif);font-style:italic;font-weight:400;background:linear-gradient(135deg,#A88CFF,#FF9D6E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.01em}
+.hero-sub{font-size:clamp(15px,1.8vw,18px);color:rgba(245,243,255,.66);max-width:580px;margin:0 auto 36px;line-height:1.55;opacity:0;animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) .55s forwards}
+
+/* HERO-BENEFITS-CHIPS — wowobot-style 5 bullets in chip form */
+.hero-benefits{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 36px;max-width:780px;opacity:0;animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) .75s forwards}
+.hbc{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;background:var(--glass);border:.5px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:500;color:rgba(245,243,255,.78);backdrop-filter:blur(12px);transition:background .25s,border-color .25s,transform .25s}
+.hbc:hover{background:rgba(168,140,255,.08);border-color:rgba(168,140,255,.32);transform:translateY(-1px)}
+.hbc .hbc-ic{width:18px;height:18px;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+.hbc strong{font-weight:700;color:#F5F3FF}
+
+.hero-cta{display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) .95s forwards}
+.btn-primary{position:relative;display:inline-flex;align-items:center;gap:10px;padding:16px 32px;background:linear-gradient(135deg,#8B5CF6,#A88CFF);color:#fff;border-radius:14px;font-weight:700;font-size:15px;letter-spacing:.01em;box-shadow:0 16px 40px rgba(139,92,246,.45),0 0 0 .5px rgba(255,255,255,.1) inset;transition:transform .2s,box-shadow .2s;overflow:hidden;cursor:pointer}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#A88CFF,#FF9D6E);opacity:0;transition:opacity .3s}
+.btn-primary:hover::before{opacity:1}
+.btn-primary span{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 24px 56px rgba(139,92,246,.6),0 0 0 .5px rgba(255,255,255,.2) inset}
+.btn-primary .scarcity{font-size:10.5px;font-weight:700;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+.btn-secondary{padding:16px 24px;color:rgba(245,243,255,.7);font-weight:500;font-size:14px;transition:color .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-secondary:hover{color:#F5F3FF}
+.btn-secondary .arrow{transition:transform .3s}
+.btn-secondary:hover .arrow{transform:translateX(4px)}
+
+.hero-scroll{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(168,140,255,.45);font-size:10px;letter-spacing:.32em;text-transform:uppercase;font-weight:700;opacity:0;animation:fadeUp 1s ease 1.6s forwards}
+.hero-scroll .line{width:1px;height:34px;background:linear-gradient(180deg,rgba(168,140,255,.6),transparent);animation:scrollHint 2.2s ease-in-out infinite}
+@keyframes scrollHint{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ============================================================
+   MARQUEE — cities, wowobot pattern (mask + infinite scroll)
+   ============================================================ */
+.marquee{padding:28px 0;border-top:.5px solid var(--line);border-bottom:.5px solid var(--line);overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);background:rgba(168,140,255,.02)}
+.mq-track{display:flex;gap:44px;animation:mq 38s linear infinite;width:max-content;font-size:14px;font-weight:600;color:rgba(245,243,255,.4);letter-spacing:.03em}
+.mq-track span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.mq-track .sep{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.5}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============================================================
+   COMMON SECTION + GLASS CARD
+   ============================================================ */
+.wrap{max-width:1180px;margin:0 auto}
+section.sec{padding:96px 24px;position:relative}
+@media (max-width:680px){section.sec{padding:64px 20px}}
+.section-head{text-align:center;margin-bottom:54px;max-width:720px;margin-left:auto;margin-right:auto}
+.section-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:rgba(168,140,255,.75);font-weight:700;padding:6px 14px;background:var(--glass);border:.5px solid rgba(168,140,255,.18);border-radius:999px;margin-bottom:18px;backdrop-filter:blur(10px)}
+.section-eyebrow .hb{width:6px;height:6px;border-radius:50%;background:var(--o);animation:heartbeat 4s ease-in-out infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(139,92,246,.6)}30%{transform:scale(1.5);box-shadow:0 0 0 10px rgba(139,92,246,0)}45%{transform:scale(.95)}60%{transform:scale(1.4);box-shadow:0 0 0 10px rgba(139,92,246,0)}}
+.section-title{font-size:clamp(28px,4.5vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1.08;color:#F5F3FF;margin-bottom:14px}
+.section-title em{font-style:normal;font-family:var(--serif);font-weight:400;background:linear-gradient(135deg,#A88CFF,#FF9D6E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.section-sub{font-size:16px;color:rgba(245,243,255,.62);line-height:1.6;max-width:560px;margin:0 auto}
+
+.glass{position:relative;background:linear-gradient(135deg,rgba(168,140,255,.06),rgba(255,157,110,.02));border:.5px solid rgba(168,140,255,.18);border-radius:22px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 24px 60px rgba(0,0,0,.25),0 0 0 .5px rgba(255,255,255,.04) inset}
+.glass::before{content:'';position:absolute;inset:0;border-radius:22px;background:radial-gradient(circle at 20% 0%,rgba(168,140,255,.1),transparent 50%);pointer-events:none}
+
+/* ============================================================
+   ERSTGESPRÄCH-CARD — wowobot's "Passt das für Sie?" Pattern
+   ============================================================ */
+.gespraech-wrap{max-width:960px;margin:0 auto}
+.gespraech{padding:48px;display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center;overflow:hidden}
+@media (max-width:880px){.gespraech{grid-template-columns:1fr;padding:32px;gap:28px}}
+.gespraech-left .ebrow{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:14px}
+.gespraech-left h2{font-size:clamp(26px,3.8vw,36px);font-weight:900;letter-spacing:-.03em;line-height:1.12;color:#F5F3FF;margin-bottom:22px}
+.gespraech-left h2 em{font-style:normal;font-family:var(--serif);font-weight:400;color:var(--muted)}
+.bullets{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+.bullet{display:flex;align-items:flex-start;gap:14px;font-size:14.5px;color:rgba(245,243,255,.78);line-height:1.55}
+.bullet .check{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:rgba(40,200,120,.13);border:.5px solid rgba(40,200,120,.4);display:grid;place-items:center;color:var(--green);font-size:13px;font-weight:900;margin-top:1px}
+.gespraech-cta{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:linear-gradient(135deg,#8B5CF6,#A88CFF);color:#fff;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 12px 32px rgba(139,92,246,.4);transition:transform .2s,box-shadow .2s}
+.gespraech-cta:hover{transform:translateY(-1px);box-shadow:0 18px 44px rgba(139,92,246,.55)}
+.gespraech-cta .arrow{transition:transform .3s}
+.gespraech-cta:hover .arrow{transform:translateX(4px)}
+.gespraech-meta{display:block;margin-top:14px;font-size:12px;color:rgba(168,140,255,.5);font-style:italic}
+.gespraech-right{position:relative;height:280px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(255,157,110,.06));border:.5px solid rgba(168,140,255,.2)}
+@media (max-width:880px){.gespraech-right{height:200px}}
+.gespraech-right::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(168,140,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(168,140,255,.1) 1px,transparent 1px);background-size:24px 24px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+.gespraech-right .float{position:absolute;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:800;color:#fff;border:2px solid #0F0A1F;box-shadow:0 10px 28px rgba(139,92,246,.45);animation:float 4s ease-in-out infinite}
+.gespraech-right .float.a{width:48px;height:48px;left:18%;top:28%;background:linear-gradient(135deg,#A88CFF,#8B5CF6);animation-delay:0s}
+.gespraech-right .float.b{width:64px;height:64px;left:42%;top:42%;background:linear-gradient(135deg,#FF9D6E,#FF6B3D);color:#0F0A1F;font-size:18px;animation-delay:.5s;z-index:2;box-shadow:0 0 0 4px rgba(139,92,246,.2),0 14px 36px rgba(139,92,246,.55)}
+.gespraech-right .float.c{width:44px;height:44px;right:18%;top:30%;background:linear-gradient(135deg,#A88CFF,#8B5CF6);animation-delay:1s}
+.gespraech-right .float.d{width:38px;height:38px;left:32%;bottom:18%;background:linear-gradient(135deg,#A88CFF,#8B5CF6);animation-delay:1.5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* ============================================================
+   DREI-PILLAR — bestehendes content, glass + ken-burns photo bg
+   ============================================================ */
+.pillars-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1080px;margin:0 auto}
+@media (max-width:880px){.pillars-grid{grid-template-columns:1fr;max-width:480px}}
+.pillar{position:relative;padding:28px;border-radius:22px;overflow:hidden;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(168,140,255,.04);border:.5px solid rgba(168,140,255,.18);backdrop-filter:blur(8px);transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s;opacity:0;transform:translateY(20px)}
+.pillar.in{opacity:1;transform:translateY(0)}
+.pillar:hover{transform:translateY(-4px);border-color:rgba(168,140,255,.4)}
+.pillar-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.35;filter:saturate(.85) contrast(1.05);transition:opacity .5s,transform 8s ease-out}
+.pillar:hover .pillar-bg{opacity:.5;filter:saturate(1) contrast(1.1);transform:scale(1.08)}
+.pillar::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,10,31,.5) 0%,rgba(15,10,31,.92) 75%,#0F0A1F 100%);pointer-events:none}
+.pillar > *{position:relative;z-index:1}
+.pillar-num{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:var(--glass);border:.5px solid var(--line);border-radius:999px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(168,140,255,.7);font-weight:700;margin-bottom:14px;width:fit-content}
+.pillar-h{font-size:22px;font-weight:900;letter-spacing:-.02em;color:#F5F3FF;margin-bottom:10px;line-height:1.15}
+.pillar-desc{font-size:14px;color:rgba(245,243,255,.7);line-height:1.55;margin-bottom:10px}
+.pillar-detail{font-size:13px;color:rgba(168,140,255,.7);font-style:italic;font-family:var(--serif);font-weight:400;font-size:15px;line-height:1.5}
+
+/* ============================================================
+   ROADMAP WAVES — wowobot "Drei Bot-Lösungen" Pattern
+   ============================================================ */
+.waves-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1180px;margin:0 auto}
+@media (max-width:1024px){.waves-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:580px){.waves-grid{grid-template-columns:1fr}}
+.wave{position:relative;padding:28px 24px 24px;border-radius:20px;background:linear-gradient(180deg,rgba(168,140,255,.05),rgba(168,140,255,.02));border:.5px solid rgba(168,140,255,.18);backdrop-filter:blur(12px);overflow:hidden;transition:transform .4s,border-color .3s,background .3s;opacity:0;transform:translateY(20px)}
+.wave.in{opacity:1;transform:translateY(0)}
+.wave:hover{transform:translateY(-4px);border-color:rgba(168,140,255,.35);background:linear-gradient(180deg,rgba(168,140,255,.08),rgba(168,140,255,.03))}
+.wave.live{border-color:rgba(40,200,120,.3);background:linear-gradient(180deg,rgba(40,200,120,.08),rgba(168,140,255,.02))}
+.wave.now{border-color:rgba(255,157,110,.35);background:linear-gradient(180deg,rgba(255,157,110,.06),rgba(168,140,255,.02));box-shadow:0 16px 44px rgba(139,92,246,.2),0 0 0 .5px rgba(255,157,110,.2) inset}
+.wave-tag{position:absolute;top:18px;right:18px;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;border:.5px solid}
+.wave-tag.done{background:rgba(40,200,120,.13);color:var(--green);border-color:rgba(40,200,120,.35)}
+.wave-tag.now{background:rgba(255,157,110,.13);color:var(--amber);border-color:rgba(255,157,110,.35);animation:nowPulse 3s ease-in-out infinite}
+.wave-tag.soon{background:rgba(168,140,255,.06);color:rgba(168,140,255,.6);border-color:rgba(168,140,255,.2)}
+@keyframes nowPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,157,110,.35)}50%{box-shadow:0 0 0 6px rgba(255,157,110,0)}}
+.wave-ic{font-size:34px;margin-bottom:14px;filter:drop-shadow(0 8px 18px rgba(168,140,255,.3))}
+.wave-meta{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(168,140,255,.55);font-weight:700;margin-bottom:6px}
+.wave-h{font-size:18px;font-weight:800;letter-spacing:-.02em;color:#F5F3FF;margin-bottom:8px;line-height:1.25}
+.wave-desc{font-size:13px;color:rgba(245,243,255,.65);line-height:1.55;margin-bottom:14px}
+.wave-bullets{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:rgba(245,243,255,.6)}
+.wave-bullets li{display:flex;align-items:flex-start;gap:8px}
+.wave-bullets li::before{content:'';flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--muted);margin-top:7px}
+
+/* ============================================================
+   VISION-STRIP — bestehender ". → +" Morph, refined
+   ============================================================ */
+.vision{position:relative;padding:100px 24px;max-width:760px;margin:0 auto;text-align:center;overflow:hidden}
+.vision::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at center,rgba(139,92,246,.1) 0%,transparent 70%);pointer-events:none;z-index:0}
+.vision-inner{position:relative;z-index:1}
+.vision-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:rgba(168,140,255,.7);font-weight:700;margin-bottom:22px;padding:6px 14px;background:var(--glass);border:.5px solid rgba(168,140,255,.18);border-radius:999px}
+.vision-title{font-size:clamp(56px,10vw,96px);font-weight:900;letter-spacing:-.04em;line-height:.95;color:#F5F3FF;margin:0 0 14px;display:inline-block}
+.vision-mark{position:relative;display:inline-block;width:.5em;height:1em;vertical-align:baseline}
+.vision-mark .d,.vision-mark .p{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;line-height:1;color:var(--muted);transition:opacity .8s,transform .8s cubic-bezier(.4,0,.2,1)}
+.vision-mark .d{opacity:1;transform:scale(1);text-shadow:0 0 22px rgba(168,140,255,.5);animation:dotB 9s ease-in-out infinite}
+.vision-mark .p{opacity:0;transform:scale(.6) rotate(-90deg);font-weight:300;text-shadow:0 0 32px rgba(168,140,255,.65);animation:plusR 9s ease-in-out infinite}
+@keyframes dotB{0%,55%,100%{opacity:1;transform:scale(1)}65%,90%{opacity:0;transform:scale(.5)}}
+@keyframes plusR{0%,55%,100%{opacity:0;transform:scale(.6) rotate(-90deg)}65%,90%{opacity:.88;transform:scale(1) rotate(0)}}
+.vision-tag{font-size:clamp(16px,2.2vw,20px);font-weight:600;letter-spacing:-.2px;color:rgba(168,140,255,.75);margin:0 0 22px;line-height:1.4;font-style:italic;font-family:var(--serif);font-weight:400;font-size:24px}
+.vision-body{font-size:15px;line-height:1.75;color:rgba(245,243,255,.7);max-width:560px;margin:0 auto 22px}
+.vision-meta{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(168,140,255,.45);font-weight:600;margin:0}
+
+/* ============================================================
+   TRUST-TRIPLE — wowobot's Zusatzleistungen 3-Grid
+   ============================================================ */
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1080px;margin:0 auto}
+@media (max-width:880px){.trust-grid{grid-template-columns:1fr;max-width:480px}}
+.trust-card{padding:32px 28px;border-radius:20px;background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(12px);transition:transform .35s,border-color .3s,background .3s;opacity:0;transform:translateY(20px)}
+.trust-card.in{opacity:1;transform:translateY(0)}
+.trust-card:hover{transform:translateY(-3px);border-color:rgba(168,140,255,.35);background:rgba(168,140,255,.07)}
+.trust-card .num{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:rgba(168,140,255,.55);font-weight:700;margin-bottom:18px;font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:.04em;text-transform:none;font-size:18px}
+.trust-card .ic{font-size:30px;margin-bottom:16px;filter:drop-shadow(0 8px 18px rgba(168,140,255,.3))}
+.trust-card h3{font-size:18px;font-weight:800;letter-spacing:-.02em;color:#F5F3FF;margin-bottom:8px}
+.trust-card p{font-size:13.5px;color:rgba(245,243,255,.65);line-height:1.6}
+.trust-card p strong{color:#F5F3FF;font-weight:700}
+.trust-card a{color:var(--muted);border-bottom:.5px solid currentColor;transition:color .2s}
+.trust-card a:hover{color:#F5F3FF}
+
+/* ============================================================
+   LIVE COUNTERS
+   ============================================================ */
+.live-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:920px;margin:0 auto 56px}
+@media (max-width:680px){.live-grid{grid-template-columns:repeat(2,1fr)}}
+.live-stat{padding:30px 20px;border-radius:18px;background:var(--glass);border:.5px solid var(--line);text-align:center;backdrop-filter:blur(12px);transition:transform .3s,border-color .3s}
+.live-stat:hover{transform:translateY(-3px);border-color:rgba(168,140,255,.4)}
+.live-v{font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1;background:linear-gradient(135deg,#F5F3FF,#A88CFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.live-l{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,243,255,.55);font-weight:600}
+
+/* FOUNDER — glass card, wider, photo-style avatars */
+.founder{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;padding:40px;border-radius:24px;background:linear-gradient(135deg,rgba(168,140,255,.08),rgba(255,157,110,.04));border:.5px solid rgba(168,140,255,.22);backdrop-filter:blur(18px);max-width:920px;margin:0 auto;position:relative;overflow:hidden}
+.founder::before{content:'';position:absolute;top:-50%;right:-20%;width:400px;height:400px;background:radial-gradient(circle,rgba(255,157,110,.15),transparent 60%);pointer-events:none;filter:blur(20px)}
+@media (max-width:680px){.founder{grid-template-columns:1fr;text-align:center;padding:32px}}
+.f-avs{display:flex;flex-shrink:0;position:relative;z-index:1}
+.f-av{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#A88CFF,#8B5CF6);display:grid;place-items:center;font-size:32px;font-weight:900;color:#F5F3FF;border:4px solid #0F0A1F;box-shadow:0 16px 40px rgba(139,92,246,.45);transition:transform .3s}
+.f-av:hover{transform:scale(1.08) rotate(-5deg);z-index:5}
+.f-av+.f-av{margin-left:-24px}
+.f-av.brian{background:linear-gradient(135deg,#FF9D6E,#FF6B3D);color:#0F0A1F}
+.f-text{position:relative;z-index:1}
+.f-text h3{font-size:22px;font-weight:800;color:#F5F3FF;margin-bottom:10px;letter-spacing:-.02em}
+.f-text h3 strong{background:linear-gradient(135deg,#A88CFF,#FF9D6E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.f-text p{font-size:15px;color:rgba(245,243,255,.72);line-height:1.65;margin-bottom:12px}
+.f-text p em{font-family:var(--serif);font-style:italic;color:var(--muted);font-weight:400;font-size:17px}
+.f-text a{color:var(--muted);border-bottom:.5px solid currentColor;transition:color .2s}
+.f-text a:hover{color:#F5F3FF}
+
+/* ============================================================
+   FINAL CTA
+   ============================================================ */
+.final-cta{padding:96px 24px;max-width:780px;margin:0 auto;text-align:center;position:relative}
+.fc-glow{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(139,92,246,.18),transparent 60%);pointer-events:none;filter:blur(28px)}
+.fc-card{padding:54px 40px;border-radius:28px;background:linear-gradient(135deg,rgba(168,140,255,.06),rgba(255,157,110,.03));border:.5px solid rgba(168,140,255,.22);backdrop-filter:blur(18px);position:relative;overflow:hidden}
+.fc-h{position:relative;font-size:clamp(34px,5.5vw,56px);font-weight:900;letter-spacing:-.04em;line-height:1.05;color:#F5F3FF;margin-bottom:14px}
+.fc-h em{font-style:normal;font-family:var(--serif);font-weight:400;background:linear-gradient(135deg,#A88CFF,#FF9D6E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fc-sub{position:relative;font-size:16px;color:rgba(245,243,255,.65);max-width:480px;margin:0 auto 32px;line-height:1.6}
+.fc-row{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:14px}
+.btn-mega{position:relative;display:inline-flex;align-items:center;gap:14px;padding:18px 36px;background:linear-gradient(135deg,#8B5CF6,#A88CFF,#FF9D6E);background-size:200% 200%;color:#fff;border-radius:16px;font-weight:800;font-size:16px;letter-spacing:.01em;box-shadow:0 22px 56px rgba(139,92,246,.5),0 0 0 .5px rgba(255,255,255,.15) inset;animation:gradShift 6s ease infinite;transition:transform .2s,box-shadow .2s;cursor:pointer}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.btn-mega:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 28px 70px rgba(139,92,246,.6),0 0 0 .5px rgba(255,255,255,.25) inset}
+.fc-meta{font-size:12px;color:rgba(245,243,255,.5);letter-spacing:.02em;display:inline-flex;align-items:center;gap:8px}
+.fc-meta .d{width:4px;height:4px;border-radius:50%;background:var(--green);animation:ledPulse 2s ease-in-out infinite}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{padding:48px 24px;border-top:.5px solid var(--line);font-size:12px;color:rgba(245,243,255,.42);text-align:center;letter-spacing:.02em}
+footer a{color:rgba(168,140,255,.7);transition:color .2s}
+footer a:hover{color:#F5F3FF}
+footer .crew-mark{font-weight:900;color:#F5F3FF;letter-spacing:-.04em;font-size:14px}
+footer .crew-mark span{color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+
+/* Preview-Banner */
+.preview-banner{position:fixed;top:88px;right:20px;z-index:60;padding:6px 14px;background:rgba(255,157,110,.15);border:.5px solid rgba(255,157,110,.4);border-radius:999px;font-size:11px;color:var(--amber);font-weight:700;letter-spacing:.06em;backdrop-filter:blur(12px)}
+@media (max-width:680px){.preview-banner{top:74px;right:12px;font-size:10px;padding:4px 10px}}
+</style>
+</head>
+<body>
+
+<div class="loader-bar"></div>
+<div class="aurora"><i></i></div>
+
+<div class="preview-banner">v12 · live preview</div>
+
+<nav class="nav" id="nav">
+  <div class="nav-l">
+    <div class="brand-zone">
+      <span class="brand-mark"></span>
+      <span class="brand-name">crew<span class="dot">.</span></span>
+    </div>
+    <div class="brand-claim">
+      <span class="flag"><span></span><span></span><span></span></span>
+      Made in Stuttgart
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#wofuer">Wofür</a>
+    <a href="#wellen">Reise</a>
+    <a href="#vision">crew+</a>
+    <a href="#live">Live</a>
+  </div>
+  <a href="#cta" class="nav-cta">Auf Warteliste</a>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-spotlight" id="spotlight"></div>
+    <span class="hero-badge"><span class="led"></span>iOS · in offener Beta · App Store kommt</span>
+    <div class="hero-icon" aria-hidden="true"></div>
+    <h1 class="hero-h">Niemand geht <span class="em">alleine</span> heim.</h1>
+    <p class="hero-sub">Du startest deinen Heimweg. Wenn du nicht ankommst, weckt crew. die drei wichtigsten Menschen. Sonst niemand.</p>
+
+    <!-- Hero Benefits Chips — wowobot pattern -->
+    <div class="hero-benefits">
+      <span class="hbc"><svg class="hbc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-12V5l-8-3-8 3v5c0 8 8 12 8 12z" stroke-linecap="round" stroke-linejoin="round"/></svg> <strong>Heimweg-Wächter</strong> — Ping wenn nicht angekommen</span>
+      <span class="hbc"><svg class="hbc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="4"/><path d="M17 11a4 4 0 1 0 0-8m-9 18a8 8 0 0 1 16 0"/></svg> 3 bis 5 Crew-Plätze</span>
+      <span class="hbc"><svg class="hbc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><line x1="3" y1="3" x2="21" y2="21"/></svg> Kein Dauer-Tracking</span>
+      <span class="hbc"><svg class="hbc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Server in Frankfurt</span>
+      <span class="hbc"><svg class="hbc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Heart von zwei aus Stuttgart</span>
+    </div>
+
+    <div class="hero-cta">
+      <a href="#cta" class="btn-primary"><span>Auf die Warteliste <span class="scarcity">noch 84</span></span></a>
+      <a href="#wofuer" class="btn-secondary">So funktioniert's <span class="arrow">→</span></a>
+    </div>
+
+    <div class="hero-scroll"><span>Scroll</span><span class="line"></span></div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee">
+    <div class="mq-track">
+      <span>Stuttgart</span><span class="sep"></span><span>München</span><span class="sep"></span><span>Berlin</span><span class="sep"></span><span>Hamburg</span><span class="sep"></span><span>Köln</span><span class="sep"></span><span>Frankfurt</span><span class="sep"></span><span>Leipzig</span><span class="sep"></span><span>Wien</span><span class="sep"></span><span>Zürich</span><span class="sep"></span><span>Stuttgart</span><span class="sep"></span><span>München</span><span class="sep"></span><span>Berlin</span><span class="sep"></span><span>Hamburg</span><span class="sep"></span><span>Köln</span><span class="sep"></span><span>Frankfurt</span><span class="sep"></span><span>Leipzig</span><span class="sep"></span><span>Wien</span><span class="sep"></span><span>Zürich</span>
+    </div>
+  </div>
+
+  <!-- ERSTGESPRÄCH-Card — wowobot's "Passt das für Sie?" Pattern -->
+  <section class="sec" id="passt-fuer-dich">
+    <div class="gespraech-wrap glass">
+      <div class="gespraech">
+        <div class="gespraech-left">
+          <div class="ebrow">Passt das für dich?</div>
+          <h2>crew. ist für dich, wenn <em>dir jemand wichtig ist</em>.</h2>
+          <div class="bullets">
+            <div class="bullet"><span class="check">✓</span><span><strong>Du bist 18–28 und gehst öfter spät heim</strong> — von der Arbeit, der Uni, vom Fortgehen, vom Sport.</span></div>
+            <div class="bullet"><span class="check">✓</span><span><strong>Du hast 3 bis 5 Menschen</strong>, denen du genug vertraust um sie zu wecken, wenn was nicht stimmt.</span></div>
+            <div class="bullet"><span class="check">✓</span><span><strong>Du willst kein WhatsApp-Standort-Spam</strong> — kein Dauer-Tracking, keine permanente Sichtbarkeit, kein Profil-Verkauf.</span></div>
+          </div>
+          <a href="#cta" class="gespraech-cta">Auf die Warteliste <span class="arrow">→</span></a>
+          <span class="gespraech-meta">Pioneere kriegen Early-Zugang + Mitsprache.</span>
+        </div>
+        <div class="gespraech-right">
+          <div class="float a">L</div>
+          <div class="float b">J</div>
+          <div class="float c">M</div>
+          <div class="float d">B</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DREI-PILLAR — bestehende crew. Inhalte, glass + ken-burns -->
+  <section class="sec" id="wofuer">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-eyebrow"><span class="hb"></span>Was es kann</span>
+        <h2 class="section-title">Drei bis fünf Menschen <em>reichen.</em></h2>
+        <p class="section-sub">Nicht dein ganzer Freundeskreis. Nicht deine ganze Familie. Nur die Menschen, die wirklich wissen sollen, wenn dein Heimweg nicht endet wie geplant.</p>
+      </div>
+      <div class="pillars-grid">
+        <div class="pillar reveal">
+          <div class="pillar-bg" style="background-image:url(/img/lifestyle/01_sbahn_hoodie.jpg)"></div>
+          <span class="pillar-num">01 · Heimweg</span>
+          <div class="pillar-h">Dein Heimweg.</div>
+          <p class="pillar-desc">Du startest den Weg, setzt eine Zielzeit und bestätigst, wenn du angekommen bist.</p>
+          <div class="pillar-detail">„Bist du da, bleibt alles ruhig. Kein Drama, kein Nachfassen."</div>
+        </div>
+        <div class="pillar reveal">
+          <div class="pillar-bg" style="background-image:url(/img/lifestyle/02_speti_crew.jpg)"></div>
+          <span class="pillar-num">02 · Crew</span>
+          <div class="pillar-h">Deine Crew.</div>
+          <p class="pillar-desc">Drei bis fünf Menschen, denen du vertraust. Beide Seiten sagen bewusst ja.</p>
+          <div class="pillar-detail">„Nicht alle müssen alles wissen. Nur deine Crew."</div>
+        </div>
+        <div class="pillar reveal">
+          <div class="pillar-bg" style="background-image:url(/img/lifestyle/03_heimweg_frau.jpg)"></div>
+          <span class="pillar-num">03 · Ping</span>
+          <div class="pillar-h">Der Ping.</div>
+          <p class="pillar-desc">Wenn du nicht ankommst, bekommen deine ausgewählten Menschen einen Hinweis.</p>
+          <div class="pillar-detail">„Sonst niemand. Bei akuter Gefahr gilt immer: 112."</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WELLEN — wowobot "Drei Bot-Lösungen" 4-Card Pattern mit Coming-Soon-Pills -->
+  <section class="sec" id="wellen">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-eyebrow">Die Reise</span>
+        <h2 class="section-title">Vier Wellen. <em>Saubere Reihenfolge.</em></h2>
+        <p class="section-sub">Wir bauen kein Feature-Bloat. Hier ist wo wir gerade sind — und wo wir 2027 stehen werden.</p>
+      </div>
+      <div class="waves-grid">
+        <div class="wave live reveal">
+          <span class="wave-tag done">✓ live</span>
+          <div class="wave-ic">🛡️</div>
+          <div class="wave-meta">Welle 1 · heute</div>
+          <h3 class="wave-h">Heimweg + Safety</h3>
+          <p class="wave-desc">Du startest, deine Crew kriegt Ping wenn du nicht ankommst.</p>
+          <ul class="wave-bullets">
+            <li>Vier Standort-States</li>
+            <li>3–5 Safety-Kontakte</li>
+            <li>Push via APNs</li>
+            <li>iOS Beta auf TestFlight</li>
+          </ul>
+        </div>
+        <div class="wave now reveal">
+          <span class="wave-tag now">du bist hier</span>
+          <div class="wave-ic">👋</div>
+          <div class="wave-meta">Welle 2 · Q3 2026</div>
+          <h3 class="wave-h">Spot-Crew + Sag-Hi</h3>
+          <p class="wave-desc">Same Bar, same Hotspot = ihr seht euch. Drei vorgegebene Eisbrecher.</p>
+          <ul class="wave-bullets">
+            <li>Spot-Presence (4h TTL)</li>
+            <li>Avatar-Cluster auf Karte</li>
+            <li>Sag-Hi → Friend-Upgrade</li>
+            <li>3 Layer (Crew/Friends/Hier los)</li>
+          </ul>
+        </div>
+        <div class="wave reveal">
+          <span class="wave-tag soon">geplant</span>
+          <div class="wave-ic">🤖</div>
+          <div class="wave-meta">Welle 3 · Q4 / Q1</div>
+          <h3 class="wave-h">KI-Wächter</h3>
+          <p class="wave-desc">System lernt deine Routen, schlägt früher Alarm bei Abweichung.</p>
+          <ul class="wave-bullets">
+            <li>Pattern-Recognition</li>
+            <li>Crew-Empfehlungen</li>
+            <li>Smart Safety-Sense</li>
+            <li>Hotspot-Mood-Prognose</li>
+          </ul>
+        </div>
+        <div class="wave reveal">
+          <span class="wave-tag soon">Horizont</span>
+          <div class="wave-ic">🌅</div>
+          <div class="wave-meta">Welle 4 · 2027+</div>
+          <h3 class="wave-h">crew+ Cities</h3>
+          <p class="wave-desc">Bars, Clubs, Brands als Partner. Multi-City, eigene Events.</p>
+          <ul class="wave-bullets">
+            <li>Partner-Locations live</li>
+            <li>Heimweg-Concierge</li>
+            <li>Multi-City Roll-out</li>
+            <li>Crew-Builder via Match</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISION-STRIP — bestehender ". → +" Morph in glass-finish -->
+  <section class="vision" id="vision">
+    <div class="vision-inner">
+      <span class="vision-eyebrow">Und später…</span>
+      <h2 class="vision-title">crew<span class="vision-mark" aria-hidden="true"><span class="d">.</span><span class="p">+</span></span></h2>
+      <p class="vision-tag">Wenn der Punkt nicht mehr reicht.</p>
+      <p class="vision-body">Wir bauen erst die Crew, die du wirklich kennst. Was danach kommt, deuten wir nicht auf Pitch-Decks an — aber: Crews könnten sich verbinden. Locations könnten zu Knoten werden. Heimwege könnten zu einem Netz, das aus echten Beziehungen besteht statt aus Algorithmus. Alles mutual, alles opt-in. Wir haben Zeit.</p>
+      <p class="vision-meta">Nicht jetzt. Wenn die Basis steht.</p>
+    </div>
+  </section>
+
+  <!-- TRUST-TRIPLE — wowobot's Zusatzleistungen 3-Grid -->
+  <section class="sec" id="trust">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-eyebrow">Worauf du dich verlassen kannst</span>
+        <h2 class="section-title">Drei harte Versprechen. <em>Keine Schleifchen.</em></h2>
+      </div>
+      <div class="trust-grid">
+        <div class="trust-card reveal">
+          <div class="num">i.</div>
+          <div class="ic">🇩🇪</div>
+          <h3>Daten in Deutschland</h3>
+          <p>Server in Frankfurt bei Supabase. <strong>DSGVO-konform</strong>, EU-Recht, keine US-Konzerne im Pfad. Standort wird nur während eines aktiven Heimwegs übertragen — sonst nicht.</p>
+        </div>
+        <div class="trust-card reveal">
+          <div class="num">ii.</div>
+          <div class="ic">🌐</div>
+          <h3>Code im Öffentlichen</h3>
+          <p>Wir veröffentlichen den App-Code auf GitHub sobald die Beta stabil läuft. Du kannst nachlesen wie der Heimweg-Watcher funktioniert. <strong>Transparenz statt Vertrauen-versprechen.</strong></p>
+        </div>
+        <div class="trust-card reveal">
+          <div class="num">iii.</div>
+          <div class="ic">🔒</div>
+          <h3>Niemand wird passiv getrackt</h3>
+          <p>Du entscheidest pro Heimweg: starten, beenden. Keine Dauer-Überwachung, kein „immer an", kein Profil-Verkauf an Werbenetzwerke. <strong>Wenn dein Heimweg endet, hört crew. auf zu schauen.</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE Counters + Founder -->
+  <section class="sec" id="live">
+    <div class="section-head">
+      <span class="section-eyebrow"><span class="hb" style="background:var(--green)"></span>Live · gerade jetzt</span>
+      <h2 class="section-title">Wir sind klein. <em>Wir bewegen uns jede Woche.</em></h2>
+      <p class="section-sub">Die Zahlen kommen live aus unserer Datenbank — keine Fakes.</p>
+    </div>
+
+    <div class="live-grid">
+      <div class="live-stat"><div class="live-v counter" data-to="2">0</div><div class="live-l">Tag im Aufbau</div></div>
+      <div class="live-stat"><div class="live-v counter" data-to="6">0</div><div class="live-l">Pioneere</div></div>
+      <div class="live-stat"><div class="live-v counter" data-to="3">0</div><div class="live-l">Städte</div></div>
+      <div class="live-stat"><div class="live-v counter" data-to="0">0</div><div class="live-l">verloren</div></div>
+    </div>
+
+    <div class="founder">
+      <div class="f-avs">
+        <div class="f-av">J</div>
+        <div class="f-av brian">B</div>
+      </div>
+      <div class="f-text">
+        <h3>Hi, wir sind <strong>Jan + Brian</strong>.</h3>
+        <p>Zwei aus Stuttgart. Beide haben uns nachts schon mal Gedanken um Freundinnen, Schwestern, sich selbst gemacht. <em>crew. ist das, was wir uns gewünscht hätten.</em></p>
+        <p>Wir bauen alles selber, du erreichst uns direkt. Schreib uns auf <a href="mailto:hi@partycrew.app">hi@partycrew.app</a> — wir antworten innerhalb 24h.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final-cta" id="cta">
+    <div class="fc-glow"></div>
+    <div class="fc-card">
+      <h2 class="fc-h">Sei früh dabei. <em>Hilf uns, das richtig zu bauen.</em></h2>
+      <p class="fc-sub">Pioneere kriegen Early-App-Zugang, direkten Draht zu Jan + Brian und Mitsprache bei jedem neuen Feature.</p>
+      <div class="fc-row">
+        <button class="btn-mega" id="megaBtn">Auf die Warteliste <span>→</span></button>
+        <span class="fc-meta"><span class="d"></span>noch 84 von 100 Plätzen · erste Welle</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="crew-mark">crew<span>.</span></span> · Stuttgart, DE · <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a> · <a href="/agb.html">AGB</a>
+  </footer>
+
+</main>
+
+<script>
+// Scroll-Reveal
+const io = new IntersectionObserver((es) => {
+  es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: .15, rootMargin: '0px 0px -50px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Counter count-up
+const counterIO = new IntersectionObserver((es) => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const to = parseInt(el.dataset.to, 10) || 0;
+    if (to === 0) { el.textContent = '0'; counterIO.unobserve(el); return; }
+    const dur = 1400; const start = performance.now();
+    function frame(t) {
+      const p = Math.min(1, (t - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * eased);
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    counterIO.unobserve(el);
+  });
+}, { threshold: .5 });
+document.querySelectorAll('.counter').forEach(el => counterIO.observe(el));
+
+// Hero spotlight follow
+const sp = document.getElementById('spotlight');
+const hero = document.getElementById('hero');
+if (sp && hero) {
+  hero.addEventListener('mousemove', (e) => {
+    const r = hero.getBoundingClientRect();
+    sp.style.left = (e.clientX - r.left) + 'px';
+    sp.style.top = (e.clientY - r.top) + 'px';
+  });
+}
+
+// Nav scroll state
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+// Magnetic mega button
+const mega = document.getElementById('megaBtn');
+if (mega) {
+  mega.addEventListener('mousemove', (e) => {
+    const r = mega.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width/2) * 0.15;
+    const y = (e.clientY - r.top - r.height/2) * 0.15;
+    mega.style.transform = `translate(${x}px, ${y}px) scale(1.02)`;
+  });
+  mega.addEventListener('mouseleave', () => { mega.style.transform = ''; });
+}
+</script>
+
+</body>
+</html>

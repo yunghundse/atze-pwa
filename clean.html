@@ -922,6 +922,48 @@ body.mode-native .web-only { display: none !important; }
 .sos-flash h2{ font-family: 'Sora','Inter',sans-serif; font-size: 24px; font-weight: 900; margin: 0; }
 .sos-flash p{ color: var(--c-text-2); font-size: 14px; margin: 0; max-width: 280px; line-height: 1.5; }
 .sos-flash button{ margin-top: 8px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 14px; padding: 13px 22px; font-weight: 800; font-size: 15px; cursor: pointer; }
+.sos-flash-cat{ background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 100px; padding: 7px 16px; font-family: 'Sora','Inter',sans-serif; font-weight: 800; font-size: 14px; }
+.sos-flash-cat[hidden]{ display: none; }
+.sos-flash-false{ background: rgba(255,255,255,.1) !important; }
+.sos-flash-note{ color: var(--c-text-3); font-size: 11.5px; max-width: 300px; line-height: 1.5; }
+
+/* SOS-PAD — halten/wischen/auslösen */
+.sos-pad-ov{ position: fixed; inset: 0; z-index: 2980; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 24px 16px calc(var(--safe-bot) + 46px); text-align: center; user-select: none;
+  background: radial-gradient(120% 70% at 50% 18%, #1a0f1a, #08060F 70%); animation: sosFlashIn .25s ease; }
+.sos-pad-ov[hidden]{ display: none; }
+.sos-pad-x{ position: absolute; top: calc(env(safe-area-inset-top,0px) + 14px); right: 16px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #fff; display: grid; place-items: center; }
+.sos-pad-x svg{ width: 18px; height: 18px; }
+.sos-pad-head{ position: absolute; top: calc(env(safe-area-inset-top,0px) + 26px); left: 16px; right: 16px; }
+.sos-pad-head h1{ font-family: 'Sora','Inter',sans-serif; font-size: 22px; font-weight: 800; margin: 0 0 6px; letter-spacing: -.4px; }
+.sos-pad-head p{ color: var(--c-text-2); font-size: 13.5px; line-height: 1.5; margin: 0 18px; }
+.sos-pad-head p b{ color: #fff; }
+.sos-pad-warn{ position: absolute; top: calc(env(safe-area-inset-top,0px) + 138px); left: 16px; right: 16px; display: flex; gap: 10px; align-items: flex-start;
+  background: rgba(255,214,10,.1); border: 1px solid rgba(255,214,10,.3); border-radius: 14px; padding: 11px 13px; font-size: 12px; color: var(--c-text-2); line-height: 1.45; text-align: left; }
+.sos-pad-warn b{ color: #FFD60A; }
+.sos-pad-hint{ margin-bottom: 26px; color: var(--c-text-2); font-size: 13px; font-weight: 700; min-height: 18px; }
+.sos-pad-hint b{ color: #fff; }
+.sos-pad-area{ position: relative; width: 300px; height: 300px; display: grid; place-items: center; margin-bottom: 30px; }
+.sos-cat{ position: absolute; width: 96px; text-align: center; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 2; }
+.sos-pad-area.armed .sos-cat{ opacity: 1; transform: scale(1); }
+.sos-cat .ic{ width: 46px; height: 46px; margin: 0 auto 5px; border-radius: 15px; display: grid; place-items: center; font-size: 22px; background: rgba(255,255,255,.07); border: 1px solid rgba(168,140,255,.18); transition: .15s; }
+.sos-cat .lb{ font-family: 'Sora','Inter',sans-serif; font-weight: 700; font-size: 11.5px; line-height: 1.2; color: var(--c-text-2); }
+.sos-cat.up{ top: -6px; left: 50%; margin-left: -48px; }
+.sos-cat.right{ right: -22px; top: 50%; margin-top: -40px; }
+.sos-cat.down{ bottom: -6px; left: 50%; margin-left: -48px; }
+.sos-cat.left{ left: -22px; top: 50%; margin-top: -40px; }
+.sos-cat.sel .ic{ background: linear-gradient(135deg, var(--c-sos), var(--c-sos-2)); border-color: transparent; transform: scale(1.15); box-shadow: 0 8px 22px -6px rgba(236,72,153,.8); }
+.sos-cat.sel .lb{ color: #fff; }
+.sos-pad-btn{ position: relative; z-index: 3; width: 118px; height: 118px; border-radius: 50%; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, var(--c-sos), var(--c-sos-2)); color: #fff; display: grid; place-items: center;
+  box-shadow: 0 0 0 0 rgba(236,72,153,.5), 0 18px 40px -10px rgba(236,72,153,.7);
+  transition: transform .35s cubic-bezier(.3,1.4,.5,1); font-family: 'Sora','Inter',sans-serif; font-weight: 800; font-size: 26px; letter-spacing: 1px; }
+.sos-pad-area.armed .sos-pad-btn{ transform: scale(1.55); }
+.sos-pad-ring{ position: absolute; inset: -10px; z-index: 1; transform: rotate(-90deg); pointer-events: none; opacity: 0; transition: opacity .2s; width: 138px; height: 138px; }
+.sos-pad-area.armed .sos-pad-ring{ opacity: 1; }
+.sos-pad-ring .bg{ fill: none; stroke: rgba(255,255,255,.2); stroke-width: 5; }
+.sos-pad-ring .fg{ fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.sos-pad-foot{ color: var(--c-text-3); font-size: 11px; line-height: 1.5; max-width: 320px; }
 /* Header entrümpelt: „Hier" + „Live" raus — Live-Status läuft über das Karten-Banner */
 #locPill, #liveBtn{ display: none !important; }
 
@@ -2003,27 +2045,6 @@ body.mode-native .web-only { display: none !important; }
 .mate-acts .mab{ flex:1; border:.5px solid var(--c-violet-line); border-radius:14px; padding:13px 8px; font-weight:800; font-size:13px; cursor:pointer; background:rgba(255,255,255,.06); color:#fff; font-family:'Sora','Inter',sans-serif; }
 .mate-acts .mab:active{ transform:scale(.95); }
 .mate-acts .mab.pri{ background:linear-gradient(135deg,var(--c-violet),var(--c-violet-2)); border-color:transparent; }
-/* Live-Status-Banner unter der Filter-Leiste (psychologisch: du bist live für andere) */
-.map-livebanner{
-  position: absolute; top: calc(var(--safe-top) + 64px); left: 8px; right: 8px; z-index: 409;
-  display: flex; align-items: center; gap: 11px; text-align: left; cursor: pointer;
-  background: linear-gradient(135deg, rgba(40,200,120,.2), rgba(40,200,120,.05));
-  border: 1px solid rgba(40,200,120,.4); border-radius: 16px; padding: 9px 13px;
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 26px -12px rgba(0,0,0,.7); color: #fff;
-}
-.map-livebanner:active{ transform: scale(.99); }
-.map-livebanner.off{ background: linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border-color: var(--c-violet-line); }
-.mlb-ic{ position: relative; width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; background: rgba(40,200,120,.22); }
-.map-livebanner.off .mlb-ic{ background: rgba(255,255,255,.08); }
-.mlb-dot{ width: 10px; height: 10px; border-radius: 50%; background: #28C878; }
-.map-livebanner.off .mlb-dot{ background: var(--c-text-3); }
-.mlb-pulse{ position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(40,200,120,.7); animation: mlbPulse 2s ease-out infinite; }
-.map-livebanner.off .mlb-pulse{ display: none; }
-@keyframes mlbPulse{ 0%{ transform: scale(.7); opacity: .8 } 70%{ transform: scale(1.5); opacity: 0 } 100%{ opacity: 0 } }
-.mlb-tx{ flex: 1; min-width: 0; }
-.mlb-tx b{ font-size: 13px; font-weight: 800; display: block; line-height: 1.15; font-family: 'Sora','Inter',sans-serif; }
-.mlb-tx span{ font-size: 11px; color: var(--c-text-2); }
-.mlb-cta{ font-size: 11.5px; font-weight: 800; color: var(--c-violet-3); flex: none; font-family: 'Sora','Inter',sans-serif; }
 .hs-view-toggle-HIDDEN{
   position: absolute;
   top: calc(var(--safe-top) + 60px);
@@ -5121,11 +5142,33 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       <svg class="sos-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     </button>
   </header>
+  <!-- SOS-PAD — halten → wachsen → Richtung wischen → auslösen -->
+  <div class="sos-pad-ov" id="sosPad" hidden>
+    <button class="sos-pad-x" id="sosPadClose" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="sos-pad-head">
+      <h1>Notfall</h1>
+      <p>Halte den Button gedrückt. Wisch in die Richtung von dem, <b>was passiert</b> — nach Ablauf der Zeit wird Alarm ausgelöst.</p>
+    </div>
+    <div class="sos-pad-warn"><span>⚠️</span><span><b>Nur im echten Notfall.</b> Missbrauch kann zur Sperre führen — deine Kontakte können einen Fehlalarm melden.</span></div>
+    <div class="sos-pad-hint" id="sosPadHint">Gedrückt halten zum Auslösen</div>
+    <div class="sos-pad-area" id="sosPadArea">
+      <div class="sos-cat up"    data-cat="verfolgt"><div class="ic">🏃</div><div class="lb">Werde verfolgt</div></div>
+      <div class="sos-cat right" data-cat="belaestigung"><div class="ic">🚫</div><div class="lb">Belästigung</div></div>
+      <div class="sos-cat down"  data-cat="medizinisch"><div class="ic">🚑</div><div class="lb">Medizinisch</div></div>
+      <div class="sos-cat left"  data-cat="unsicher"><div class="ic">🫥</div><div class="lb">Unsicher · Abholung</div></div>
+      <svg class="sos-pad-ring" viewBox="0 0 138 138"><circle class="bg" cx="69" cy="69" r="64"/><circle class="fg" id="sosPadRing" cx="69" cy="69" r="64"/></svg>
+      <button class="sos-pad-btn" id="sosPadBtn"><span>SOS</span></button>
+    </div>
+    <div class="sos-pad-foot">Loslassen vor Ablauf bricht ab. Standort + Push gehen an deine Notfall-Kontakte &amp; Crew.</div>
+  </div>
   <!-- SOS ausgelöst -->
   <div class="sos-flash" id="sosFlash">
     <div class="big"><img class="emo3d" style="width:48px;height:48px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Police%20car%20light/3D/police_car_light_3d.png" alt=""/></div>
     <h2>SOS ausgelöst</h2>
+    <div class="sos-flash-cat" id="sosFlashCat" hidden></div>
     <p>Deine Notfall-Kontakte + Crew werden mit deinem Standort alarmiert.</p>
+    <button class="sos-flash-false" id="sosFalseBtn">Das war ein Fehlalarm</button>
+    <div class="sos-flash-note">Bei wiederholtem Fehlalarm kann deine Crew dich für SOS sperren lassen.</div>
     <button id="sosFlashClose">Schließen</button>
   </div>
 
@@ -6049,6 +6092,23 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         <button class="hm-eta" data-eta="120">2 Std</button>
       </div>
     </div>
+    <div class="field">
+      <label>Wer erfährt, dass du sicher bist?</label>
+      <div class="hm-aud" id="hmAudience"></div>
+      <div class="hm-aud-hint">Nicht jede:r muss wissen, wo du ankommst — wähl gezielt.</div>
+    </div>
+    <div class="field">
+      <label>Wie gehst du?</label>
+      <div class="hm-modes" id="hmModes">
+        <button type="button" class="hm-mode on" data-m="alone"><span class="e">🚶</span><span>Alleine</span></button>
+        <button type="button" class="hm-mode" data-m="friends"><span class="e">👫</span><span>Mit Freunden</span></button>
+      </div>
+    </div>
+    <div class="hm-opt" id="hmRecOpt" role="button" tabindex="0">
+      <div class="hm-opt-ic">🧭</div>
+      <div class="hm-opt-tx"><b>Weg-Aufzeichnung</b><span>Route, Standort &amp; Zeiten verschlüsselt — bei SOS automatisch an deine Crew. Keine Tonaufnahme.</span></div>
+      <div class="hm-sw on" id="hmRecSw"></div>
+    </div>
     <div class="field"><label>Notiz (optional)</label><input id="hmNote" maxlength="80" placeholder="z.B. Nach Hause vom Konzert" /></div>
     <div class="modal-actions">
       <button class="btn-sec" data-close="homemodeModal">Abbrechen</button>
@@ -6297,6 +6357,31 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 .hm-eta-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-2); }
 .hm-eta{ padding: var(--s-3); background: var(--c-surface-2); border: .5px solid var(--c-violet-line); border-radius: var(--r-2); font-size: var(--t-4); font-weight: 800; color: var(--c-text-2); }
 .hm-eta.on{ background: linear-gradient(135deg, var(--c-green), #1ea860); border-color: transparent; color: #fff; }
+/* Heimweg: Publikum / Modi / Weg-Aufzeichnung */
+.hm-aud{ display: flex; flex-direction: column; gap: var(--s-2); }
+.hm-aud-row{ display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); background: var(--c-surface-2); border: .5px solid var(--c-violet-line); border-radius: var(--r-2); cursor: pointer; }
+.hm-aud-row .av{ width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--c-violet), var(--c-violet-2)); }
+.hm-aud-row.grp .av{ background: linear-gradient(135deg, #2563EB, #60A5FA); font-size: 16px; }
+.hm-aud-row .nm{ flex: 1; min-width: 0; }
+.hm-aud-row .nm b{ display: block; font-size: var(--t-4); font-weight: 700; color: #fff; }
+.hm-aud-row .nm span{ font-size: var(--t-5); color: var(--c-text-3); }
+.hm-aud-row .tick{ width: 24px; height: 24px; border-radius: 50%; flex: none; border: 2px solid var(--c-violet-line); display: grid; place-items: center; color: transparent; transition: .15s; }
+.hm-aud-row.on .tick{ background: var(--c-green); border-color: var(--c-green); color: #fff; }
+.hm-aud-row.on{ border-color: rgba(40,200,120,.45); }
+.hm-aud-hint{ font-size: var(--t-5); color: var(--c-text-3); margin-top: var(--s-2); }
+.hm-modes{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.hm-mode{ display: flex; align-items: center; justify-content: center; gap: var(--s-2); padding: var(--s-3); background: var(--c-surface-2); border: .5px solid var(--c-violet-line); border-radius: var(--r-2); font-size: var(--t-4); font-weight: 800; color: var(--c-text-2); }
+.hm-mode .e{ font-size: 17px; }
+.hm-mode.on{ background: linear-gradient(135deg, var(--c-violet), var(--c-violet-2)); border-color: transparent; color: #fff; }
+.hm-opt{ display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); margin-top: var(--s-3); background: var(--c-surface-2); border: .5px solid var(--c-violet-line); border-radius: var(--r-3); cursor: pointer; }
+.hm-opt-ic{ font-size: 22px; flex: none; }
+.hm-opt-tx{ flex: 1; min-width: 0; }
+.hm-opt-tx b{ display: block; font-size: var(--t-4); font-weight: 800; color: #fff; }
+.hm-opt-tx span{ font-size: var(--t-5); color: var(--c-text-3); line-height: 1.4; }
+.hm-sw{ width: 44px; height: 26px; border-radius: 100px; background: rgba(255,255,255,.15); flex: none; position: relative; transition: .2s; }
+.hm-sw::after{ content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: .2s; }
+.hm-sw.on{ background: var(--c-green); }
+.hm-sw.on::after{ transform: translateX(18px); }
 .hm-banner{ position: fixed; bottom: calc(var(--nav-h) + var(--safe-bot) + 16px); left: 12px; right: 12px; z-index: 1180; background: linear-gradient(135deg, rgba(40,200,120,.18), rgba(30,168,96,.08)); border: .5px solid rgba(40,200,120,.5); border-radius: var(--r-3); padding: var(--s-3); display: flex; align-items: center; gap: var(--s-3); backdrop-filter: blur(20px); box-shadow: var(--shadow-2); }
 .hm-banner-ic{ width: 40px; height: 40px; border-radius: 50%; background: rgba(40,200,120,.25); display: flex; align-items: center; justify-content: center; flex: none; }
 .hm-banner-ic .dot{ width: 12px; height: 12px; border-radius: 50%; background: var(--c-green); animation: livePulse 1.4s ease-in-out infinite; }
@@ -6466,7 +6551,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 .cw-item .ava{ position: relative; }
 
 /* Cluster + Heatmap Toggle */
-.map-mode-toggle{ position: absolute; bottom: calc(var(--nav-h) + var(--safe-bot) + 262px); right: 16px; z-index: 1170; width: 44px; height: 44px; border-radius: 14px; background: rgba(15,15,28,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--c-violet-line); color: var(--c-text-2); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px -8px rgba(0,0,0,.6); }
+.map-mode-toggle{ display: none !important; }
+.map-mode-toggle-OFF{ position: absolute; bottom: calc(var(--nav-h) + var(--safe-bot) + 262px); right: 16px; z-index: 1170; width: 44px; height: 44px; border-radius: 14px; background: rgba(15,15,28,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--c-violet-line); color: var(--c-text-2); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px -8px rgba(0,0,0,.6); }
 .map-mode-toggle svg{ width: 18px; height: 18px; }
 .map-mode-toggle.heat{ color: var(--c-gold); }
 
@@ -7705,7 +7791,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
             switchTab('home');
             setTimeout(() => openModal('homemodeModal'), 80);
           } else if (action === 'sos') {
-            openModal('sosModal');
+            openSosConfirm();
           } else if (action === 'crew') {
             switchTab('crew');
           }
@@ -8462,72 +8548,95 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   $('safeBtn').addEventListener('click', () => homeOn ? toggleHome() : toast('Du bist sicher · Crew online'));
 
   /* ============= SOS ============= */
+  /* Alle SOS-Einstiegspunkte öffnen das neue Pad (halten→wischen→auslösen) */
   function openSosConfirm(){
-    openModal('sosModal');
-    const track = $('sosHold');
-    const fill = $('sosHoldFill');
-    let holding = false, holdStart = 0, raf = null;
-    const HOLD_MS = 2000;
-
-    function start(){
-      holding = true; holdStart = Date.now();
-      tick();
-    }
-    function stop(){
-      if (!holding) return;
-      holding = false;
-      cancelAnimationFrame(raf);
-      const elapsed = Date.now() - holdStart;
-      if (elapsed >= HOLD_MS){
-        triggerSos();
-      } else {
-        fill.style.width = '0%';
-      }
-    }
-    function tick(){
-      if (!holding) return;
-      const elapsed = Date.now() - holdStart;
-      const pct = Math.min(100, (elapsed / HOLD_MS) * 100);
-      fill.style.width = pct + '%';
-      if (pct >= 100) { stop(); return; }
-      raf = requestAnimationFrame(tick);
-    }
-    track.onmousedown = start; track.onmouseup = stop; track.onmouseleave = stop;
-    track.ontouchstart = start; track.ontouchend = stop;
+    if (typeof window.crewOpenSosPad === 'function'){ window.crewOpenSosPad(); return; }
+    const ov = $('sosPad'); if (ov){ ov.hidden = false; return; }
+    openModal('sosModal');   /* Fallback */
   }
-  async function triggerSos(){
+  const SOS_CAT_LABEL = { verfolgt:'🏃 Werde verfolgt', belaestigung:'🚫 Belästigung', medizinisch:'🚑 Medizinischer Notfall', unsicher:'🫥 Unsicher · Abholung', allgemein:'🚨 Notfall' };
+  let __lastSosId = null;
+  async function triggerSos(cat){
+    cat = cat || 'allgemein';
+    const label = SOS_CAT_LABEL[cat] || SOS_CAT_LABEL.allgemein;
+    try{ const p = $('sosPad'); if (p) p.hidden = true; }catch(_){}
     try{ closeModal('sosModal'); }catch(_){}
     /* Vollbild-Bestätigung + kräftiges Haptik-Muster */
     try{ navigator.vibrate && navigator.vibrate([200,80,200,80,400]); }catch(_){}
+    const ct = $('sosFlashCat'); if (ct){ ct.textContent = label; ct.hidden = false; }
     const fl = $('sosFlash'); if (fl) fl.classList.add('show');
     try{
-      await sb.from('sos_alerts').insert({ user_id: user.id, lat: userLat, lng: userLng, message: 'SOS via App' });
+      const r = await sb.from('sos_alerts').insert({ user_id: user.id, lat: userLat, lng: userLng, message: 'SOS · ' + label }).select('id');
+      __lastSosId = (r && r.data && r.data[0] && r.data[0].id) || null;
     }catch(e){ toast('SOS-Fehler: ' + (e.message||e)); }
   }
-  /* ── SOS: 3 Sekunden halten → Alarm (mit Fortschrittsring) ── */
-  (function setupSosHold(){
-    const btn = $('sosBtn'), ring = $('sosRing'), flClose = $('sosFlashClose');
-    if (!btn || !ring) return;
-    const C = 2 * Math.PI * 22;            /* Umfang */
+  /* ── SOS-Pad: halten → wachsen → Richtung wischen → auslösen ── */
+  (function setupSosPad(){
+    const openBtn = $('sosBtn'), ov = $('sosPad'), area = $('sosPadArea'), btn = $('sosPadBtn');
+    const ring = $('sosPadRing'), hint = $('sosPadHint'), flClose = $('sosFlashClose');
+    const falseBtn = $('sosFalseBtn'), padClose = $('sosPadClose');
+    if (!openBtn || !ov || !btn) return;
+    const C = 2 * Math.PI * 64; if (ring){ ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C; }
     const HOLD = 3000;
-    ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C;
-    let raf = null, t0 = 0, fired = false;
+    let holding = false, t0 = 0, raf = null, fired = false, dir = 'allgemein', sx = 0, sy = 0;
+    function openPad(){ ov.hidden = false; reset(); }
+    function closePad(){ ov.hidden = true; reset(); }
+    function pickDir(dx, dy){
+      const dist = Math.hypot(dx, dy);
+      if (dist < 34) return 'allgemein';
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI;   /* 0=rechts, 90=unten */
+      if (ang >= -45 && ang < 45) return 'belaestigung';
+      if (ang >= 45 && ang < 135) return 'medizinisch';
+      if (ang >= 135 || ang < -135) return 'unsicher';
+      return 'verfolgt';
+    }
+    function highlight(){
+      area.querySelectorAll('.sos-cat').forEach(c => c.classList.toggle('sel', c.dataset.cat === dir));
+      hint.innerHTML = dir === 'allgemein' ? 'Halten… oder in eine Richtung wischen' : 'Auslösen: <b>' + SOS_CAT_LABEL[dir] + '</b>';
+    }
     function loop(){
       const p = Math.min(1, (Date.now() - t0) / HOLD);
-      ring.style.strokeDashoffset = (C * (1 - p)).toFixed(1);
-      if (p >= 1){ if (!fired){ fired = true; triggerSos(); } reset(); return; }
+      if (ring) ring.style.strokeDashoffset = (C * (1 - p)).toFixed(1);
+      if (p >= 1){ if (!fired){ fired = true; triggerSos(dir); } end(); return; }
       raf = requestAnimationFrame(loop);
     }
-    function start(e){ if (e) e.preventDefault(); fired = false; t0 = Date.now(); btn.classList.add('holding');
-      try{ navigator.vibrate && navigator.vibrate(25); }catch(_){} loop(); }
-    function reset(){ if (raf) cancelAnimationFrame(raf); raf = null; btn.classList.remove('holding'); ring.style.strokeDashoffset = C; }
-    function cancel(){ if (!fired) reset(); }
+    function start(e){
+      if (e) e.preventDefault(); fired = false; dir = 'allgemein';
+      const pt = e.touches ? e.touches[0] : e; sx = pt.clientX; sy = pt.clientY;
+      holding = true; t0 = Date.now(); area.classList.add('armed'); highlight();
+      try{ navigator.vibrate && navigator.vibrate(30); }catch(_){}
+      loop();
+    }
+    function move(e){
+      if (!holding) return;
+      const pt = e.touches ? e.touches[0] : e; const nd = pickDir(pt.clientX - sx, pt.clientY - sy);
+      if (nd !== dir){ dir = nd; highlight(); try{ navigator.vibrate && navigator.vibrate(10); }catch(_){} }
+    }
+    function endHold(){ if (holding && !fired) end(); }
+    function end(){
+      holding = false; if (raf) cancelAnimationFrame(raf); raf = null;
+      area.classList.remove('armed'); if (ring) ring.style.strokeDashoffset = C;
+      area.querySelectorAll('.sos-cat').forEach(c => c.classList.remove('sel'));
+      if (!fired && hint) hint.textContent = 'Gedrückt halten zum Auslösen';
+    }
+    function reset(){ fired = false; dir = 'allgemein'; end(); }
+    window.crewOpenSosPad = openPad;   /* damit andere Einstiegspunkte (FAB, SafePlace) das Pad öffnen */
+    openBtn.addEventListener('click', e => { e.preventDefault(); openPad(); });
+    if (padClose) padClose.addEventListener('click', closePad);
     btn.addEventListener('pointerdown', start);
-    btn.addEventListener('pointerup', cancel);
-    btn.addEventListener('pointerleave', cancel);
-    btn.addEventListener('pointercancel', cancel);
-    btn.addEventListener('click', e => e.preventDefault());
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', endHold);
+    window.addEventListener('pointercancel', endHold);
+    btn.addEventListener('touchstart', start, { passive: false });
+    window.addEventListener('touchmove', move, { passive: false });
+    window.addEventListener('touchend', endHold);
     if (flClose) flClose.addEventListener('click', () => $('sosFlash').classList.remove('show'));
+    if (falseBtn) falseBtn.addEventListener('click', async () => {
+      $('sosFlash').classList.remove('show');
+      try{ if (__lastSosId) await sb.from('sos_alerts').delete().eq('id', __lastSosId); }catch(_){}
+      __lastSosId = null;
+      toast('Fehlalarm zurückgenommen');
+    });
   })();
 
   /* ============= MAP ============= */
@@ -8688,7 +8797,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     if (!host.querySelector('.gl-area')){
       const a = document.createElement('div'); a.className = 'gl-area'; a.id = 'glArea';
       a.innerHTML = '👣 <b id="glAreaPct">0%</b> entdeckt';
-      a.addEventListener('click', openDiscover);
+      a.addEventListener('click', openAreaDiscover);
       host.appendChild(a);
     }
     updateAreaPct();
@@ -8711,7 +8820,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     host.querySelectorAll('.reco').forEach((el, i) => el.addEventListener('click', () => openHotspotDetail(list[i])));
   }
   /* „Entdeckt" aufklappen: lokaler Fortschritt + Welt-Freischaltung (Snap-Style) */
-  function openDiscover(){
+  function openAreaDiscover(){
     const total = FOG ? FOG.cols*FOG.rows : 1;
     const done = fogCells ? fogCells.size : 0;
     const pct = Math.round(100*done/total);
@@ -8734,16 +8843,16 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     if (window.__hwDest){ try{ window.__hwDest.remove(); }catch(_){} window.__hwDest = null; }
     if (window.__hwBadge){ try{ window.__hwBadge.remove(); }catch(_){} window.__hwBadge = null; }
     try{
-      const r = await sb.from('home_routes').select('dest_lat,dest_lng,started_at,expected_arrival_at,status')
+      const r = await sb.from('home_routes').select('destination_lat,destination_lng,started_at,expected_arrival_at,status')
         .eq('user_id', user.id).eq('status','active').order('started_at',{ascending:false}).limit(1);
       const row = r && r.data && r.data[0];
-      if (!row || !row.dest_lat || !row.dest_lng || !userLat) return;
-      map.addSource('crew-homeway', { type:'geojson', data:{ type:'Feature', geometry:{ type:'LineString', coordinates:[[userLng,userLat],[row.dest_lng,row.dest_lat]] } } });
+      if (!row || !row.destination_lat || !row.destination_lng || !userLat) return;
+      map.addSource('crew-homeway', { type:'geojson', data:{ type:'Feature', geometry:{ type:'LineString', coordinates:[[userLng,userLat],[row.destination_lng,row.destination_lat]] } } });
       map.addLayer({ id:'crew-homeway', type:'line', source:'crew-homeway', layout:{'line-cap':'round','line-join':'round'},
         paint:{ 'line-color':'#28C878','line-width':4,'line-opacity':.9,'line-dasharray':[2,2] } });
       const el = document.createElement('div'); el.className='hm-dest'; el.innerHTML = '<img class="emo3d" src="'+FX.house+'" alt=""/>';
-      window.__hwDest = new maplibregl.Marker({ element:el, anchor:'bottom' }).setLngLat([row.dest_lng,row.dest_lat]).addTo(map);
-      const distKm = haversine(userLat, userLng, row.dest_lat, row.dest_lng);
+      window.__hwDest = new maplibregl.Marker({ element:el, anchor:'bottom' }).setLngLat([row.destination_lng,row.destination_lat]).addTo(map);
+      const distKm = haversine(userLat, userLng, row.destination_lat, row.destination_lng);
       const exp = row.expected_arrival_at ? new Date(row.expected_arrival_at) : null;
       const remMin = exp ? Math.max(0, Math.round((exp - Date.now())/60000)) : Math.round(distKm*12);
       const b = document.createElement('div'); b.className='hm-badge';
@@ -11393,29 +11502,50 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     b.classList.add('on');
     hmEta = parseInt(b.dataset.eta, 10);
   }));
-  $('hmStart').addEventListener('click', async () => {
-    const note = $('hmNote').value.trim();
-    const eta = Date.now() + hmEta * 60 * 1000;
+  /* ── Heimweg: Wer erfährt's? / Modus / Weg-Aufzeichnung ── */
+  let hmMode = 'alone';
+  let hmAudience = { scope: ['crew'], contacts: [] };   /* Default: nur Crew */
+  async function populateHmAudience(){
+    const host = $('hmAudience'); if (!host) return;
+    /* Gruppen-Toggles + individuelle Notfall-Kontakte */
+    let contacts = [];
     try{
-      window.crew.store.set('crew-home', '1', 12*3600e3);
-      window.crew.store.set('crew-home-eta', String(eta), 12*3600e3);
-      window.crew.store.set('crew-home-note', note, 12*3600e3);
-      /* In DB schreiben (best effort) */
-      try{
-        await sb.from('home_routes').insert({
-          user_id: user.id,
-          eta: new Date(eta).toISOString(),
-          note: note || null,
-          status: 'active'
-        });
-      }catch(e){}
-      homeOn = true;
-      syncHeader();
-      showHmBanner();
-      closeModal('homemodeModal');
-      toast('Heimweg läuft · ' + hmEta + ' min · Crew weiß Bescheid');
-    }catch(e){ toast('Fehler: ' + e.message); }
-  });
+      const r = await sb.from('emergency_contacts').select('id,name,phone,relationship,is_backup_buddy')
+        .eq('user_id', user.id).order('is_backup_buddy', { ascending: false }).order('position');
+      contacts = (r && r.data) || [];
+    }catch(_){}
+    const rows = [];
+    rows.push(`<div class="hm-aud-row grp ${hmAudience.scope.includes('crew')?'on':''}" data-grp="crew"><div class="av">👥</div><div class="nm"><b>Meine Crew</b><span>Alle in deiner Crew</span></div><div class="tick">✓</div></div>`);
+    rows.push(`<div class="hm-aud-row grp ${hmAudience.scope.includes('friends')?'on':''}" data-grp="friends"><div class="av">🫂</div><div class="nm"><b>Freunde</b><span>Deine Freundesliste</span></div><div class="tick">✓</div></div>`);
+    contacts.forEach(c => {
+      const on = hmAudience.contacts.includes(c.id);
+      const meta = [c.relationship, c.phone].filter(Boolean).join(' · ') || 'Notfall-Kontakt';
+      rows.push(`<div class="hm-aud-row ${on?'on':''}" data-id="${c.id}"><div class="av">${initials(c.name||'?')}</div><div class="nm"><b>${esc(c.name||'—')}</b><span>${esc(meta)}</span></div><div class="tick">✓</div></div>`);
+    });
+    if (!contacts.length){
+      rows.push(`<div class="hm-aud-hint" style="margin-top:8px">Noch keine Notfall-Kontakte — leg welche im SafePlace-Hub an, dann kannst du gezielt einzelne Personen wählen.</div>`);
+    }
+    host.innerHTML = rows.join('');
+    host.querySelectorAll('.hm-aud-row').forEach(row => row.addEventListener('click', () => {
+      const grp = row.dataset.grp, id = row.dataset.id;
+      if (grp){
+        const i = hmAudience.scope.indexOf(grp);
+        if (i >= 0) hmAudience.scope.splice(i,1); else hmAudience.scope.push(grp);
+      } else if (id){
+        const i = hmAudience.contacts.indexOf(id);
+        if (i >= 0) hmAudience.contacts.splice(i,1); else hmAudience.contacts.push(id);
+      }
+      row.classList.toggle('on');
+    }));
+  }
+  document.querySelectorAll('#hmModes .hm-mode').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#hmModes .hm-mode').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); hmMode = b.dataset.m;
+  }));
+  (function(){ const sw = $('hmRecSw'), opt = $('hmRecOpt');
+    const toggle = () => sw && sw.classList.toggle('on');
+    if (opt) opt.addEventListener('click', toggle);
+  })();
 
   function showHmBanner(){
     const eta = parseInt(window.crew.store.get('crew-home-eta') || '0', 10);
@@ -11927,7 +12057,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       if (typeof toast === 'function') toast('Sicher angekommen — Crew bekommt Bescheid', null, null, 'success');
       try{ sb.from('home_routes').update({ status: 'arrived', arrived_at: new Date().toISOString() }).eq('user_id', user.id).eq('status', 'active'); }catch(_){}
     }
-    else if (a === 'sos'){ closeModal('safeplaceModal'); openModal('sosModal'); }
+    else if (a === 'sos'){ closeModal('safeplaceModal'); openSosConfirm(); }
   }));
   $('spOpenEcModal')?.addEventListener('click', () => {
     closeModal('safeplaceModal');
@@ -11957,6 +12087,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   function openModal(id){
     if (id === 'hsWizard') renderWizardPills();
     if (id === 'safeplaceModal') loadSpContacts();
+    if (id === 'homemodeModal' && typeof populateHmAudience === 'function') populateHmAudience();
     if (id === 'pinSetupModal') { try { window.dispatchEvent(new Event('crew:pinSetupReset')); } catch(_){} }
     const m = $(id);
     if (!m) return;
@@ -12536,27 +12667,44 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     setTimeout(() => hmMap.invalidateSize(), 200);
   }
 
-  /* HM-Start mit Destination */
-  const origHmStart = $('hmStart').onclick;
-  $('hmStart').onclick = null;
+  /* HM-Start — EIN konsolidierter Handler (korrekte Spalten + Publikum/Modus/Aufzeichnung) */
   $('hmStart').addEventListener('click', async () => {
+    const who = (hmAudience.scope.length + hmAudience.contacts.length);
+    if (!who){ toast('Wähl mindestens eine Person oder Gruppe'); return; }
     const note = $('hmNote').value.trim();
-    const eta = Date.now() + hmEta * 60 * 1000;
+    const etaMs = Date.now() + hmEta * 60 * 1000;
+    /* Ziel: Karten-Pick → sonst Home-City aus Profil → sonst null */
+    const destLat = (typeof hmDestLat === 'number') ? hmDestLat : (profile && profile.home_city_lat) || null;
+    const destLng = (typeof hmDestLng === 'number') ? hmDestLng : (profile && profile.home_city_lng) || null;
+    const destLabel = (note || (profile && (profile.home_city_name || profile.home_address)) || 'Zuhause').slice(0, 200);
+    const recordTrack = $('hmRecSw') ? $('hmRecSw').classList.contains('on') : true;
     try{
       window.crew.store.set('crew-home', '1', 12*3600e3);
-      window.crew.store.set('crew-home-eta', String(eta), 12*3600e3);
+      window.crew.store.set('crew-home-eta', String(etaMs), 12*3600e3);
+      window.crew.store.set('crew-home-note', note, 12*3600e3);
+      window.crew.store.set('crew-home-meta', JSON.stringify({ audience: hmAudience, mode: hmMode, record: recordTrack }), 12*3600e3);
       try{
         await sb.from('home_routes').insert({
-          user_id: user.id, eta: new Date(eta).toISOString(), note: note || null, status: 'active',
-          dest_lat: hmDestLat, dest_lng: hmDestLng,
-          current_lat: userLat, current_lng: userLng
+          user_id: user.id,
+          destination_lat: destLat, destination_lng: destLng, destination_label: destLabel,
+          start_lat: userLat, start_lng: userLng,
+          current_lat: userLat, current_lng: userLng,
+          eta_minutes: hmEta,
+          started_at: new Date().toISOString(),
+          expected_arrival_at: new Date(etaMs).toISOString(),
+          alert_threshold_minutes: 5,
+          status: 'active',
+          share_audience: hmAudience,
+          travel_mode: hmMode,
+          record_track: recordTrack
         });
-      }catch(e){}
+      }catch(e){ console.warn('home_route insert', e); }
       homeOn = true;
       syncHeader();
       showHmBanner();
       closeModal('homemodeModal');
-      toast('Heimweg läuft · ' + hmEta + ' min', null, null, 'success');
+      const cnt = hmAudience.contacts.length + hmAudience.scope.length;
+      toast('Heimweg läuft · ' + hmEta + ' min · ' + cnt + (cnt===1?' erfährt':' erfahren') + ' deine Ankunft', null, null, 'success');
       startHmLiveTracking();
     }catch(e){ toast('Fehler: ' + e.message); }
   });
@@ -12570,9 +12718,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         await sb.rpc('update_home_route_position', { p_lat: userLat, p_lng: userLng });
         /* Auto-Arrived: wenn Distance zur Dest < 50m */
         const eta = parseInt(window.crew.store.get('crew-home-eta')||'0', 10);
-        const r = await sb.from('home_routes').select('dest_lat,dest_lng').eq('user_id', user.id).eq('status','active').limit(1);
-        if (r.data && r.data[0] && r.data[0].dest_lat){
-          const d = haversine(userLat, userLng, r.data[0].dest_lat, r.data[0].dest_lng);
+        const r = await sb.from('home_routes').select('destination_lat,destination_lng').eq('user_id', user.id).eq('status','active').limit(1);
+        if (r.data && r.data[0] && r.data[0].destination_lat){
+          const d = haversine(userLat, userLng, r.data[0].destination_lat, r.data[0].destination_lng);
           if (d < 0.05){
             $('hmBannerArrived').click();
           }

@@ -17,7 +17,7 @@
     { id: 'down',    t: 'Down',    fx: 'sad' },
     { id: 'lost',    t: 'Lost',    fx: 'confused' },
     { id: 'help',    t: 'Hilfe',   fx: 'sosbtn' },
-    { id: 'home',    t: 'Daheim',  fx: 'house' },
+    { id: 'home',    t: 'Ruhig',   fx: 'house' },
     { id: 'healthy', t: 'Healthy', fx: 'flex' }
   ];
 
