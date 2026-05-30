@@ -123,6 +123,12 @@ body{
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  -webkit-user-select: none;          /* iOS: kein blaues Auswahl-Menü beim langen Drücken (z.B. SOS) */
+  -webkit-touch-callout: none;        /* iOS: kein Kopieren/Nachschlagen-Callout */
+}
+/* Echte Textfelder bleiben auswähl-/kopierbar */
+input, textarea, [contenteditable="true"]{
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
 }
 button, input, textarea, select{
   font-family: inherit;
@@ -1094,6 +1100,27 @@ body.mode-native .web-only { display: none !important; }
   background: var(--c-green);
   animation: livePulse 1.6s ease-in-out infinite;
 }
+/* Live-Crew-Band: wer aus deiner Crew gerade unterwegs ist (Zugehörigkeit) */
+.fy-live-strip{
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 12px; padding: 8px 12px 8px 8px;
+  background: rgba(10,8,20,.45);
+  border: .5px solid var(--c-violet-line);
+  border-radius: 100px;
+  width: 100%; text-align: left;
+  transition: transform .14s var(--ease);
+}
+.fy-live-strip:active{ transform: scale(.985); }
+.fy-live-strip[hidden]{ display: none; }
+.fy-live-avs{ display: flex; flex: none; }
+.fy-live-avs .av{ width: 28px; height: 28px; border-radius: 50%; background-size: cover; background-position: center;
+  border: 2px solid #14102a; margin-left: -9px; background-color: #2b2440; display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; color: #fff; }
+.fy-live-avs .av:first-child{ margin-left: 0; }
+.fy-live-txt{ flex: 1; min-width: 0; font-size: var(--t-5); font-weight: 700; color: var(--c-text-2); line-height: 1.3; }
+.fy-live-txt b{ color: #fff; }
+.fy-live-strip .go{ flex: none; color: var(--c-violet-3); font-size: 16px; font-weight: 800; }
 .fy-stack{
   position: absolute;
   top: var(--s-3);
@@ -2359,6 +2386,12 @@ body.mode-native .web-only { display: none !important; }
   border-color: transparent;
   color: #fff;
 }
+/* „Alle" als ruhiger Anker, dann Sicherheits-Gruppe grün getönt → psychologische Beruhigung */
+.hs-chip.safe-grp{ border-color: rgba(40,200,120,.35); }
+.hs-chip.safe-grp.on{ background: linear-gradient(135deg,#28C878,#1ea860); }
+.hs-chip.safe-grp .emo3d{ filter: drop-shadow(0 0 4px rgba(40,200,120,.5)); }
+/* Trenner: chunked Gruppen statt einer langen Reihe (weniger Choice-Overload) */
+.hs-div{ flex:0 0 auto; align-self:center; width:1px; height:20px; margin:0 3px; background:var(--c-violet-line); }
 
 /* FAB */
 .hs-fab{
@@ -3300,6 +3333,246 @@ body.mode-native .web-only { display: none !important; }
   color: var(--c-text-3);
   margin: var(--s-4) var(--s-4) var(--s-2);
   padding-left: var(--s-1);
+}
+
+/* ============================================================
+   AVATAR-LAB BETA
+   ============================================================ */
+.avatar-beta-card{
+  max-width: 560px;
+  background:
+    radial-gradient(80% 34% at 18% 0%, rgba(45,212,191,.18), transparent 70%),
+    radial-gradient(70% 34% at 88% 6%, rgba(245,158,11,.15), transparent 68%),
+    #10101D;
+}
+.avatar-beta-kicker{
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-5);
+  background: rgba(45,212,191,.12);
+  border: .5px solid rgba(45,212,191,.42);
+  color: #7DD3FC;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  margin-top: var(--s-2);
+}
+.avatar-beta-preview{
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  margin: var(--s-3) 0 var(--s-4);
+  background: rgba(255,255,255,.055);
+  border: .5px solid rgba(255,255,255,.11);
+  border-radius: var(--r-3);
+}
+.avatar-beta-preview-img{
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  overflow: hidden;
+  flex: none;
+  background: linear-gradient(135deg, rgba(45,212,191,.18), rgba(245,158,11,.12));
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 16px 32px -20px rgba(45,212,191,.9);
+}
+.avatar-beta-preview-img img{ width: 100%; height: 100%; object-fit: cover; }
+.avatar-beta-preview-copy{ flex: 1; min-width: 0; }
+.avatar-beta-preview-title{
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -.02em;
+}
+.avatar-beta-preview-sub{
+  font-size: 12px;
+  color: var(--c-text-3);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.avatar-beta-tags{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--s-2);
+}
+.avatar-beta-tags span{
+  padding: 4px 8px;
+  border-radius: var(--r-5);
+  background: rgba(45,212,191,.12);
+  border: .5px solid rgba(45,212,191,.24);
+  color: #A7F3D0;
+  font-size: 10px;
+  font-weight: 800;
+}
+.avatar-beta-tabs{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255,255,255,.055);
+  border: .5px solid rgba(255,255,255,.08);
+  border-radius: var(--r-2);
+  margin-bottom: var(--s-3);
+}
+.avatar-beta-tab{
+  min-height: 40px;
+  border-radius: var(--r-1);
+  color: var(--c-text-3);
+  font-size: var(--t-5);
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.avatar-beta-tab.on{
+  color: #07111A;
+  background: linear-gradient(135deg, #7DD3FC, #A7F3D0);
+}
+.avatar-beta-pane{ display: none; }
+.avatar-beta-pane.on{ display: block; }
+.avatar-beta-grid{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.avatar-beta-tile{
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.09);
+  position: relative;
+  transition: transform .16s var(--ease), border-color .2s, box-shadow .2s;
+}
+.avatar-beta-tile:active{ transform: scale(.96); }
+.avatar-beta-tile.on{
+  border-color: #7DD3FC;
+  box-shadow: 0 0 0 2px rgba(125,211,252,.16), 0 14px 24px -18px rgba(125,211,252,.9);
+}
+.avatar-beta-tile img{ width: 100%; height: 100%; object-fit: cover; }
+.avatar-beta-check{
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7DD3FC, #22C55E);
+  color: #06111A;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(0,0,0,.28);
+}
+.avatar-beta-check svg{ width: 13px; height: 13px; stroke-width: 3; }
+.avatar-beta-tile.on .avatar-beta-check{ display: flex; }
+.avatar-selfie-card{
+  padding: var(--s-3);
+  background: rgba(255,255,255,.055);
+  border: .5px solid rgba(255,255,255,.1);
+  border-radius: var(--r-3);
+}
+.avatar-selfie-main{
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  gap: var(--s-3);
+  align-items: stretch;
+}
+.avatar-selfie-trigger{
+  min-height: 88px;
+  border-radius: var(--r-2);
+  background: linear-gradient(135deg, rgba(125,211,252,.13), rgba(245,158,11,.1));
+  border: .5px dashed rgba(125,211,252,.42);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  padding: var(--s-3);
+  text-align: left;
+}
+.avatar-selfie-trigger svg{ width: 22px; height: 22px; color: #7DD3FC; }
+.avatar-selfie-trigger strong{ font-size: 14px; }
+.avatar-selfie-trigger span{ font-size: 11px; color: var(--c-text-3); }
+.avatar-selfie-preview{
+  width: 88px;
+  height: 88px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255,255,255,.06);
+  border: .5px solid rgba(255,255,255,.12);
+}
+.avatar-selfie-preview img{ width: 100%; height: 100%; object-fit: cover; }
+.avatar-selfie-flow{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: var(--s-3) 0;
+}
+.avatar-selfie-step{
+  min-height: 62px;
+  padding: 9px 7px;
+  border-radius: var(--r-2);
+  background: rgba(255,255,255,.045);
+  border: .5px solid rgba(255,255,255,.08);
+  text-align: center;
+  color: var(--c-text-3);
+}
+.avatar-selfie-step.on{
+  color: #fff;
+  border-color: rgba(125,211,252,.45);
+  background: rgba(125,211,252,.1);
+}
+.avatar-selfie-step.done{
+  color: #A7F3D0;
+  border-color: rgba(45,212,191,.3);
+}
+.avatar-selfie-step b{
+  display: block;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.avatar-selfie-step span{
+  font-size: 10px;
+  line-height: 1.25;
+}
+.avatar-selfie-result{
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  background: rgba(45,212,191,.08);
+  border: .5px solid rgba(45,212,191,.24);
+  border-radius: var(--r-2);
+  margin-top: var(--s-3);
+}
+.avatar-selfie-result-img{
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex: none;
+  background: rgba(255,255,255,.06);
+}
+.avatar-selfie-result-img img{ width: 100%; height: 100%; object-fit: cover; }
+.avatar-selfie-status{
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--c-text-3);
+  margin-top: 8px;
+}
+.avatar-beta-actions{ margin-top: var(--s-4); }
+@media(max-width:380px){
+  .avatar-beta-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .avatar-beta-preview-img{ width: 74px; height: 74px; border-radius: 18px; }
+  .avatar-selfie-main{ grid-template-columns: 1fr; }
+  .avatar-selfie-preview{ width: 100%; height: 120px; }
 }
 
 /* ============================================================
@@ -5197,6 +5470,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
           </button>
         </div>
         <div class="status"><span class="dot"></span><span id="fyStatus">Sicher · Crew online</span></div>
+        <button class="fy-live-strip" id="fyLiveStrip" hidden type="button" aria-label="Crew auf der Karte"></button>
       </div>
       <div class="home-priority" id="homePriority" data-state="safety">
         <div class="home-priority-kicker" id="homePriorityKicker">Nächster Schritt</div>
@@ -5425,6 +5699,11 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         <button class="pr-act" data-pr-act="achievements">
           <div class="pr-act-ic" style="background:linear-gradient(135deg,rgba(255,214,10,.25),rgba(255,109,46,.1))"><img class="emo3d" style="width:22px;height:22px" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Trophy/3D/trophy_3d.png" alt=""/></div>
           <div class="pr-act-main"><div class="t">Achievements <span id="prAchCnt" style="font-size:11px;font-weight:700;color:var(--c-violet-3)"></span></div><div class="s">Was du erreicht hast</div></div>
+          <span class="pr-act-arrow"></span>
+        </button>
+        <button class="pr-act" data-pr-act="avatar-beta">
+          <div class="pr-act-ic" style="background:linear-gradient(135deg,rgba(45,212,191,.22),rgba(245,158,11,.12))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9H6"/><path d="M20 9h-2"/><path d="m17.8 6.2 1.4-1.4"/><path d="m10.8 13.2-1.4 1.4"/><path d="m10.8 4.8-1.4-1.4"/><path d="m17.8 11.8 1.4 1.4"/><path d="M14.8 8.6 4 19.4 2.6 18 13.4 7.2z"/></svg></div>
+          <div class="pr-act-main"><div class="t">Avatar-Lab <span style="font-size:10px;color:#7DD3FC;letter-spacing:.08em">BETA</span></div><div class="s">Start-Avatar wählen oder Selfie-Test machen</div></div>
           <span class="pr-act-arrow"></span>
         </button>
         <button class="pr-act" data-pr-act="discover">
@@ -5925,6 +6204,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         <div class="set-photo-actions">
           <input type="file" id="setPhotoInput" accept="image/*" hidden />
           <button class="btn-pri set-photo-btn" id="setPhotoBtn">Foto ändern</button>
+          <button class="btn-sec" id="setAvatarBetaBtn" type="button">Avatar-Lab Beta</button>
           <button class="btn-sec" id="setPhotoRemove">Entfernen</button>
         </div>
       </div>
@@ -8172,6 +8452,26 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     refreshMoodBubble();
     renderOnboardCard();
     renderHomePriority();
+    renderFyLiveStrip();
+  }
+  /* Live-Crew-Band: zeigt, wer aus Crew/Freunden gerade unterwegs ist */
+  async function renderFyLiveStrip(){
+    const el = $('fyLiveStrip'); if (!el) return;
+    try{
+      const [c, f] = await Promise.all([ sb.rpc('get_crew_live_locations'), sb.rpc('get_friend_live_locations') ]);
+      const list = [].concat((c && c.data) || [], (f && f.data) || []).filter(x => x && x.lat != null);
+      if (!list.length){ el.hidden = true; return; }
+      const avs = list.slice(0, 4).map(l => l.photo_url
+        ? '<span class="av" style="background-image:url(\'' + esc(l.photo_url) + '\')"></span>'
+        : '<span class="av">' + esc(initials(l.display_name || '?')) + '</span>').join('');
+      const n = list.length;
+      const names = list.slice(0, 2).map(l => esc((l.display_name || '').split(' ')[0])).filter(Boolean);
+      const lead = n === 1 ? '<b>' + (names[0] || 'Jemand') + '</b> ist gerade unterwegs'
+                 : '<b>' + n + ' aus deiner Crew</b> sind gerade unterwegs';
+      el.innerHTML = '<span class="fy-live-avs">' + avs + '</span><span class="fy-live-txt">✨ ' + lead + '</span><span class="go">›</span>';
+      el.hidden = false;
+      el.onclick = () => { try{ switchTab('hotspots'); }catch(_){} };
+    }catch(_){ el.hidden = true; }
   }
 
   function formatHomeEta(){
@@ -8652,6 +8952,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   window.__crewGL = true;            /* Karten-Tab läuft jetzt auf echtem MapLibre (nicht Leaflet) */
   let glColored = false, crewIs3d = false, FOG = null, fogCells = null;
   let meGLMarker = null, glPresence = [];
+  let lastRevLng = null, lastRevLat = null;          /* letzte Reveal-Position für Pfad-Interpolation */
+  let trailPts = (function(){ try{ const t = JSON.parse(localStorage.getItem('crew_trail')||'null'); return (t && t.ver===2 && Array.isArray(t.pts)) ? t.pts : []; }catch(_){ return []; } })();
 
   function recolorCrewBasemap(ml){
     let layers; try{ layers = (ml.getStyle().layers) || []; }catch(_){ return; }
@@ -8689,16 +8991,17 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   }
   /* ── Fog-of-War: Gitter um die Nutzerposition ── */
   function loadFogSaved(){ try{ return JSON.parse(localStorage.getItem('crew_fog')||'null'); }catch(_){ return null; } }
-  function saveFog(){ if(!FOG) return; try{ localStorage.setItem('crew_fog', JSON.stringify({ lat0:FOG.lat0,lat1:FOG.lat1,lng0:FOG.lng0,lng1:FOG.lng1,cols:FOG.cols,rows:FOG.rows, cells:[...fogCells] })); }catch(_){} }
+  function saveFog(){ if(!FOG) return; try{ localStorage.setItem('crew_fog', JSON.stringify({ ver:FOG_VER, lat0:FOG.lat0,lat1:FOG.lat1,lng0:FOG.lng0,lng1:FOG.lng1,cols:FOG.cols,rows:FOG.rows, cells:[...fogCells] })); }catch(_){} }
+  const FOG_VER = 2;   /* v2: feines Gitter (~80 m/Zelle) für Snapchat-genaue Fußspuren */
   function initFog(lat,lng){
     const s = loadFogSaved();
-    if (s && lat>=s.lat0 && lat<=s.lat1 && lng>=s.lng0 && lng<=s.lng1){
+    if (s && s.ver === FOG_VER && lat>=s.lat0 && lat<=s.lat1 && lng>=s.lng0 && lng<=s.lng1){
       /* gespeicherten Fortschritt fortsetzen (echte Entdeckung, persistent) */
       FOG = { lat0:s.lat0, lat1:s.lat1, lng0:s.lng0, lng1:s.lng1, cols:s.cols, rows:s.rows };
       fogCells = new Set(s.cells||[]);
     } else {
-      /* neues Gebiet → noch NICHTS entdeckt (0%) */
-      FOG = { lat0:lat-0.07, lat1:lat+0.07, lng0:lng-0.1, lng1:lng+0.1, cols:24, rows:22 };
+      /* neues Gebiet → feines Raster, noch NICHTS entdeckt (0%) */
+      FOG = { lat0:lat-0.07, lat1:lat+0.07, lng0:lng-0.1, lng1:lng+0.1, cols:220, rows:170 };
       fogCells = new Set();
     }
   }
@@ -8711,10 +9014,34 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   }
   function ensureFog(ml){ if(!FOG) return; if(!ml.getSource('crew-fog')){ ml.addSource('crew-fog',{type:'geojson',data:fogFeature()});
       ml.addLayer({ id:'crew-fog', type:'fill', source:'crew-fog', paint:{ 'fill-color':'#0a0716','fill-opacity':0.5 } }, ml._firstSym); } else ml.getSource('crew-fog').setData(fogFeature()); }
-  function revealFog(lng,lat,rad){ if(!FOG) return; const ci=fogCell(lng,lat); if(ci<0) return; const cc=ci%FOG.cols, cr=Math.floor(ci/FOG.cols);
+  function revealCellsAt(lng,lat,rad){ const ci=fogCell(lng,lat); if(ci<0) return false; const cc=ci%FOG.cols, cr=Math.floor(ci/FOG.cols); let added=false;
+    for(let dr=-rad;dr<=rad;dr++) for(let dc=-rad;dc<=rad;dc++){ if(dr*dr+dc*dc>rad*rad+1) continue; const rr=cr+dr,c2=cc+dc; if(rr<0||rr>=FOG.rows||c2<0||c2>=FOG.cols) continue; const k=rr*FOG.cols+c2; if(!fogCells.has(k)){ fogCells.add(k); added=true; } }
+    return added; }
+  function revealFog(lng,lat,rad){ if(!FOG) return;
     let added=false;
-    for(let dr=-rad;dr<=rad;dr++) for(let dc=-rad;dc<=rad;dc++){ const rr=cr+dr,c2=cc+dc; if(rr<0||rr>=FOG.rows||c2<0||c2>=FOG.cols) continue; const k=rr*FOG.cols+c2; if(!fogCells.has(k)){ fogCells.add(k); added=true; } }
+    /* Pfad-Interpolation: lückenlose Spur zwischen letzter und neuer Position (Snap-genau) */
+    if(lastRevLng!=null){ const dist=haversine(lastRevLat,lastRevLng,lat,lng);
+      if(dist>0 && dist<3){ const steps=Math.min(300,Math.max(1,Math.ceil(dist/0.03))); /* ~alle 30 m ein Reveal */
+        for(let s=1;s<steps;s++){ const t=s/steps; if(revealCellsAt(lastRevLng+(lng-lastRevLng)*t, lastRevLat+(lat-lastRevLat)*t, rad)) added=true; }
+      }
+    }
+    if(revealCellsAt(lng,lat,rad)) added=true;
+    lastRevLng=lng; lastRevLat=lat;
+    /* Fußspur-Punkt anhängen (nur bei echter Bewegung) */
+    const lastP=trailPts[trailPts.length-1];
+    if(!lastP || haversine(lastP[1],lastP[0],lat,lng)>0.012){ trailPts.push([+lng.toFixed(5),+lat.toFixed(5)]); if(trailPts.length>1500) trailPts=trailPts.slice(-1500);
+      try{ localStorage.setItem('crew_trail', JSON.stringify({ver:2,pts:trailPts})); }catch(_){} if(map) renderGLTrail(); }
     if(map) ensureFog(map); updateAreaPct(); if(added) saveFog(); }
+  /* Sichtbare Fußspur-Linie (dein gelaufener Weg) */
+  function renderGLTrail(){ if(!map) return;
+    const data={ type:'Feature', geometry:{ type:'LineString', coordinates: trailPts.length>1?trailPts:[] } };
+    if(!map.getSource('crew-trail')){ if(trailPts.length<2) return;
+      map.addSource('crew-trail',{type:'geojson',data});
+      map.addLayer({ id:'crew-trail-glow', type:'line', source:'crew-trail', layout:{'line-cap':'round','line-join':'round'},
+        paint:{ 'line-color':'#A88CFF','line-width':9,'line-opacity':0.25,'line-blur':6 } }, FOG&&map._firstSym?map._firstSym:undefined);
+      map.addLayer({ id:'crew-trail', type:'line', source:'crew-trail', layout:{'line-cap':'round','line-join':'round'},
+        paint:{ 'line-color':'#C4B5FD','line-width':3.2,'line-opacity':0.9 } }, FOG&&map._firstSym?map._firstSym:undefined);
+    } else { map.getSource('crew-trail').setData(data); } }
 
   /* ── Me-Avatar + Crew/Freunde-Präsenz als MapLibre-Marker ── */
   function renderMeAvatar(){
@@ -8805,8 +9132,11 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   function updateAreaPct(){
     const el = document.getElementById('glAreaPct');
     if (!el || !FOG || !fogCells) return;
-    el.textContent = Math.round(100 * fogCells.size / (FOG.cols * FOG.rows)) + '%';
+    const p = 100 * fogCells.size / (FOG.cols * FOG.rows);
+    el.textContent = (p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)) + '%';
   }
+  /* zurückgelegte Strecke aus der Fußspur (km) */
+  function trailDistanceKm(){ let d=0; for(let i=1;i<trailPts.length;i++){ d+=haversine(trailPts[i-1][1],trailPts[i-1][0],trailPts[i][1],trailPts[i][0]); } return d; }
   /* „Für dich empfohlen" — Leiste unter dem Header, über den Filtern */
   function renderMapRecos(){
     const host = document.getElementById('mapRecos'); if (!host) return;
@@ -8823,16 +9153,19 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   function openAreaDiscover(){
     const total = FOG ? FOG.cols*FOG.rows : 1;
     const done = fogCells ? fogCells.size : 0;
-    const pct = Math.round(100*done/total);
-    const ring = 2*Math.PI*46, off = ring*(1-pct/100);
+    const pctRaw = 100*done/total;
+    const pct = pctRaw>0 && pctRaw<1 ? pctRaw.toFixed(1) : Math.round(pctRaw);
+    const ring = 2*Math.PI*46, off = ring*(1-Math.min(1,pctRaw/100));
+    const km = trailDistanceKm();
+    const kmTxt = km < 1 ? Math.round(km*1000)+' m' : km.toFixed(1)+' km';
     $('discoverBody').innerHTML =
-      '<h2 class="modal-h" style="text-align:center;margin:6px 0 2px">Deine Entdeckung</h2>'+
-      '<p class="modal-sub" style="text-align:center">Lauf durch deine Stadt — jedes neue Gebiet schaltet sich frei.</p>'+
+      '<h2 class="modal-h" style="text-align:center;margin:6px 0 2px">👣 Deine Fußspuren</h2>'+
+      '<p class="modal-sub" style="text-align:center">Jeder Weg, den du läufst, deckt die Karte auf — präzise wie bei Snap Map. Kein fremdes Tracking, nur deine eigene Spur.</p>'+
       '<div style="display:grid;place-items:center;margin:14px 0"><div style="position:relative;width:120px;height:120px">'+
         '<svg width="120" height="120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="46" stroke="rgba(255,255,255,.1)" stroke-width="9" fill="none"/><circle cx="60" cy="60" r="46" stroke="url(#dgrad)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="'+ring.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/><defs><linearGradient id="dgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs></svg>'+
         '<div style="position:absolute;inset:0;display:grid;place-items:center;font-family:\'Sora\',sans-serif;font-weight:900;font-size:26px">'+pct+'%</div></div></div>'+
-      '<div class="detail-info" style="margin:0 0 14px"><div class="detail-stat"><span class="num">'+done+'</span><span class="lbl">Felder</span></div><div class="detail-stat"><span class="num">'+Math.max(0,Math.round(done/9))+'</span><span class="lbl">Gebiete</span></div><div class="detail-stat"><span class="num">'+(done>0?1:0)+'</span><span class="lbl">Länder</span></div></div>'+
-      '<p style="color:var(--c-text-2);font-size:14px;line-height:1.55;text-align:center;margin:0">🌍 Reise & erkunde neue Städte, um nach und nach die <b style="color:#fff">ganze Welt</b> freizuschalten — wie bei Snap Map.</p>';
+      '<div class="detail-info" style="margin:0 0 14px"><div class="detail-stat"><span class="num">'+kmTxt+'</span><span class="lbl">gelaufen</span></div><div class="detail-stat"><span class="num">'+Math.max(0,Math.round(done/40))+'</span><span class="lbl">Gebiete</span></div><div class="detail-stat"><span class="num">'+(done>0?1:0)+'</span><span class="lbl">Länder</span></div></div>'+
+      '<p style="color:var(--c-text-2);font-size:14px;line-height:1.55;text-align:center;margin:0">🌍 Reise & erkunde neue Städte, um Stück für Stück die <b style="color:#fff">ganze Welt</b> freizuschalten.</p>';
     openModal('discoverModal');
   }
   /* Build 2: Heimweg-Linie auf MapLibre */
@@ -8900,10 +9233,11 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       renderMeAvatar();
       renderGLPresence();
       renderGLHomeway();
+      renderGLTrail();
       addMapControls();
       forceMapResize();
     });
-    map.on('styledata', () => { try{ recolorCrewBasemap(map); }catch(_){} });
+    map.on('styledata', () => { try{ recolorCrewBasemap(map); renderGLTrail(); }catch(_){} });
     map.on('error', () => {});
     if (window.ResizeObserver){ try{ new ResizeObserver(() => { try{ map.resize(); }catch(_){} }).observe(document.getElementById('map')); }catch(_){} }
     window.addEventListener('resize', forceMapResize);
@@ -8919,19 +9253,22 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   let hsViewMode = 'map';         /* 'map' | 'list' */
   function renderHsBar(){
     const bar = $('hsBar');
+    /* Chunking: Anker „Alle" · Sicherheits-Gruppe (beruhigt, grün) · Trenner · Soziales */
     const kinds = [
-      { id: '', t: 'Alle',     fx: 'globe' },
-      { id: 'help_point',  t: 'Hilfe',     fx: 'sosbtn' },
-      { id: 'safehaven',   t: 'Schutz',    fx: 'folded' },
-      { id: 'partner_spot',t: 'Partner',   fx: 'crown' },
-      { id: 'safe',        t: 'Safe-Spot', fx: 'shield' },
-      { id: 'community',   t: 'Community', fx: 'hug' },
-      { id: 'live',        t: 'Live',      fx: 'satellite' },
-      { id: 'party',       t: 'Party',     fx: 'disco' },
-      { id: 'trust',       t: 'Trust',     fx: 'handshake' }
+      { id: '', t: 'Alle', fx: 'globe' },
+      { div: true },
+      { id: 'safe',        t: 'Safe-Spots', fx: 'shield', safe: true },
+      { id: 'help_point',  t: 'Hilfe',      fx: 'sosbtn', safe: true },
+      { id: 'safehaven',   t: 'Schutz',     fx: 'folded', safe: true },
+      { div: true },
+      { id: 'community',   t: 'Community',  fx: 'hug' },
+      { id: 'party',       t: 'Party',      fx: 'disco' },
+      { id: 'live',        t: 'Live',       fx: 'satellite' },
+      { id: 'partner_spot',t: 'Partner',    fx: 'crown' },
+      { id: 'trust',       t: 'Trust',      fx: 'handshake' }
     ];
-    bar.innerHTML = kinds.map(k => `
-      <button class="hs-chip ${k.id === (hsActiveFilter || '') ? 'on' : ''}" data-k="${k.id}">
+    bar.innerHTML = kinds.map(k => k.div ? '<span class="hs-div"></span>' : `
+      <button class="hs-chip ${k.safe ? 'safe-grp' : ''} ${k.id === (hsActiveFilter || '') ? 'on' : ''}" data-k="${k.id}">
         <img class="emo3d" style="width:18px;height:18px" src="${FX[k.fx] || FX.pin}" alt=""/><span>${k.t}</span>
       </button>
     `).join('');
