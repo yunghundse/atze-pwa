@@ -1115,7 +1115,8 @@ body.mode-native .web-only { display: none !important; }
   inset: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: var(--s-4) 0 calc(var(--nav-h) + var(--safe-bot) + var(--s-3));
+  /* +14px: nav-post ragt 14px über die Nav hinaus — letzter Content-Block muss frei bleiben */
+  padding: var(--s-4) 0 calc(var(--nav-h) + var(--safe-bot) + var(--s-3) + 14px);
   display: none;
   animation: tabIn .35s var(--ease);
 }
@@ -2854,6 +2855,29 @@ button.ps-stat:active{ transform: scale(.95); }
   font-size: 9px !important;
   border-radius: var(--r-1) !important;
 }
+/* MapLibre-Controls (Attribution etc.) über der schwebenden Bottom-Nav halten */
+#map .maplibregl-ctrl-bottom-left,
+#map .maplibregl-ctrl-bottom-right{
+  margin-bottom: calc(var(--nav-h) + var(--safe-bot) + 18px);
+}
+/* Einheitliche Fehler-Box mit Retry (statt rohem „Fehler beim Laden"-Text) */
+.errbox{
+  margin: var(--s-4);
+  padding: var(--s-4);
+  text-align: center;
+  border-radius: var(--r-3);
+  border: .5px solid rgba(255,120,120,.28);
+  background: rgba(255,90,90,.08);
+}
+.errbox p{ margin: 0 0 10px; color: var(--c-text-2); font-size: 13px; }
+.errbox button{
+  padding: 9px 20px;
+  border: .5px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background: rgba(255,255,255,.08);
+  color: #fff; font-size: 13px; cursor: pointer;
+}
+.errbox button:disabled{ opacity: .5; }
 
 /* Hotspot Pin */
 /* ============================================================
@@ -6659,7 +6683,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
           </div>
           <div class="greet" id="fyGreet">HALLO ✨</div>
           <div class="fy-name-row">
-            <div class="name" id="fyName">Lade …</div>
+            <div class="name" id="fyName">Hey du</div>
             <button class="fy-mood-bubble" id="fyMoodBubble" hidden aria-label="Mood ändern">
               <span class="fy-mood-bubble-tail"></span>
               <span class="fy-mood-bubble-tail-2"></span>
@@ -9750,7 +9774,10 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   /* App-Only-Cut: auf Web öffnen wir direkt das Warteliste-Panel —
      Login + Sign-Up sind ohnehin per CSS .app-only versteckt. */
   (function initAuthDefaultMode(){
-    const isApp = !!(window.crew && window.crew.native && window.crew.native.isApp);
+    /* dev-preview zählt als App: CSS (mode-native) und JS müssen dieselbe Quelle nutzen,
+       sonst zeigt der Anmelden-Tab das Wartelisten-Formular (Audit A1) */
+    const isApp = !!(window.crew && window.crew.native && window.crew.native.isApp)
+      || document.body.classList.contains('dev-preview');
     if (!isApp) {
       authMode.current = 'waitlist';
       showAuthPanel('waitlist');
@@ -11657,6 +11684,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   /* Live-Crew-Band: zeigt, wer aus Crew/Freunden gerade unterwegs ist */
   async function renderFyLiveStrip(){
     const el = $('fyLiveStrip'); if (!el) return;
+    if (!user){ el.hidden = true; return; } /* ohne Session keine RPCs (401-Spam, Audit A8) */
     try{
       const [c, f] = await Promise.all([ sb.rpc('get_crew_live_locations'), sb.rpc('get_friend_live_locations') ]);
       const list = [].concat((c && c.data) || [], (f && f.data) || []).filter(x => x && x.lat != null);
@@ -12721,6 +12749,13 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
     feedScope = b.dataset.feedTab;
     loadFeedActivity();
   }));
+  /* Einheitlicher Fehler-Zustand mit Retry (Audit A6) */
+  function showLoadError(host, retryFn){
+    if (!host) return;
+    host.innerHTML = '<div class="errbox"><p>Konnte nicht laden. Check deine Verbindung.</p><button type="button">Nochmal versuchen</button></div>';
+    const b = host.querySelector('.errbox button');
+    if (b && retryFn) b.onclick = () => { b.disabled = true; retryFn(); };
+  }
   async function loadFeedActivity(){
     const host = $('feedActivity');
     host.innerHTML = '<div class="feed-empty">Lade …</div>';
@@ -12743,9 +12778,9 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       /* ── Sozialer Teil: wer ist gerade live + neue Storys (oben im Feed) ── */
       let socialHtml = '';
       try{
-        const [cl, fl, stp] = await Promise.all([
+        const [cl, fl, stp] = user ? await Promise.all([
           sb.rpc('get_crew_live_locations'), sb.rpc('get_friend_live_locations'), sb.rpc('get_visible_stories')
-        ]);
+        ]) : [null, null, null]; /* ohne Session keine RPCs (Audit A8) */
         const live = [].concat((cl&&cl.data)||[], (fl&&fl.data)||[]).filter(x => x);
         const stories = ((stp&&stp.data)||[]).filter(s => !s.is_me);
         const seenSt = new Set(); const storyPeople = [];
@@ -12789,7 +12824,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
       host.querySelectorAll('.fcard.social[data-story]').forEach(el => el.addEventListener('click', async () => {
         try{ const r = await sb.rpc('get_visible_stories'); const list = ((r&&r.data)||[]).filter(s => s.owner_id === el.dataset.story); if (list.length) openStoryViewer(list); }catch(_){}
       }));
-    }catch(e){ console.warn(e); host.innerHTML = '<div class="feed-empty">Fehler beim Laden</div>'; }
+    }catch(e){ console.warn(e); showLoadError(host, loadFeedActivity); }
   }
 
   async function loadFeedSpots(){
@@ -13211,6 +13246,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   }
   async function renderGLPresence(){
     if (!map) return;
+    if (!user) return; /* ohne Session keine RPCs (Audit A8) */
     glPresence.forEach(m => { try{ m.remove(); }catch(_){}}); glPresence = [];
     try{
       const [c,f] = await Promise.all([ sb.rpc('get_crew_live_locations'), sb.rpc('get_friend_live_locations') ]);
@@ -15279,7 +15315,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
           if (member) openTrustRate(member);
         }));
         return;
-      }catch(e){ host.innerHTML = '<div class="empty"><p>Fehler beim Laden</p></div>'; return; }
+      }catch(e){ showLoadError(host, renderCrew); return; }
     }
 
     try{
@@ -15411,7 +15447,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
           if (member) openTrustRate(member);
         });
       });
-    }catch(e){ console.warn(e); host.innerHTML = '<div class="empty"><p>Fehler beim Laden</p></div>'; }
+    }catch(e){ console.warn(e); showLoadError(host, renderCrew); }
   }
 
   /* ============= LIVE-CREW-MAP TAB ============= */
@@ -18195,6 +18231,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   /* ─── Friends-Layer: Live-Standorte von friend-Beziehungen (State 'open') ─── */
   let friendLiveMarkers = [];
   async function loadFriendsLive(){
+    if (!user) return; /* ohne Session keine RPCs (Audit A8) */
     if (!map || !window.L || window.__crewGL) return;  /* Build 1: auf MapLibre abgeklemmt (Port folgt) */
     friendLiveMarkers.forEach(m => { try { map.removeLayer(m); } catch(_){} });
     friendLiveMarkers = [];
@@ -18641,7 +18678,7 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         };
       });
     }catch(e){
-      host.innerHTML = '<div style="color:#f88;font-size:12px;text-align:center;padding:14px">Fehler beim Laden</div>';
+      showLoadError(host, renderBlockedList);
     }
   }
   const refreshBlockedBtn = $('refreshBlockedBtn');
