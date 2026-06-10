@@ -1515,7 +1515,9 @@ body.modal-open .tab{ overflow: hidden; }
 .dm-thread{ background: radial-gradient(120% 50% at 50% 0%, rgba(139,92,246,.06), transparent 45%), #0A0713 !important; gap: 7px; }
 .dm-msg{ max-width: 76% !important; padding: 9px 14px !important; border-radius: 20px !important; font-size: 14.5px !important; }
 .dm-msg.me{ border-bottom-right-radius: 6px !important; box-shadow: 0 6px 16px -10px rgba(var(--c-violet-rgb),.7); }
-.dm-msg.them{ background: rgba(255,255,255,.06) !important; border: .5px solid rgba(255,255,255,.1) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-left-radius: 6px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); color: #F4F1FB !important; }
+/* V11 Blur-Budget: KEIN backdrop-filter in Scroll-Listen — jede Bubble war ein Blur-Layer
+   pro Scroll-Frame (Jank + Akku). Etwas deckenderer Grund ersetzt den Glas-Effekt. */
+.dm-msg.them{ background: rgba(255,255,255,.085) !important; border: .5px solid rgba(255,255,255,.1) !important; border-bottom-left-radius: 6px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); color: #F4F1FB !important; }
 .dm-input-row{ background: rgba(14,10,24,.72) !important; -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important; border-top: .5px solid rgba(255,255,255,.08) !important; }
 .dm-input{ background: rgba(255,255,255,.05) !important; border: .5px solid rgba(255,255,255,.12) !important; border-radius: 100px !important; }
 .dm-img-btn{ width: 40px !important; height: 40px !important; border-radius: 50% !important; background: rgba(255,255,255,.06) !important; border: .5px solid rgba(255,255,255,.1) !important; color: var(--c-lavender) !important; display: grid !important; place-items: center !important; cursor: pointer; flex: none; }
@@ -2712,7 +2714,7 @@ button.ps-stat:active{ transform: scale(.95); }
 #crewDetailModal .cdm-thread{ background: radial-gradient(120% 50% at 50% 0%, rgba(139,92,246,.06), transparent 45%), #0A0713; gap: 7px; }
 #crewDetailModal .cdm-msg{ max-width: 76%; padding: 9px 14px; border-radius: 20px; font-size: 14.5px; }
 #crewDetailModal .cdm-msg.me{ border-bottom-right-radius: 6px; box-shadow: 0 6px 16px -10px rgba(var(--c-violet-rgb),.7); }
-#crewDetailModal .cdm-msg.them{ background: rgba(255,255,255,.06); border: .5px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-left-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); color: #F4F1FB; }
+#crewDetailModal .cdm-msg.them{ background: rgba(255,255,255,.085); border: .5px solid rgba(255,255,255,.1); border-bottom-left-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); color: #F4F1FB; } /* V11: Blur raus (Scroll-Liste) */
 #crewDetailModal .cdm-input-row{ background: rgba(20,14,34,.55); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); border-top: .5px solid rgba(255,255,255,.07); padding-bottom: calc(10px + var(--safe-bot)); }
 .cdm-input-row{
   display: flex;
@@ -3280,7 +3282,7 @@ button.ps-stat:active{ transform: scale(.95); }
 .map-recos{ position: absolute; top: 8px; left: 0; right: 0; z-index: 410; display: flex; gap: 8px; overflow-x: auto; padding: 0 10px 2px; scrollbar-width: none; }
 .map-recos::-webkit-scrollbar{ display: none; }
 .map-recos:empty{ display: none; }
-.reco{ flex: 0 0 auto; display: flex; align-items: center; gap: 8px; background: rgba(15,15,28,.82); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: .5px solid var(--c-violet-line); border-radius: 14px; padding: 7px 12px 7px 7px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.7); cursor: pointer; }
+.reco{ flex: 0 0 auto; display: flex; align-items: center; gap: 8px; background: rgba(15,15,28,.88); border: .5px solid var(--c-violet-line); border-radius: 14px; padding: 7px 12px 7px 7px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.7); cursor: pointer; } /* V11: Blur raus (Scroll-Strip, Grund war eh 82% deckend) */
 .reco .em{ width: 28px; height: 28px; border-radius: 9px; background: rgba(var(--c-violet-rgb),.2); display: grid; place-items: center; flex: none; }
 .reco .em img{ width: 17px; height: 17px; }
 .reco .t{ font-weight: 800; font-size: 12.5px; line-height: 1; font-family: 'Sora','Inter',sans-serif; }
