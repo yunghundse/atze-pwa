@@ -1,5 +1,7 @@
-/* crew. Service Worker v5 — PWA + Push */
-const CACHE = 'crew-v5';
+/* crew. Service Worker v6 — PWA + Push.
+   V26-FIX: App-Shell NETWORK-FIRST — vorher cache-first mit festem Cache-Namen,
+   dadurch lieferte der SW nach jedem Update weiter die ALTE App aus. */
+const CACHE = 'crew-v6';
 const ASSETS = [
   '/clean.html',
   '/manifest.json',
@@ -24,6 +26,23 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.hostname.includes('supabase.co') || url.hostname.includes('jsdelivr.net') || url.hostname.includes('unpkg.com')) return;
   if (url.hostname.includes('basemaps.cartocdn.com') || url.hostname.includes('qrserver.com')) return;
+  const isShell = e.request.mode === 'navigate'
+    || url.pathname.endsWith('.html') || url.pathname === '/'
+    || url.pathname.endsWith('.js') || url.pathname.endsWith('.css');
+  if (isShell){
+    /* Network-first: frischer Build gewinnt IMMER; Cache nur als Offline-Fallback */
+    e.respondWith(
+      fetch(e.request).then(res => {
+        if (res && res.status === 200 && url.origin === location.origin){
+          const clone = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
+        return res;
+      }).catch(() => caches.match(e.request).then(hit => hit || caches.match('/clean.html')))
+    );
+    return;
+  }
+  /* Statische Assets (Bilder etc.): cache-first ist ok */
   e.respondWith(
     caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       if (res && res.status === 200 && url.origin === location.origin){

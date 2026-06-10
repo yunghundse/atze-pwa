@@ -37,9 +37,8 @@
   const App = Plugins.App;
   const Browser = Plugins.Browser;
   const Share = Plugins.Share;
-  const Preferences = Plugins.Preferences;
-  const BiometricAuth = Plugins.BiometricAuth;
   const SignInWithApple = Plugins.SignInWithApple;
+  const Geolocation = Plugins.Geolocation;
 
   /* -------------------------------------------------------------------- */
   /* Haptics — silent no-op on web                                        */
@@ -77,12 +76,13 @@
   /* -------------------------------------------------------------------- */
   /* Push Notifications — registers token + saves to Supabase             */
   /* -------------------------------------------------------------------- */
-  async function registerPush(supabase, userId) {
-    if (!isApp || !PushNotifications) return null;
-    if (!supabase || !userId) {
-      console.warn('[native.registerPush] missing supabase client or userId');
-      return null;
-    }
+  /* Detaillierte Variante: liefert { status, token?, reason? } für präzise Fehlermeldungen.
+     status: 'ok' | 'not-native' | 'no-plugin' | 'no-user' | 'denied'
+             | 'apns-error' | 'save-error' | 'timeout' | 'error' */
+  async function registerPushDetailed(supabase, userId) {
+    if (!isApp) return { status: 'not-native' };
+    if (!PushNotifications) return { status: 'no-plugin' };
+    if (!supabase || !userId) return { status: 'no-user' };
     try {
       const perm = await PushNotifications.checkPermissions();
       let granted = perm.receive === 'granted';
@@ -90,13 +90,12 @@
         const req = await PushNotifications.requestPermissions();
         granted = req.receive === 'granted';
       }
-      if (!granted) return null;
+      if (!granted) return { status: 'denied' };
 
-      await PushNotifications.register();
-
-      return await new Promise((resolve, reject) => {
+      return await new Promise((resolve) => {
+        let done = false;
+        const finish = (val) => { if (done) return; done = true; try { tokenSub && tokenSub.remove(); } catch (_) {} try { errSub && errSub.remove(); } catch (_) {} resolve(val); };
         const tokenSub = PushNotifications.addListener('registration', async (token) => {
-          tokenSub.remove();
           try {
             const { error } = await supabase
               .from('device_tokens')
@@ -104,27 +103,49 @@
                 {
                   user_id: userId,
                   token: token.value,
-                  platform: platform,
-                  updated_at: new Date().toISOString(),
+                  platform: platform || 'ios',
+                  app_bundle: 'com.butterbread.synclulu',
+                  last_seen: new Date().toISOString(),
                 },
                 { onConflict: 'token' }
               );
-            if (error) console.error('[native.registerPush] supabase error', error);
-            resolve(token.value);
+            if (error) { console.error('[native.registerPush] supabase error', error); return finish({ status: 'save-error', reason: error.message || String(error) }); }
           } catch (e) {
-            reject(e);
+            console.error('[native.registerPush] save failed', e);
+            return finish({ status: 'save-error', reason: String((e && e.message) || e) });
           }
+          finish({ status: 'ok', token: token.value });
         });
         const errSub = PushNotifications.addListener('registrationError', (err) => {
-          errSub.remove();
           console.error('[native.registerPush] registrationError', err);
-          resolve(null);
+          finish({ status: 'apns-error', reason: (err && (err.error || err.message)) || String(err) });
         });
+        /* V16: Listener ZUERST anhängen, DANN registrieren — vorher Race-Condition:
+           auf echtem Gerät konnte das 'registration'-Event vor dem Listener feuern → falscher 'timeout' */
+        try {
+          const rp = PushNotifications.register();
+          if (rp && rp.catch) rp.catch((e) => finish({ status: 'apns-error', reason: String((e && e.message) || e) }));
+        } catch (e) { finish({ status: 'apns-error', reason: String((e && e.message) || e) }); }
+        /* Sicherheitsnetz: falls weder 'registration' noch 'registrationError' feuert */
+        setTimeout(() => finish({ status: 'timeout' }), 20000);
       });
     } catch (e) {
       console.error('[native.registerPush] failed', e);
-      return null;
+      return { status: 'error', reason: String((e && e.message) || e) };
     }
+  }
+  /* Kompatibel: gibt Token-String oder null zurück (für bestehende Aufrufer) */
+  async function registerPush(supabase, userId) {
+    const r = await registerPushDetailed(supabase, userId);
+    return (r && r.status === 'ok') ? r.token : null;
+  }
+  /* Aktuellen Push-Permission-Status lesen: 'granted' | 'denied' | 'prompt' | 'web' */
+  async function pushPermission() {
+    if (!isApp || !PushNotifications) return 'web';
+    try {
+      const perm = await PushNotifications.checkPermissions();
+      return (perm && perm.receive) || 'prompt';
+    } catch (_) { return 'prompt'; }
   }
 
   function onPushReceived(handler) {
@@ -137,6 +158,34 @@
     if (!isApp || !PushNotifications) return () => {};
     const sub = PushNotifications.addListener('pushNotificationActionPerformed', handler);
     return () => sub.remove();
+  }
+
+  /* -------------------------------------------------------------------- */
+  /* Kontakte (optional: nur wenn @capacitor-community/contacts installiert)*/
+  /* Gibt null zurück, wenn Plugin/Permission fehlt → kein Build-Zwang.    */
+  /* -------------------------------------------------------------------- */
+  async function getContacts() {
+    const Contacts = Plugins.Contacts;
+    if (!isApp || !Contacts) return null;
+    try {
+      if (typeof Contacts.requestPermissions === 'function') {
+        const perm = await Contacts.requestPermissions();
+        const st = perm && (perm.contacts || perm.contactsRead || perm.granted);
+        if (st && st !== 'granted' && st !== true) return null;
+      }
+      const res = await Contacts.getContacts({ projection: { name: true, phones: true, emails: true } });
+      const list = (res && res.contacts) || [];
+      return list.map(function (c) {
+        return {
+          name: (c.name && (c.name.display || c.name.given)) || '',
+          emails: (c.emails || []).map(function (e) { return { address: (e && (e.address || e.value)) || e }; }),
+          phones: (c.phones || c.phoneNumbers || []).map(function (p) { return { number: (p && (p.number || p.value)) || p }; })
+        };
+      });
+    } catch (e) {
+      console.warn('[native.getContacts]', e);
+      return null;
+    }
   }
 
   /* -------------------------------------------------------------------- */
@@ -159,145 +208,6 @@
     }
   }
 
-  /* -------------------------------------------------------------------- */
-  /* Quick-Auth: Face ID / Touch ID + PIN-Fallback                        */
-  /*                                                                      */
-  /* Storage:                                                             */
-  /*   crew_pin_hash      : SHA-256 hex of (pin + salt)                   */
-  /*   crew_pin_salt      : 16 random bytes hex                           */
-  /*   crew_pin_enabled   : '1' if user has set up PIN                    */
-  /*   crew_biometric_on  : '1' if user opted into Face/Touch ID          */
-  /*                                                                      */
-  /* Web fallback uses localStorage (less secure but no crash on PWA).    */
-  /* Native uses Capacitor Preferences (Keychain on iOS).                 */
-  /* -------------------------------------------------------------------- */
-
-  // ----- Storage abstraction -----
-  async function prefSet(key, value) {
-    if (Preferences) return Preferences.set({ key, value });
-    try { localStorage.setItem(key, value); } catch (_) {}
-  }
-  async function prefGet(key) {
-    if (Preferences) {
-      const r = await Preferences.get({ key });
-      return r && r.value;
-    }
-    try { return localStorage.getItem(key); } catch (_) { return null; }
-  }
-  async function prefRemove(key) {
-    if (Preferences) return Preferences.remove({ key });
-    try { localStorage.removeItem(key); } catch (_) {}
-  }
-
-  // ----- PIN hashing (Web Crypto, available in WKWebView) -----
-  async function hashPin(pin, saltHex) {
-    if (!global.crypto || !global.crypto.subtle) throw new Error('Web Crypto unavailable');
-    const enc = new TextEncoder().encode(pin + ':' + saltHex);
-    const buf = await global.crypto.subtle.digest('SHA-256', enc);
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  function randomSalt() {
-    const a = new Uint8Array(16);
-    if (global.crypto && global.crypto.getRandomValues) global.crypto.getRandomValues(a);
-    else for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
-    return Array.from(a).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  async function pinIsEnabled() {
-    return (await prefGet('crew_pin_enabled')) === '1';
-  }
-
-  async function pinSetup(pin) {
-    if (!/^\d{4}$/.test(pin)) throw new Error('PIN muss genau 4 Ziffern haben');
-    const salt = randomSalt();
-    const hash = await hashPin(pin, salt);
-    await prefSet('crew_pin_salt', salt);
-    await prefSet('crew_pin_hash', hash);
-    await prefSet('crew_pin_enabled', '1');
-    return true;
-  }
-
-  async function pinVerify(pin) {
-    if (!/^\d{4}$/.test(pin)) return false;
-    const salt = await prefGet('crew_pin_salt');
-    const expected = await prefGet('crew_pin_hash');
-    if (!salt || !expected) return false;
-    const got = await hashPin(pin, salt);
-    return got === expected;
-  }
-
-  async function pinDisable() {
-    await prefRemove('crew_pin_enabled');
-    await prefRemove('crew_pin_hash');
-    await prefRemove('crew_pin_salt');
-    await prefRemove('crew_biometric_on');
-  }
-
-  // ----- Biometric (Face ID / Touch ID, native-only) -----
-  /* @aparajita/capacitor-biometric-auth liefert biometryType als enum Number:
-     0=none, 1=touchId, 2=faceId, 3=fingerprint, 4=faceAuth, 5=iris.
-     Wir mappen auf einen lesbaren String für die UI. */
-  const BIO_LABELS = {
-    0: null,
-    1: 'Touch ID',
-    2: 'Face ID',
-    3: 'Fingerabdruck',
-    4: 'Face Unlock',
-    5: 'Iris-Scan',
-  };
-  async function biometricAvailable() {
-    if (!isApp || !BiometricAuth) return { available: false, reason: 'not-native' };
-    try {
-      const r = await BiometricAuth.checkBiometry();
-      // r: { isAvailable, biometryType (enum), reason, deviceIsSecure, ... }
-      const typeNum = r && typeof r.biometryType === 'number' ? r.biometryType : 0;
-      return {
-        available: !!(r && r.isAvailable),
-        biometryType: BIO_LABELS[typeNum] || null,
-        biometryTypeRaw: typeNum,
-        deviceIsSecure: !!(r && r.deviceIsSecure),
-        reason: r && r.reason,
-      };
-    } catch (e) {
-      return { available: false, reason: e && e.message };
-    }
-  }
-
-  async function biometricEnable() {
-    const a = await biometricAvailable();
-    if (!a.available) return false;
-    await prefSet('crew_biometric_on', '1');
-    return true;
-  }
-
-  async function biometricDisable() {
-    await prefRemove('crew_biometric_on');
-  }
-
-  async function biometricIsOptedIn() {
-    return (await prefGet('crew_biometric_on')) === '1';
-  }
-
-  /**
-   * Verify the user via Face ID / Touch ID. Returns true on success.
-   * Falls back to false on any error — caller should show the PIN screen.
-   */
-  async function biometricVerify(reason) {
-    if (!isApp || !BiometricAuth) return false;
-    if (!(await biometricIsOptedIn())) return false;
-    try {
-      await BiometricAuth.authenticate({
-        reason: reason || 'crew. entsperren',
-        cancelTitle: 'Mit PIN entsperren',
-        allowDeviceCredential: false,
-        iosFallbackTitle: 'PIN verwenden',
-      });
-      return true; // No throw = success
-    } catch (e) {
-      // user-cancelled, biometry-not-enrolled, biometry-locked, etc.
-      return false;
-    }
-  }
 
   /* -------------------------------------------------------------------- */
   /* Sign in with Apple — gibt identityToken + rawNonce für Supabase     */
@@ -462,6 +372,11 @@
     } else {
       global.addEventListener('load', () => setTimeout(hideSplash, 800));
     }
+  } else if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]native=1/.test(location.search)) {
+    /* Dev-Preview: volle App im Browser — NUR auf localhost mit ?native=1.
+       Produktion (partycrew.app) bleibt unverändert beim Wartelisten-Gate. */
+    applyClass('mode-native');
+    applyClass('dev-preview');
   } else {
     /* Default für Web/PWA: mode-web. Stellt sicher dass die App-Auth-UI
        sauber gegated ist (siehe clean.html .web-only / .app-only CSS). */
@@ -545,48 +460,74 @@
     }
   }
 
-  function locStart(supabase) {
-    if (!global.navigator || !global.navigator.geolocation) {
-      console.warn('[location.start] geolocation not available');
-      return;
+  /* Fix-Handler: gemeinsam fuer nativen Plugin-Watch und Web-Fallback */
+  function _onGeoFix(lat, lng, accuracy) {
+    const moved = _locDist(locState.lastLat, locState.lastLng, lat, lng);
+    const significantMove = moved > 50; // 50m threshold
+    locState.lastLat = lat;
+    locState.lastLng = lng;
+    locState.lastAccuracy = accuracy;
+    locState.lastFix = Date.now();
+    // localStorage-Cache via crew.store mit 24h-TTL (Pending-Task #11)
+    try {
+      window.crew.store.set('crew_last_loc', JSON.stringify({
+        lat, lng, source: 'gps', t: Date.now()
+      }), 24*3600e3);
+    } catch (_) {}
+    if (significantMove || moved === Infinity /* first fix */) {
+      _locFireChange({ lat, lng, accuracy, mode: locState.mode, kind: 'fix' });
     }
+    _locSyncToDb();
+  }
+
+  /* Standort-Permission: nativ EINMAL anfragen → iOS merkt sich die Wahl dauerhaft.
+     Kein erneutes In-App-Freigeben mehr noetig. Web: Browser fragt selbst (No-Op). */
+  let _geoPermAsked = false;
+  async function ensureLocationPermission() {
+    if (!isApp || !Geolocation) return true;
+    try {
+      let s = await Geolocation.checkPermissions();
+      if (s.location === 'granted' || s.coarseLocation === 'granted') return true;
+      if (_geoPermAsked) return false;
+      _geoPermAsked = true;
+      s = await Geolocation.requestPermissions({ permissions: ['location'] });
+      return s.location === 'granted' || s.coarseLocation === 'granted';
+    } catch (e) {
+      console.warn('[geo.permission]', e && e.message);
+      return false;
+    }
+  }
+
+  async function locStart(supabase) {
     if (locState.watchId !== null) return; // bereits aktiv
     locState.sb = supabase || locState.sb;
 
-    locState.watchId = global.navigator.geolocation.watchPosition(
-      (p) => {
-        const lat = p.coords.latitude;
-        const lng = p.coords.longitude;
-        const accuracy = p.coords.accuracy;
-        const moved = _locDist(locState.lastLat, locState.lastLng, lat, lng);
-
-        const significantMove = moved > 50; // 50m threshold
-        locState.lastLat = lat;
-        locState.lastLng = lng;
-        locState.lastAccuracy = accuracy;
-        locState.lastFix = Date.now();
-
-        // localStorage-Cache via crew.store mit 24h-TTL (Pending-Task #11)
-        try {
-          window.crew.store.set('crew_last_loc', JSON.stringify({
-            lat, lng, source: 'gps', t: Date.now()
-          }), 24*3600e3);
-        } catch (_) {}
-
-        if (significantMove || moved === Infinity /* first fix */) {
-          _locFireChange({ lat, lng, accuracy, mode: locState.mode, kind: 'fix' });
-        }
-        _locSyncToDb();
-      },
-      (err) => {
-        console.warn('[location.watchPosition error]', err && err.message);
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 5000,
-        timeout: 15000,
+    if (isApp && Geolocation) {
+      // Nativer Pfad: Capacitor-Geolocation (CLLocationManager) — Permission persistent,
+      // keine wiederholten In-App-Abfragen mehr.
+      await ensureLocationPermission();
+      try {
+        locState.watchId = await Geolocation.watchPosition(
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 },
+          (p, err) => {
+            if (err || !p || !p.coords) { if (err) console.warn('[geo.watch native]', err.message || err); return; }
+            _onGeoFix(p.coords.latitude, p.coords.longitude, p.coords.accuracy);
+          }
+        );
+      } catch (e) {
+        console.warn('[geo.watch native start]', e && e.message);
       }
-    );
+    } else if (global.navigator && global.navigator.geolocation) {
+      // Web-Fallback (PWA im Browser)
+      locState.watchId = global.navigator.geolocation.watchPosition(
+        (p) => _onGeoFix(p.coords.latitude, p.coords.longitude, p.coords.accuracy),
+        (err) => console.warn('[location.watchPosition error]', err && err.message),
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    } else {
+      console.warn('[location.start] geolocation not available');
+      return;
+    }
 
     // Sync stop bei Background, start bei Foreground (Battery-Spar)
     if (!locState.onAppStateUnsub) {
@@ -594,7 +535,7 @@
         if (isActive && locState.watchId === null) {
           locStart(locState.sb); // re-start nach Foreground
         } else if (!isActive && locState.watchId !== null) {
-          // Bei Background pausieren — Heimweg-Modus überschreibt das per backround-task
+          // Bei Background pausieren — Heimweg-Modus ueberschreibt das per Background-Task
           if (!locState.boosted) locStop();
         }
       });
@@ -602,8 +543,14 @@
   }
 
   function locStop() {
-    if (locState.watchId !== null && global.navigator && global.navigator.geolocation) {
-      global.navigator.geolocation.clearWatch(locState.watchId);
+    if (locState.watchId !== null) {
+      try {
+        if (isApp && Geolocation && typeof locState.watchId === 'string') {
+          Geolocation.clearWatch({ id: locState.watchId });
+        } else if (global.navigator && global.navigator.geolocation) {
+          global.navigator.geolocation.clearWatch(locState.watchId);
+        }
+      } catch (_) {}
     }
     locState.watchId = null;
   }
@@ -676,22 +623,15 @@
     setStatusBarStyle: setStatusBarStyle,
     hideSplash: hideSplash,
     registerPush: registerPush,
+    registerPushDetailed: registerPushDetailed,
+    pushPermission: pushPermission,
     onPushReceived: onPushReceived,
     onPushTapped: onPushTapped,
+    getContacts: getContacts,
     openUrl: openUrl,
     share: share,
     onAppState: onAppState,
     onQuickAction: onQuickAction,
-    // Quick-Auth
-    pinIsEnabled: pinIsEnabled,
-    pinSetup: pinSetup,
-    pinVerify: pinVerify,
-    pinDisable: pinDisable,
-    biometricAvailable: biometricAvailable,
-    biometricEnable: biometricEnable,
-    biometricDisable: biometricDisable,
-    biometricIsOptedIn: biometricIsOptedIn,
-    biometricVerify: biometricVerify,
     // Sign in with Apple
     appleSignInAvailable: appleSignInAvailable,
     signInWithApple: signInWithApple,
@@ -707,8 +647,54 @@
     hydrateFromProfile: locHydrateFromProfile,
     onChange: locOnChange,
     boostForHeimweg: locBoost,
+    ensurePermission: ensureLocationPermission,
     STATES: VALID_STATES,
   };
+
+  /* ------------------------------------------------------------------ */
+  /* Standort-Bruecke: navigator.geolocation nativ auf das Capacitor-     */
+  /* Plugin umbiegen. Einmal erlaubt → iOS merkt sich das dauerhaft,      */
+  /* kein wiederholtes In-App-Freigeben. Greift fuer ALLE Aufrufe         */
+  /* (Onboarding, Live-Sharing, Heimweg, Hotspot-Discovery, …).           */
+  /* Web (PWA) bleibt unberuehrt — dort installieren wir nichts.          */
+  /* ------------------------------------------------------------------ */
+  function installGeoBridge() {
+    if (!isApp || !Geolocation || !global.navigator) return;
+    const toErr = (e) => ({ code: 1, message: (e && e.message) || 'geo error' });
+    const bridge = {
+      getCurrentPosition(success, error, opts) {
+        ensureLocationPermission()
+          .then(() => Geolocation.getCurrentPosition(Object.assign({ enableHighAccuracy: true, timeout: 15000 }, opts || {})))
+          .then((p) => { try { if (success) success(p); } catch (_) {} })
+          .catch((e) => { try { if (error) error(toErr(e)); } catch (_) {} });
+      },
+      watchPosition(success, error, opts) {
+        const handle = { id: null, cleared: false };
+        ensureLocationPermission()
+          .then(() => Geolocation.watchPosition(
+            Object.assign({ enableHighAccuracy: true, timeout: 15000 }, opts || {}),
+            (p, err) => {
+              if (err) { try { if (error) error(toErr(err)); } catch (_) {} return; }
+              try { if (success) success(p); } catch (_) {}
+            }))
+          .then((wid) => { handle.id = wid; if (handle.cleared) { try { Geolocation.clearWatch({ id: wid }); } catch (_) {} } })
+          .catch((e) => { try { if (error) error(toErr(e)); } catch (_) {} });
+        return handle;
+      },
+      clearWatch(h) {
+        try {
+          if (h && typeof h === 'object') { if (h.id) Geolocation.clearWatch({ id: h.id }); else h.cleared = true; }
+          else if (typeof h === 'string') Geolocation.clearWatch({ id: h });
+        } catch (_) {}
+      },
+    };
+    try {
+      Object.defineProperty(global.navigator, 'geolocation', { value: bridge, configurable: true });
+    } catch (e) {
+      try { global.navigator.geolocation = bridge; } catch (_) {}
+    }
+  }
+  installGeoBridge();
 
   if (isApp) {
     console.log('[crew.native] running on', platform);
