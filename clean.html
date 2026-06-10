@@ -6149,9 +6149,20 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important; /* sonst loopen infinite-Animationen mit 0.01ms = Dauerlast */
     transition-duration: 0.01ms !important;
   }
 }
+/* Perf: Alle Animationen pausieren, wenn die App im Hintergrund ist (Akku/Wärme).
+   Toggle via visibilitychange-Listener (bg-paused auf body). */
+body.bg-paused *, body.bg-paused *::before, body.bg-paused *::after{
+  animation-play-state: paused !important;
+}
+/* Feed-Skeleton (statt „Lade …"-Text) */
+.feed-sk{ margin: 0 var(--s-4) var(--s-3); padding: 14px; border-radius: 18px; background: var(--surface-card); border: .5px solid var(--glass-border); }
+.feed-sk .sk-img{ height: 92px; border-radius: 12px; margin-bottom: 10px; }
+.feed-sk .sk-line{ height: 12px; border-radius: 6px; margin-bottom: 8px; }
+.feed-sk .sk-line.short{ width: 55%; margin-bottom: 0; }
 </style>
 </head>
 <body>
@@ -6827,7 +6838,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
         <button class="hs-fab-act spot" data-a="spot"><span class="lbl">Spot anlegen</span><span class="ic">📍</span></button>
       </div>
       <button class="hs-fab" id="hsFab" aria-label="Aktionen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <!-- Blitz statt Plus: Quick-Actions (SOS etc.) ≠ Post erstellen (nav-post behält das Plus) -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 L4.5 13.5 H11 L9.5 22 L19.5 9.5 H12.5 L13 2 Z"/></svg>
       </button>
       <div class="hs-list-view" id="hsListView" hidden>
         <div class="hs-list-head">
@@ -9773,6 +9785,10 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
 
   /* App-Only-Cut: auf Web öffnen wir direkt das Warteliste-Panel —
      Login + Sign-Up sind ohnehin per CSS .app-only versteckt. */
+  /* Perf: Animationen pausieren, wenn App im Hintergrund (Akku) */
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('bg-paused', document.hidden);
+  });
   (function initAuthDefaultMode(){
     /* dev-preview zählt als App: CSS (mode-native) und JS müssen dieselbe Quelle nutzen,
        sonst zeigt der Anmelden-Tab das Wartelisten-Formular (Audit A1) */
@@ -12758,7 +12774,8 @@ body.light .leaflet-container{ background: #E5E7EB !important; }
   }
   async function loadFeedActivity(){
     const host = $('feedActivity');
-    host.innerHTML = '<div class="feed-empty">Lade …</div>';
+    host.innerHTML = '<div class="feed-sk"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div>'
+      + '<div class="feed-sk"><div class="sk-line"></div><div class="sk-line short"></div></div>';
     try{
       let q = sb.from('hotspots').select('id,name,kind,subcategory,owner_id,created_at,description,visibility,is_official,partner_name')
         .is('closed_at', null);
