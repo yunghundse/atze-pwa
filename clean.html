@@ -19571,7 +19571,12 @@ body.bg-paused *, body.bg-paused *::before, body.bg-paused *::after{
   /* Escape closes */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape'){
-      /* V11: Sheets zuerst (liegen über Modals), dann Modals — EIN Schließ-Verhalten überall */
+      /* V11: EIN Schließ-Verhalten überall — transiente Overlays zuerst, dann Sheets, dann Modals.
+         sosPad bewusst NICHT in der Kette (Sicherheitspfad, kein versehentliches Schließen). */
+      const fabActs = $('hsFabActions');
+      if (fabActs && fabActs.classList.contains('open')){ toggleHsFab(false); return; }
+      const qs = $('quickSwitch');
+      if (qs && qs.classList.contains('show')){ closeQuickSwitch(); return; }
       const sheet = document.querySelector('.cdm-sheet.show');
       if (sheet){ sheet.classList.remove('show'); return; }
       const open = $$('.modal.on');
