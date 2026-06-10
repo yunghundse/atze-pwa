@@ -2622,7 +2622,7 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-puls-empty{ font-size: 12px; color: var(--c-text-3); padding: 6px 0 2px; }
 .cdm-sheet{ position: fixed; inset: 0; z-index: 1300; display: none; align-items: flex-end; background: rgba(5,3,12,.6); }
 .cdm-sheet.show{ display: flex; }
-.cdm-sheet-card{ width: 100%; background: #171028; border-radius: 22px 22px 0 0; border-top: .5px solid rgba(168,140,255,.25); padding: 18px 16px calc(16px + var(--safe-bottom, 0px)); max-height: 80vh; overflow-y: auto; }
+.cdm-sheet-card{ width: 100%; background: linear-gradient(180deg, rgba(64,53,104,.55) 0%, rgba(15,11,26,.85) 100%); -webkit-backdrop-filter: var(--glass-blur-md); backdrop-filter: var(--glass-blur-md); border-radius: 22px 22px 0 0; border-top: 1px solid var(--glass-border); box-shadow: var(--glass-edge), 0 -16px 44px -20px rgba(0,0,0,.75); padding: 18px 16px calc(16px + var(--safe-bottom, 0px)); max-height: 80vh; overflow-y: auto; }
 .cdm-sheet-h{ font-size: 15px; font-weight: 800; color: #fff; margin: 0 0 12px; }
 .cdm-sheet-act{ display: block; align-items: center; width: 100%; background: rgba(255,255,255,.04); border: .5px solid rgba(255,255,255,.09); border-radius: 13px; padding: 12px 13px; margin-bottom: 7px; color: #e7e0f2; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left; }
 .cdm-sheet-act small{ display: block; font-weight: 500; font-size: 11px; color: var(--c-text-3); margin-top: 1px; }
@@ -4492,8 +4492,8 @@ button.ps-stat:active{ transform: scale(.95); }
   position: fixed; inset: 0;
   z-index: 2000;
   background: rgba(0,0,0,.78);                       /* dunkler Backdrop, falls backdrop-filter scheitert */
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: var(--glass-blur-md); /* V11: tokenisiert, ein Blur-Rhythmus */
+  -webkit-backdrop-filter: var(--glass-blur-md);
   display: none;                                     /* statt flex+opacity — verhindert "halb-offen"-States */
   align-items: flex-end;
   justify-content: center;
@@ -4515,15 +4515,15 @@ button.ps-stat:active{ transform: scale(.95); }
   width: 100%;
   max-width: 540px;
   max-height: 90vh;
-  /* V6: glasiger — mehr Durchschein + Specular-Edge oben (Apple-Sheet-Look) */
+  /* V11: Königs-Glas-Sheet — Doppel-Deklaration bereinigt (zweite box-shadow überschrieb
+     die Specular-Kante), Sättigungs-Stapelung raus (200% x 160% war übersättigt) */
   background: linear-gradient(180deg, rgba(64,53,104,.52) 0%, rgba(15,11,26,.8) 100%);
-  -webkit-backdrop-filter: var(--glass-blur) saturate(160%);
-  backdrop-filter: var(--glass-blur) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 -12px 40px -18px rgba(0,0,0,.7);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-top-left-radius: 28px;
   border-top-right-radius: 28px;
   border-top: 1px solid var(--glass-border);
-  box-shadow: var(--elev-3), var(--glass-edge);
+  box-shadow: var(--elev-3), var(--glass-edge), 0 -12px 40px -18px rgba(0,0,0,.7);
   padding: var(--s-5) var(--s-4) calc(var(--s-5) + var(--safe-bot));
   overflow-y: auto;
   transform: translateY(70px);
