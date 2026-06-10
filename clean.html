@@ -1121,6 +1121,8 @@ body.mode-native .web-only { display: none !important; }
   animation: tabIn .35s var(--ease);
 }
 .tab.active{ display: block; }
+/* V11: Scroll-Lock — solange ein Modal offen ist, friert der Hintergrund ein */
+body.modal-open .tab{ overflow: hidden; }
 @keyframes tabIn{
   from { opacity: 0; transform: translateX(15px); }
   to { opacity: 1; transform: translateX(0); }
@@ -19553,12 +19555,14 @@ body.bg-paused *, body.bg-paused *::before, body.bg-paused *::after{
     m.style.display = '';
     void m.offsetHeight; /* force reflow für clean transition */
     m.classList.add('on');
+    document.body.classList.add('modal-open'); /* V11: Scroll-Lock — Hintergrund-Tab friert ein */
   }
   function closeModal(id){
     const m = $(id);
     if (!m) return;
     m.classList.remove('on');
     /* display:none kommt automatisch via CSS-Regel — kein style.display manipulieren */
+    if (!document.querySelector('.modal.on')) document.body.classList.remove('modal-open');
   }
   /* Backdrop click */
   $$('.modal').forEach(m => m.addEventListener('click', e => {
@@ -19567,6 +19571,9 @@ body.bg-paused *, body.bg-paused *::before, body.bg-paused *::after{
   /* Escape closes */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape'){
+      /* V11: Sheets zuerst (liegen über Modals), dann Modals — EIN Schließ-Verhalten überall */
+      const sheet = document.querySelector('.cdm-sheet.show');
+      if (sheet){ sheet.classList.remove('show'); return; }
       const open = $$('.modal.on');
       if (open.length) closeModal(open[open.length - 1].id);
     }
