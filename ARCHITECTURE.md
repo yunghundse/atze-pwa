@@ -345,5 +345,26 @@ Vor jedem neuen Feature:
 
 ---
 
-**Version dieser Architektur-Datei:** 2.0 — 04.05.2026
+**Version dieser Architektur-Datei:** 2.1 — 10.06.2026
 **Nächster Sprint-Fokus:** Phase 2 (Layer-Reduktion)
+
+---
+
+# ADRs — datierte Entscheidungen (ab 2026-06-10)
+Jede Claude-Session liest diese Sektion, BEVOR sie Architektur anfasst. Entscheidungen leben hier, nicht in Chat-Sessions. Einziger Unterzeichner: Jan.
+
+## ADR-1 (Bestand): Single-File-PWA bleibt
+clean.html bleibt EINE Datei (vanilla JS, kein Bundler). Bewusster Trade-off: Einfachheit gegen verschmolzenes State/Render. Neue, abgrenzbare Logik in `deploy/src/*.js` (Muster: native.js); Migration nur bei Berührung, kein Rewrite.
+
+## ADR-2 (2026-06-10): Glas-Token-System + Blur-Regel
+Glas nur über die Tokens (`--glass-bg`, `--glass-border`, `--glass-blur[-sm|-md]`, `--glass-edge`). NIE `blur(var(--glass-blur-*))` schreiben — doppelt verschachtelt = ungültiges CSS (hatte 14 Stellen still gebrochen).
+**Blur-Regel: kein backdrop-filter über animierendem Content** (Karte, Scroll-Listen, Transitions). Kosten = geblurte Fläche × Repaint-Frequenz, nicht Elementanzahl. In Scroll-Listen: `--surface-card` statt Glas.
+
+## ADR-3 (2026-06-10): Modal-System
+EIN Mechanismus: `openModal(id)`/`closeModal(id)` (.on-Klasse, Body-Scroll-Lock, Backdrop-Klick). ESC-Kette: fab-actions → quickSwitch → cdm-sheet → oberstes Modal. **sosPad + storyViewer bleiben bewusst eigenständig** (Sicherheitspfad bzw. Gestenlogik). Neue Overlays docken an die Kette an.
+
+## ADR-4 (2026-06-10): SECURITY-DEFINER-Policy (DB)
+Jede SECDEF-Funktion: `SET search_path = public, pg_catalog`, `auth.uid()`-Guard bei Userdaten, `REVOKE FROM PUBLIC/anon` + gezielter GRANT. Anon-EXECUTE nur als bewusste Ausnahme (Warteliste). Stand 2026-06-10: 0 SECDEF ohne search_path (Migrationen 2026-05-21 + 2026-06-10 applied + live verifiziert).
+
+## ADR-5 (2026-06-10): Animations-Budget
+Animationen pausieren im Hintergrund (`body.bg-paused` via visibilitychange), `prefers-reduced-motion` wird respektiert (inkl. iteration-count-Cap). Dauerhaft pulsen darf nur sicherheitsrelevante Aufmerksamkeit (SOS).
