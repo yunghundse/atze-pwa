@@ -9848,12 +9848,11 @@ body.bg-paused *, body.bg-paused *::before, body.bg-paused *::after{
   }
 
   async function checkUsernameAvailable(handle){
-    /* RLS-policy: profiles.username ist UNIQUE — nutze count() statt RPC.
-       Wenn schon vergeben, bekommen wir count >= 1. */
+    /* username_exists() SECURITY-DEFINER RPC — profiles_public View entfaellt (#19 Schritt 4). */
     try {
-      const r = await sb.from('profiles_public').select('user_id', { count: 'exact', head: true }).eq('username', handle);
-      const count = r && typeof r.count === 'number' ? r.count : 0;
-      return count === 0;
+      const r = await sb.rpc('username_exists', { handle });
+      if (r && r.error) return null; /* unsicher → nicht blockieren */
+      return r.data === false; /* frei = existiert nicht */
     } catch(e) { return null; /* unsicher → nicht blockieren */ }
   }
 
@@ -19701,7 +19700,7 @@ body.bg-paused *, body.bg-paused *::before, body.bg-paused *::after{
         } else if (link.includes('?dm=')){
           const senderId = link.split('?dm=')[1];
           try{
-            const pr = await sb.from('profiles_public').select('user_id, name, photo_url, last_seen_at').eq('user_id', senderId).maybeSingle();
+            const pr = await sb.rpc('get_public_profile_card', { target: senderId }).maybeSingle(); /* DM-Gate RPC — profiles_public View entfaellt (#19 Schritt 4). */
             if (pr && pr.data){
               closeModal('inboxModal');
               setTimeout(() => openDm({
