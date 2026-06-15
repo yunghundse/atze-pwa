@@ -2233,29 +2233,38 @@ body.modal-open .tab{ overflow: hidden; }
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  padding: var(--s-3);
-  background: var(--c-surface-2);
-  border: .5px solid var(--c-violet-line);
+  padding: 12px 14px;
+  min-height: 68px;
+  background: var(--crew-card-bg);
+  border: .5px solid var(--crew-card-border);
   border-radius: var(--r-3);
   cursor: pointer;
-  transition: transform .15s var(--ease);
+  transition: transform .15s var(--ease), border-color .2s ease, box-shadow .2s ease;
 }
 .uc-item:active{ transform: scale(.98); }
+/* Pinned: Gold-Glow statt Border-Tausch */
+.uc-item.pinned{ box-shadow: var(--crew-pinned-glow); border-color: rgba(255,214,10,.3); }
+/* Active (Chat offen): Violet-Akzent */
+.uc-item.active{ border-color: rgba(var(--c-violet-rgb),.45); background: linear-gradient(180deg, rgba(48,40,78,.68) 0%, rgba(22,17,40,.72) 100%); }
 .uc-item-emo{
   flex: none;
-  width: 44px; height: 44px;
+  width: 48px; height: 48px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(var(--c-violet-rgb),.2), rgba(99,102,241,.12));
-  border: .5px solid var(--c-violet-line);
+  background: var(--crew-av-bg);
+  border: .5px solid var(--crew-av-border);
   display: flex; align-items: center; justify-content: center;
+  position: relative;
 }
-.uc-item-emo img{ width: 26px; height: 26px; }
+.uc-item-emo img{ width: 28px; height: 28px; }
 /* V5: eigenes Crew-Foto statt Emoji */
 .uc-item-emo.uc-photo{ background-size: cover; background-position: center; border-color: rgba(var(--fg-rgb),.18); }
-.uc-item-emo.uc-init{ font-size: 15px; font-weight: 800; color: var(--c-lavender,#C4B5FD); letter-spacing: .02em; }
+.uc-item-emo.uc-init{ font-size: 15px; font-weight: 700; color: #FFD60A; letter-spacing: .02em; }
+/* Unread-Dot am Crew-Avatar (Crews: Signal ohne Zaehler) */
+.uc-item-emo .unread-dot{ position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--crew-badge-bg); border: 1.5px solid var(--c-bg); box-shadow: 0 0 6px rgba(255,157,110,.5); }
 .uc-item-info{ flex: 1; min-width: 0; }
-.uc-item-name{ font-size: 14px; font-weight: 800; color:var(--c-fg); }
-.uc-item-meta{ font-size: 11px; color: var(--c-text-3); margin-top: 2px; }
+.uc-item-name{ font-size: 14px; font-weight: 700; color:var(--c-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uc-item-meta{ font-size: 12px; font-weight: 500; color: var(--c-text-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uc-item.unread .uc-item-meta{ color: var(--c-text-2); font-weight: 600; }
 /* V12: Wetter-Prognose — tappbarer Chip + Glas-Panel „Heute Abend" */
 /* V13-Fix: Panel sauber am Chip verankert (Chip ist absolute im Hero) — schwebt nicht mehr */
 /* V16: Wetter lebt im „heute unterwegs"-Kontext (Strip auf Home + im Composer), nicht mehr frei im Hero */
