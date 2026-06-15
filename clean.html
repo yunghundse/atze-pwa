@@ -15993,7 +15993,7 @@ body.light :is(
       host.querySelectorAll('.us-row').forEach(r => r.addEventListener('click', (ev) => { if (ev.target.closest('.us-follow')) return; openProfileSheet({ user_id: r.dataset.uid }); }));
       host.querySelectorAll('.us-follow').forEach(b => b.addEventListener('click', async () => {
         b.disabled = true; b.textContent = '…';
-        try{ const r = await sb.rpc('follow_user', { p_user_id: b.dataset.uid }); b.textContent = (r && r.data === 'pending') ? '⏳ Angefragt' : '✓ Gefolgt'; }catch(_){ b.disabled = false; b.textContent = '+ Folgen'; }
+        try{ const r = await sb.rpc('follow_user', { p_user_id: b.dataset.uid }); if (r && r.error) throw r.error; b.textContent = (r && r.data === 'pending') ? '⏳ Angefragt' : '✓ Gefolgt'; }catch(_){ b.disabled = false; b.textContent = '+ Folgen'; toast('Folgen hat nicht geklappt — nochmal?'); }
       }));
     }, 280);
   });
@@ -16294,7 +16294,7 @@ body.light :is(
     });
     $('flList').querySelectorAll('[data-unfollow]').forEach(b => b.onclick = async (e) => {
       e.stopPropagation();
-      try{ await sb.rpc('unfollow_user', { p_user_id: b.dataset.unfollow }); b.classList.add('pri'); b.textContent = '+ Folgen'; b.dataset.follow = b.dataset.unfollow; delete b.dataset.unfollow; }catch(_){}
+      try{ const r = await sb.rpc('unfollow_user', { p_user_id: b.dataset.unfollow }); if (r && r.error) throw r.error; b.classList.add('pri'); b.textContent = '+ Folgen'; b.dataset.follow = b.dataset.unfollow; delete b.dataset.unfollow; }catch(_){ toast('Konnte nicht entfolgen — nochmal?'); }
     });
   }
   $('flSearch') && $('flSearch').addEventListener('input', (e) => {
@@ -16937,6 +16937,7 @@ body.light :is(
       e.stopPropagation(); hap('medium'); b.disabled = true;
       try{
         const r = await sb.rpc('follow_user', { p_user_id: b.dataset.gsfollow });
+        if (r && r.error) throw r.error;
         const st = r && r.data;
         if (st === 'friends'){ b.outerHTML = '<span class="fl-chip friend">🫶 Freunde</span>'; toast('🫶 Ihr seid jetzt befreundet', null, null, 'success'); }
         else if (st === 'pending'){ b.classList.remove('pri'); b.textContent = '⏳ Angefragt'; }
