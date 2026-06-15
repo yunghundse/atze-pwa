@@ -359,6 +359,30 @@
     else document.addEventListener('DOMContentLoaded', () => document.body && document.body.classList.add(cls));
   }
 
+  /* Build-Marker — zeigt die ECHTE installierte Version/Build in den Settings.
+     So sieht Jan auf dem Geraet sofort, ob ein neuer TestFlight-Build wirklich
+     angekommen ist (statt zu raten ob ein Commit deployed wurde). */
+  async function stampBuildMarker() {
+    function paint(text) {
+      function set() {
+        const el = document.getElementById('build-marker');
+        if (el) el.textContent = text;
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', set);
+      else set();
+    }
+    try {
+      if (isApp && App && App.getInfo) {
+        const info = await App.getInfo();
+        paint(`crew. · v${info.version} (Build ${info.build})`);
+      } else {
+        paint('crew. · web');
+      }
+    } catch (_) {
+      paint('crew.');
+    }
+  }
+
   if (isApp) {
     applyClass('cap-app');
     applyClass(`cap-${platform}`);
@@ -382,6 +406,8 @@
        sauber gegated ist (siehe clean.html .web-only / .app-only CSS). */
     applyClass('mode-web');
   }
+
+  stampBuildMarker();
 
   /* -------------------------------------------------------------------- */
   /* TODO for next iteration:                                             */

@@ -1,9 +1,11 @@
-/* crew. Service Worker v6 — PWA + Push.
+/* crew. Service Worker v7 — PWA + Push.
    V26-FIX: App-Shell NETWORK-FIRST — vorher cache-first mit festem Cache-Namen,
-   dadurch lieferte der SW nach jedem Update weiter die ALTE App aus. */
-const CACHE = 'crew-v6';
+   dadurch lieferte der SW nach jedem Update weiter die ALTE App aus.
+   V27-FIX: Shell-Fallback auf /index.html (native Shell heisst index.html, nicht
+   clean.html) + Cache-Bump v6→v7 erzwingt Loeschung alter Caches beim activate. */
+const CACHE = 'crew-v7';
 const ASSETS = [
-  '/clean.html',
+  '/index.html',
   '/manifest.json',
   '/img/brand/icon-192.png',
   '/img/brand/icon-512.png',
@@ -38,7 +40,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(e.request, clone));
         }
         return res;
-      }).catch(() => caches.match(e.request).then(hit => hit || caches.match('/clean.html')))
+      }).catch(() => caches.match(e.request).then(hit => hit || caches.match('/index.html')).then(hit => hit || caches.match('/clean.html')))
     );
     return;
   }
@@ -50,7 +52,7 @@ self.addEventListener('fetch', e => {
         caches.open(CACHE).then(c => c.put(e.request, clone));
       }
       return res;
-    }).catch(() => caches.match('/clean.html')))
+    }).catch(() => caches.match('/index.html').then(hit => hit || caches.match('/clean.html'))))
   );
 });
 
