@@ -47,6 +47,18 @@
   let sentryReady = false;
   let posthogReady = false;
   let pendingErrors = [];
+  let booted = false;
+
+  /* ---------- Consent-Gate (TTDSG §25 / DSGVO) ----------
+     Sentry + PostHog sind NICHT strikt notwendig (Session-Replay,
+     Produkt-Analytics, localStorage-Persistenz) -> brauchen Opt-in,
+     BEVOR irgendwas geladen/gespeichert wird. Default = aus. */
+  const CONSENT_KEY = 'crew_consent_telemetry';   // 'granted' | 'denied'
+  function consentValue() {
+    try { return localStorage.getItem(CONSENT_KEY) || ''; } catch(_) { return ''; }
+  }
+  function hasConsent() { return consentValue() === 'granted'; }
+  function consentDecided() { var v = consentValue(); return v === 'granted' || v === 'denied'; }
 
   /* ---------- PII-Scrubber ---------- */
   function scrubObject(obj, depth) {
@@ -186,28 +198,50 @@
     });
   }
 
-  /* ---------- Boot ---------- */
-  if (!isDev) {
+  /* ---------- Boot (NUR mit Einwilligung) ---------- */
+  function bootTelemetry() {
+    if (booted || isDev || !hasConsent()) return;
+    booted = true;
     /* Lazy-load 1.5s nach DOMContentLoaded um First-Paint nicht zu blocken */
-    function boot() {
-      setTimeout(function() {
-        loadSentry();
-        loadPostHog();
-        wrapErrorHandlers();
-      }, 1500);
-    }
+    setTimeout(function() {
+      loadSentry();
+      loadPostHog();
+      wrapErrorHandlers();
+    }, 1500);
+  }
+  function startWhenReady() {
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', boot);
+      document.addEventListener('DOMContentLoaded', bootTelemetry);
     } else {
-      boot();
+      bootTelemetry();
     }
   }
+
+  /* setConsent: vom Consent-Banner aufgerufen. granted=true -> booten.
+     granted=false -> nichts laden, Entscheidung merken. Widerruf stoppt
+     weiteres Senden (best effort; bereits geladene SDKs werden inaktiv). */
+  function setConsent(granted) {
+    try { localStorage.setItem(CONSENT_KEY, granted ? 'granted' : 'denied'); } catch(_){}
+    if (granted) {
+      startWhenReady();
+    } else {
+      sentryReady = false; posthogReady = false; pendingErrors = [];
+      try { if (window.posthog && window.posthog.opt_out_capturing) window.posthog.opt_out_capturing(); } catch(_){}
+    }
+  }
+
+  /* Beim Laden: nur booten, wenn in einer früheren Sitzung bereits
+     zugestimmt wurde. Ohne Entscheidung bleibt ALLES aus. */
+  if (!isDev && hasConsent()) startWhenReady();
 
   /* ---------- Globals ---------- */
   window.crewTelemetry = {
     captureError: captureError,
     captureEvent: captureEvent,
     identify: identify,
-    isActive: isActive
+    isActive: isActive,
+    setConsent: setConsent,        // (true|false) — vom Consent-Banner
+    hasConsent: hasConsent,        // bool
+    consentDecided: consentDecided // bool — wurde schon entschieden?
   };
 })();

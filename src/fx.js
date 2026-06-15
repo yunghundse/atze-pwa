@@ -7,7 +7,7 @@
    =========================================================== */
 (function(){
   'use strict';
-  const FX_BASE = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
+  const FX_BASE = '/img/fluentui/';
   const FX = {
     /* Core */
     shield:    FX_BASE + 'Shield/3D/shield_3d.png',
