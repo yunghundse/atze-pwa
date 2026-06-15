@@ -2706,6 +2706,17 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-actions button{ flex: 1; padding: 11px 0; border-radius: 13px; font-size: 13px; font-weight: 800; cursor: pointer; border: none; }
 .cdm-plan-btn{ background: linear-gradient(135deg,var(--c-violet),var(--c-violet-2)); color:var(--c-fg); }
 .cdm-heimweg-btn{ flex: 0 0 auto; padding: 11px 16px; background: rgba(62,213,152,.16); border: .5px solid rgba(62,213,152,.4); color: #9fe9cb; }
+.cdm-moment-btn{ flex: 0 0 auto; padding: 11px 16px; background: rgba(var(--c-violet-rgb),.18); border: .5px solid var(--c-violet-line); color: var(--c-fg); }
+/* Crew-Moment Modal */
+.mom-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.mom-tile{ aspect-ratio:1; border-radius:14px; overflow:hidden; position:relative; background:var(--surface-card); }
+.mom-tile img{ width:100%; height:100%; object-fit:cover; }
+.mom-tile.locked img{ filter: blur(18px); }
+.mom-tile .lock{ position:absolute; inset:0; display:grid; place-items:center; font-size:22px; }
+.mom-ok-row{ display:flex; gap:8px; margin-top:10px; }
+.mom-ok-row button{ flex:1; padding:11px 0; border-radius:13px; font-size:13px; font-weight:800; cursor:pointer; border:none; }
+.mom-ok-good{ background:rgba(62,213,152,.18); border:.5px solid rgba(62,213,152,.4)!important; color:#9fe9cb; }
+.mom-ok-need{ background:rgba(var(--c-violet-rgb),.18); border:.5px solid var(--c-violet-line)!important; color:var(--c-fg); }
 .cdm-memberrail{ display: flex; gap: 11px; padding: 14px var(--s-4) 8px; overflow-x: auto; scrollbar-width: none; }
 .cdm-memberrail::-webkit-scrollbar{ display: none; }
 .cdm-mr-item{ flex: 0 0 auto; text-align: center; width: 58px; }
@@ -7600,6 +7611,7 @@ body.light :is(
     <div class="cdm-actions">
       <button class="cdm-plan-btn" id="cdmPlanBtn" type="button">🗓 Plan starten</button>
       <button class="cdm-heimweg-btn" id="cdmHeimwegBtn" type="button">🚶 Heimweg</button>
+      <button class="cdm-moment-btn" id="cdmMomentBtn" type="button">📸 Moment starten</button>
     </div>
     <div class="cdm-memberrail" id="cdmMemberRail"></div>
     <div class="cdm-tabs">
@@ -7688,6 +7700,22 @@ body.light :is(
       <button class="btn-pri" id="cpCreateBtn">Crew fragen 🔥</button>
     </div>
     <p style="font-size:10.5px;color:var(--c-text-3);text-align:center;margin:8px 0 0">Alle in der Crew sehen es sofort · RSVP mit 1 Tap</p>
+  </div>
+</div>
+
+<!-- CREW-MOMENT MODAL -->
+<div class="modal center" id="crewMomentModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close="crewMomentModal" onclick="closeModal('crewMomentModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <h2 class="modal-h" style="text-align:center;margin-top:0">Crew-Moment 📸</h2>
+    <div class="mom-grid" id="momentGrid"></div>
+    <button class="btn-pri" id="momentCaptureBtn" style="width:100%;margin-top:14px" onclick="captureMomentPhoto()">📸 Mitmachen</button>
+    <div class="mom-ok-row" id="momentOkRow" style="display:none">
+      <span style="flex:1;font-size:12px;color:var(--c-text-3);align-self:center">Alles ok?</span>
+      <button class="mom-ok-good" onclick="setMomentOk(true)">👍 Alles gut</button>
+      <button class="mom-ok-need" onclick="setMomentOk(false)">🫂 Brauch kurz jemanden</button>
+    </div>
+    <button class="btn-sec" id="momentSaveBtn" style="width:100%;margin-top:10px;display:none" onclick="saveMomentToMemories()">In Memories sichern</button>
   </div>
 </div>
 
@@ -10838,6 +10866,17 @@ body.light :is(
             window.crewTelemetry.captureEvent('quickAction:tapped', { action });
           }
         } catch(e) { console.warn('[quickAction]', e); }
+      });
+
+      /* Crew-Moment: push tap → open session */
+      window.crew.native.onPushTapped((ev) => {
+        try {
+          const d = (ev && ev.notification && ev.notification.data) || {};
+          const actionId = (ev && ev.actionId) || '';
+          if (d.session_id && actionId !== 'NOT_JOINING') {
+            openCrewMoment(d.session_id);
+          }
+        } catch(e) { console.warn('[pushTap.crewMoment]', e); }
       });
 
     }
@@ -17166,6 +17205,7 @@ body.light :is(
     /* Plan + Heimweg Buttons (Hero) */
     const planB = $('cdmPlanBtn'); if (planB) planB.onclick = () => openCrewPlanComposer();
     const hwB = $('cdmHeimwegBtn'); if (hwB) hwB.onclick = () => { try{ openModal('homemodeModal'); }catch(_){} };
+    const momB = $('cdmMomentBtn'); if (momB) momB.onclick = () => startCrewMoment(crew.id);
     /* Chat laden */
     await loadCdmThread();
     /* Mitglieder-Aktivität („zuletzt aktiv") für Präsenz-Zeile */
@@ -17807,6 +17847,90 @@ body.light :is(
       if (uid && uid !== user.id) try{ openProfileSheet({ user_id: uid }); }catch(_){}
     }));
   }
+  /* ============= CREW-MOMENT ============= */
+  async function startCrewMoment(crewId){
+    try{
+      const { data, error } = await sb.rpc('start_crew_moment', { p_crew_id: crewId });
+      if (error) throw error;
+      openCrewMoment(data.id);
+    }catch(e){ toast('Konnte Moment nicht starten: ' + (e.message || e)); }
+  }
+
+  let momCurrent = null, momChannel = null;
+  async function openCrewMoment(sessionId){
+    momCurrent = sessionId;
+    openModal('crewMomentModal');
+    await refreshMoment();
+    if (momChannel) sb.removeChannel(momChannel);
+    momChannel = sb.channel('crewmoment:' + sessionId)
+      .on('postgres_changes', { event:'*', schema:'public', table:'crew_moment_photos', filter:'session_id=eq.'+sessionId }, refreshMoment)
+      .subscribe();
+  }
+  async function refreshMoment(){
+    const { data: meta, error } = await sb.rpc('get_crew_moment', { p_session_id: momCurrent });
+    if (error){ toast('Moment nicht verfügbar'); return; }
+    let photos = [];
+    if (meta.unlocked){
+      const r = await sb.functions.invoke('crew-moment-view', { body:{ session_id: momCurrent } });
+      photos = (r.data && r.data.photos) || [];
+    }
+    renderMomentGrid(meta, photos);
+  }
+  function renderMomentGrid(meta, photos){
+    const byUser = {}; photos.forEach(p => byUser[p.user_id] = p);
+    $('momentGrid').innerHTML = meta.members.map(m => {
+      const p = byUser[m.user_id];
+      if (meta.unlocked && p && p.url) return '<div class="mom-tile"><img src="'+p.url+'" alt=""></div>';
+      if (m.has_posted) return '<div class="mom-tile locked"><div class="lock">🔒</div></div>';
+      return '<div class="mom-tile"><div class="lock">'+(m.user_id===user.id?'➕':'…')+'</div></div>';
+    }).join('');
+    $('momentCaptureBtn').style.display = meta.i_posted ? 'none' : '';
+    $('momentOkRow').style.display = meta.i_posted ? '' : 'none';
+    $('momentSaveBtn').style.display = meta.i_posted ? '' : 'none';
+  }
+
+  function blobToDataUrl(file){ return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(file); }); }
+  function pickFileCapture(){ return new Promise((res,rej)=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.capture='environment'; i.onchange=()=>i.files[0]?res(i.files[0]):rej(new Error('cancelled')); i.click(); }); }
+  function reencodeStripExif(dataUrl){ return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>{ const max=1280, sc=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=img.width*sc; c.height=img.height*sc; c.getContext('2d').drawImage(img,0,0,c.width,c.height); c.toBlob(b=>b?res(b):rej(new Error('encode')), 'image/jpeg', 0.85); }; img.onerror=rej; img.src=dataUrl; }); }
+
+  async function captureMomentPhoto(){
+    try{
+      let blob;
+      if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()){
+        const { Camera } = Capacitor.Plugins;
+        const photo = await Camera.getPhoto({ quality:80, resultType:'dataUrl', source:'CAMERA' });
+        blob = await reencodeStripExif(photo.dataUrl);
+      } else {
+        const file = await pickFileCapture();
+        blob = await reencodeStripExif(await blobToDataUrl(file));
+      }
+      const path = momCurrent + '/' + user.id + '.jpg';
+      const up = await sb.storage.from('crew-moments').upload(path, blob, { upsert:true, contentType:'image/jpeg' });
+      if (up.error) throw up.error;
+      const { error } = await sb.rpc('post_crew_moment', { p_session_id: momCurrent, p_image_path: path, p_caption: null });
+      if (error) throw error;
+      await refreshMoment();
+    }catch(e){ toast('Foto fehlgeschlagen: ' + (e.message || e)); }
+  }
+
+  async function setMomentOk(ok){
+    try{
+      const { error } = await sb.rpc('set_moment_status', { p_session_id: momCurrent, p_ok: ok });
+      if (error) throw error;
+      toast(ok ? 'Notiert ✓' : 'Deine Crew sieht, dass du kurz jemanden brauchst 🫂', null, null, ok ? 'success' : null);
+      $('momentOkRow').style.display = 'none';
+    }catch(e){ toast('Fehler: ' + (e.message || e)); }
+  }
+  async function saveMomentToMemories(){
+    try{
+      const { error } = await sb.rpc('save_moment_to_memories', { p_session_id: momCurrent });
+      if (error) throw error;
+      toast('In Memories gesichert ✓', null, null, 'success');
+      $('momentSaveBtn').style.display = 'none';
+    }catch(e){ toast('Fehler: ' + (e.message || e)); }
+  }
+  /* ============= END CREW-MOMENT ============= */
+
   /* Generisches Bottom-Sheet */
   function cdmSheetOpen(html){
     const sh = $('cdmSheet'), card = $('cdmSheetCard'); if (!sh || !card) return;
