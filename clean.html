@@ -9819,6 +9819,26 @@ body.light :is(
 /* DM-Chat-Header: Safe-Area-Top */
 .dm-head{ padding-top: calc(var(--safe-top) + 8px); }
 /* ============ /Nachrichten Phase 1 ============ */
+
+/* ============ Home Glas-Politur Phase 2 ============
+   ADR-2: Home (#main) scrollt -> KEIN backdrop-filter in Scroll-Content (Jank/Akku).
+   Stattdessen --surface-card + Specular-Edge + Elevation = Tiefe ohne Live-Blur.
+   Nur neutrale Cards; .home-priority bleibt unangetastet (eigene State-Akzente). */
+#tab-home .onboard-card,
+#tab-home .perm-card{
+  background: var(--surface-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-3);
+  box-shadow: var(--elev-2), var(--glass-edge);
+}
+/* Wiederverwendbare Glas-Card-Utility fuer kommende Phasen (Scroll-sicher) */
+.glass-card{
+  background: var(--surface-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-3);
+  box-shadow: var(--elev-2), var(--glass-edge);
+}
+/* ============ /Home Glas-Politur Phase 2 ============ */
 </style>
 
 <!-- TOAST -->
