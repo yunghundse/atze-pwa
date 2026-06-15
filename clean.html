@@ -136,6 +136,20 @@
   --hdr-h: 56px;
   /* Animations */
   --ease: cubic-bezier(.2,.7,.2,1);
+
+  /* ===== Design-System v2 — additive Konsolidierung (Woche 06-15) =====
+     Rein additiv, fuellt Audit-Luecken. ADR-2: die Blur-Tokens enthalten die
+     blur()-Funktion bereits, also direkt als filter-Wert nutzen (nicht nochmal wickeln). */
+  /* Blur-Stufen: Eckfaelle, die bisher hardcoded waren */
+  --glass-blur-xs: blur(6px) saturate(140%);    /* Nav-Pill, Live-Kontext-Mikro */
+  --glass-blur-lg: blur(48px) saturate(200%);   /* Heavy Fullscreen-Sheets */
+  /* Glas-Opazitaets-Hierarchie fuer verschachteltes Glas (Glass-on-Glass) */
+  --glass-bg-soft: rgba(58,48,92,.24);          /* leichteste Ebene */
+  --glass-bg-max: rgba(40,32,68,.72);           /* dichteste Ebene */
+  /* Motion-Tokens: bisher nur --ease (pop). Jetzt vollstaendig. */
+  --ease-out: cubic-bezier(.22,1,.36,1);        /* sanftes Auslaufen (Sheets) */
+  --ease-in-out: cubic-bezier(.65,0,.35,1);     /* Physik/Atmen */
+  --ease-bounce: cubic-bezier(.34,1.56,.64,1);  /* verspielter Pop (Nav-Pill) */
 }
 
 /* RESET */
