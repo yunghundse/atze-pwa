@@ -906,6 +906,24 @@ body.mode-native .web-only { display: none !important; }
   color: rgba(var(--fg-rgb),.75);
   line-height: 1.5;
 }
+/* ── Dynamische Sichtbarkeit im State-Sheet: wer sieht mich beim aktuellen State ── */
+.state-vis{ margin: 0 0 14px; padding: 14px; border-radius: 14px;
+  background: rgba(var(--fg-rgb),.04); border: .5px solid rgba(var(--fg-rgb),.10); }
+.vis-now{ font-size: 13px; color: rgba(var(--fg-rgb),.6); margin-bottom: 10px; }
+.vis-now strong{ color: var(--c-fg); font-weight: 700; }
+.vis-seers-label{ font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+  color: rgba(var(--fg-rgb),.42); margin-bottom: 8px; }
+.vis-chips{ display: flex; flex-wrap: wrap; gap: 6px; }
+.vis-chip{ font-size: 12.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+  background: rgba(168,140,255,.14); color: #A88CFF; border: .5px solid rgba(168,140,255,.28); }
+.vis-chip.vis-none{ background: rgba(var(--fg-rgb),.06); color: rgba(var(--fg-rgb),.55);
+  border-color: rgba(var(--fg-rgb),.14); }
+.vis-sub{ font-size: 11.5px; color: rgba(var(--fg-rgb),.5); line-height: 1.45; margin-top: 10px; }
+.vis-hide{ margin-top: 12px; width: 100%; padding: 11px; border-radius: 12px;
+  border: .5px solid rgba(255,157,110,.42); background: rgba(255,157,110,.12);
+  color: #FF9D6E; font-weight: 700; font-size: 13.5px; cursor: pointer;
+  transition: transform .12s; }
+.vis-hide:active{ transform: scale(.98); }
 
 /* ───────────── Standort-Pill im Header (Snapchat-Style Toggle) ───────────── */
 .hdr-loc-pill{
@@ -8187,6 +8205,8 @@ body.light :is(
       </button>
     </div>
 
+    <div class="state-vis" id="stateVis" aria-live="polite"></div>
+
     <div class="state-foot">
       <strong style="color:#A88CFF">Heimweg läuft?</strong> Deine Safety-Person sieht dich automatisch — auch im Privat-Modus. Endet wenn du ankommst.
     </div>
@@ -10817,6 +10837,41 @@ body.light :is(
       open:    { emoji: '💬', label: 'Kontakt',   cls: 'state-open' },
       private: { emoji: '🤫', label: 'Privat',    cls: 'state-priv' },
     };
+    /* ── Dynamische Sichtbarkeit: wer sieht mich beim aktuellen State ── */
+    const VIS_PERSON = {
+      safety: { emoji: '🛟', label: 'Safety' },
+      crew:   { emoji: '👥', label: 'Crew' },
+      friend: { emoji: '👋', label: 'Friends' },
+      spot:   { emoji: '🔥', label: 'Spot-Crew' },
+    };
+    const STATE_VIS = {
+      home:    { seers: [],                               sub: 'Du bist auf Ruhig — niemand sieht deinen Standort.',           hide: false },
+      out:     { seers: ['safety','crew'],                sub: 'Friends & Spot-Crew sehen dich nicht.',                        hide: true  },
+      open:    { seers: ['safety','crew','friend','spot'],sub: 'Niemand sonst kann deinen Standort sehen.',                    hide: true  },
+      private: { seers: [],                               sub: 'Nur deine Safety-Person — und nur während ein Heimweg läuft.', hide: false },
+    };
+    function renderStateVis(state){
+      const el = document.getElementById('stateVis');
+      if (!el) return;
+      const meta = STATE_META[state] || STATE_META.home;
+      const vis  = STATE_VIS[state]  || STATE_VIS.home;
+      const chips = vis.seers.length
+        ? vis.seers.map(k => '<span class="vis-chip">' + VIS_PERSON[k].emoji + ' ' + VIS_PERSON[k].label + '</span>').join('')
+        : '<span class="vis-chip vis-none">🔒 Niemand sieht dich</span>';
+      el.innerHTML =
+        '<div class="vis-now">Du bist gerade: <strong>' + meta.emoji + ' ' + meta.label + '</strong></div>' +
+        '<div class="vis-seers-label">' + (vis.seers.length ? 'Diese sehen dich jetzt' : 'Wer dich sieht') + '</div>' +
+        '<div class="vis-chips">' + chips + '</div>' +
+        '<div class="vis-sub">' + vis.sub + '</div>' +
+        (vis.hide ? '<button class="vis-hide" id="visHideBtn">🤫 Sofort unsichtbar werden</button>' : '');
+      const hb = document.getElementById('visHideBtn');
+      if (hb) hb.addEventListener('click', async () => {
+        if (!(window.crew && window.crew.location)) return;
+        const ok = await window.crew.location.setState('private');
+        if (window.crew.native && window.crew.native.haptic) window.crew.native.haptic(ok ? 'medium' : 'warning');
+        renderLocPill();
+      });
+    }
     function renderLocPill(){
       const pill = document.getElementById('locPill');
       if (!pill) return;
@@ -10833,6 +10888,7 @@ body.light :is(
       document.querySelectorAll('.state-card').forEach(c => {
         c.classList.toggle('active', c.dataset.state === state);
       });
+      renderStateVis(state);
     }
     /* ─── State-Picker-Sheet Wiring (v2) ─── */
     /* Pill-Click → Sheet öffnen. Sheet-Card-Click → State setzen + zumachen. */
