@@ -7700,12 +7700,15 @@ body.light :is(
   </div>
 </div>
 
-<div class="modal center" id="msgModal">
+<div class="modal msg-fs" id="msgModal">
   <div class="modal-card">
-    <button class="modal-close" data-close="msgModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-    <h2 class="modal-h" style="margin-top:0">Nachrichten</h2>
+    <div class="msg-fs-head">
+      <button class="msg-fs-back" data-close="msgModal" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <h2 class="modal-h">Nachrichten</h2>
+      <button class="msg-fs-new" id="msgNewChat" aria-label="Neuer Chat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+    </div>
     <div class="msg-tabs" id="msgTabs">
-      <button class="msg-tab on" data-msg-tab="privat" type="button">Privat</button>
+      <button class="msg-tab on" data-msg-tab="privat" type="button">Direkt</button>
       <button class="msg-tab" data-msg-tab="crews" type="button">Crews</button>
     </div>
     <input id="msgSearch" class="msg-search" type="search" placeholder="Chats durchsuchen" autocapitalize="none" hidden/>
@@ -9754,6 +9757,54 @@ body.light :is(
 .adm-act svg{ width: 14px; height: 14px; }
 .adm-act.danger{ color: var(--c-sos); }
 .adm-act.success{ color: var(--c-green); }
+
+/* ============ Nachrichten Phase 1 — IG-Inbox Redesign (späte Cascade, gewinnt) ============ */
+/* Inbox: Fullscreen-Layer statt zentriertem Karten-Modal */
+#msgModal.msg-fs{ align-items: stretch; padding: 0; }
+#msgModal.msg-fs .modal-card{
+  width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+  border-radius: 0; border: none; transform: none; opacity: 1;
+  padding: calc(var(--safe-top) + 8px) 0 0 0; display: flex; flex-direction: column;
+  background: radial-gradient(120% 40% at 50% 0%, rgba(139,92,246,.06), transparent 45%), #0A0713;
+}
+#msgModal.msg-fs.on .modal-card{ transform: none; opacity: 1; }
+.msg-fs-head{ display: flex; align-items: center; gap: 10px; padding: 2px 14px 10px; }
+.msg-fs-head h2{ margin: 0; font-size: 20px; flex: 1; }
+.msg-fs-back, .msg-fs-new{ background: rgba(var(--fg-rgb),.06); border: .5px solid rgba(var(--fg-rgb),.12);
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--c-fg); cursor: pointer; flex: none; }
+.msg-fs-head svg{ width: 22px; height: 22px; }
+#msgModal.msg-fs .msg-list{ flex: 1; overflow-y: auto; padding-bottom: calc(var(--safe-bot) + 16px); }
+/* Aktiv-Reihe im Story-Ring-Look */
+#msgModal.msg-fs .msg-active{ padding: 6px 12px 10px; border-bottom: .5px solid rgba(var(--fg-rgb),.06); }
+#msgModal.msg-fs .msg-active-h{ font-size: 12px; font-weight: 800; color: var(--c-text-3); margin: 0 2px 8px; }
+#msgModal.msg-fs .msg-active-row{ display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; }
+#msgModal.msg-fs .msg-active-row::-webkit-scrollbar{ display: none; }
+#msgModal.msg-fs .msg-act-av{ position: relative; padding: 2.5px; border-radius: 50%;
+  background: conic-gradient(from 210deg, #FF9D6E, #8B5CF6, #A88CFF, #FF9D6E); }
+#msgModal.msg-fs .msg-act-dot{ position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: #34D399; border: 2px solid #0A0713; }
+/* Inbox-Zeilen IG-Look */
+#msgModal.msg-fs .msg-row{ display: flex; align-items: center; gap: 12px; padding: 11px 16px; cursor: pointer; }
+#msgModal.msg-fs .msg-row.unread .msg-nm{ font-weight: 800; }
+#msgModal.msg-fs .msg-av{ width: 54px; height: 54px; border-radius: 50%; background-size: cover; background-position: center; position: relative; flex: none; display: grid; place-items: center; font-weight: 800; }
+#msgModal.msg-fs .msg-av .pres{ position: absolute; right: 1px; bottom: 1px; width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid #0A0713; }
+#msgModal.msg-fs .msg-av .pres.online{ background: #34D399; }
+#msgModal.msg-fs .msg-av .pres.recent{ background: #FBBF24; }
+#msgModal.msg-fs .msg-av .pres.offline{ background: transparent; border-color: transparent; }
+#msgModal.msg-fs .msg-tx{ flex: 1; min-width: 0; }
+#msgModal.msg-fs .msg-nm{ font-size: 15px; }
+#msgModal.msg-fs .msg-prev{ font-size: 13px; color: var(--c-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#msgModal.msg-fs .msg-meta{ display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+#msgModal.msg-fs .msg-time{ font-size: 11px; color: var(--c-text-3); }
+#msgModal.msg-fs .msg-dot{ min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--c-amber, #FF9D6E); color: #1a0f08; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+/* Segment Direkt|Crews als iOS-Segmented-Control */
+#msgModal.msg-fs .msg-tabs{ display: flex; gap: 4px; margin: 4px 16px 8px; padding: 3px; background: rgba(var(--fg-rgb),.06); border-radius: 12px; }
+#msgModal.msg-fs .msg-tab{ flex: 1; border: none; background: transparent; color: var(--c-text-3); font-size: 14px; font-weight: 700; padding: 7px 0; border-radius: 9px; cursor: pointer; transition: background .2s, color .2s; }
+#msgModal.msg-fs .msg-tab.on{ background: rgba(var(--fg-rgb),.1); color: var(--c-fg); }
+#msgModal.msg-fs .msg-search{ margin: 0 16px 8px; }
+/* DM-Chat-Header: Safe-Area-Top */
+.dm-head{ padding-top: calc(var(--safe-top) + 8px); }
+/* ============ /Nachrichten Phase 1 ============ */
 </style>
 
 <!-- TOAST -->
@@ -16182,6 +16233,8 @@ body.light :is(
     const tabs = $('msgTabs'); if (tabs) tabs.querySelectorAll('.msg-tab').forEach(t => t.classList.toggle('on', t.dataset.msgTab === 'privat'));
     renderMsgActive();
     renderMsgPrivat();
+    const _nc = $('msgNewChat');
+    if (_nc && !_nc._wired){ _nc._wired = true; _nc.addEventListener('click', () => { const s = $('msgSearch'); if (s){ s.hidden = false; s.focus(); } }); }
   }
   async function renderMsgActive(){
     const host = $('msgActive'); if (!host) return;
