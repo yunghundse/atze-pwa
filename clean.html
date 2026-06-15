@@ -11080,6 +11080,10 @@ body.light :is(
     refreshUnread();
     setupNotifRealtime();
     setInterval(refreshUnread, 60000);
+    /* Nachrichten: globaler Live-Badge auf dem Home (Bug-Fix Phase 2) */
+    refreshUnreadMsgs();
+    setupMessageRealtime();
+    setInterval(refreshUnreadMsgs, 60000);
     /* Mood */
     loadMood();
     /* PWA */
@@ -16314,8 +16318,20 @@ body.light :is(
   async function refreshUnreadMsgs(){
     try{
       const r = await sb.rpc('get_unread_total'); const n = (r && r.data) || 0;
-      const b = $('cwMsgBadge'); if (b){ b.hidden = !(n > 0); b.textContent = n; }
+      const show = n > 0;
+      /* beide Badges syncen: Crew-Tab (cwMsgBadge) UND Home-Header (hdrMsgCounter) */
+      ['cwMsgBadge','hdrMsgCounter'].forEach(id => { const b = $(id); if (b){ b.hidden = !show; b.textContent = n; } });
     }catch(_){}
+  }
+  /* Globaler Message-Realtime — analog setupNotifRealtime, damit der Unread-Badge
+     auch auf dem Home live tickt (vorher nur in offenen Chat-Modals). */
+  let msgChannel = null;
+  function setupMessageRealtime(){
+    if (!user || !user.id) return;
+    if (msgChannel){ try{ sb.removeChannel(msgChannel); }catch(_){} msgChannel = null; }
+    msgChannel = sb.channel('msg-' + user.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'crew_messages', filter: 'receiver_id=eq.' + user.id }, () => refreshUnreadMsgs())
+      .subscribe();
   }
   $('cwMessages') && $('cwMessages').addEventListener('click', openMessages);
   $('hdrMsgBtn') && $('hdrMsgBtn').addEventListener('click', openMessages);
