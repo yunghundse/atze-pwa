@@ -150,6 +150,23 @@
   --ease-out: cubic-bezier(.22,1,.36,1);        /* sanftes Auslaufen (Sheets) */
   --ease-in-out: cubic-bezier(.65,0,.35,1);     /* Physik/Atmen */
   --ease-bounce: cubic-bezier(.34,1.56,.64,1);  /* verspielter Pop (Nav-Pill) */
+
+  /* ===== Crew-System-Tokens (Redesign 2026-06-15, Tag 1) ===== */
+  /* Crews = warm (Amber-Gold), Gruppen = kuehl (Violet-Indigo) — visuelle Differenzierung, keine Fusion */
+  --crew-av-bg:       linear-gradient(135deg, rgba(245,158,11,.22) 0%, rgba(139,92,246,.18) 100%);
+  --crew-av-border:   rgba(245,158,11,.32);
+  --grp-av-bg:        linear-gradient(135deg, rgba(139,92,246,.28) 0%, rgba(99,102,241,.16) 100%);
+  --grp-av-border:    rgba(var(--c-violet-rgb),.28);
+  --crew-card-bg:     linear-gradient(180deg, rgba(48,40,78,.52) 0%, rgba(22,17,40,.58) 100%);
+  --crew-card-border: rgba(245,158,11,.14);
+  --grp-card-border:  rgba(var(--c-violet-rgb),.14);
+  --crew-pinned-glow: 0 0 0 1.5px rgba(255,214,10,.45), 0 6px 18px -8px rgba(255,214,10,.25);
+  --crew-badge-bg:    linear-gradient(135deg, #FF9D6E 0%, #F59E0B 100%);
+  --grp-badge-bg:     linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+  --crew-badge-text:  #0A0713;
+  --crew-action-bg:   linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+  --crew-action-border: rgba(139,92,246,.6);
+  --sheet-backdrop:   rgba(10,7,19,.72);
 }
 
 /* RESET */
@@ -2566,7 +2583,7 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-emoji{ position: relative; background-size: cover; background-position: center; }
 .cdm-emoji.init::after{ content: attr(data-init); font-size: 16px; font-weight: 800; color: var(--c-lavender,#C4B5FD); }
 .cdm-emoji.has-photo{ border: 1px solid rgba(var(--fg-rgb),.18); }
-.cdm-photo-btn{ position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #14101f; background: linear-gradient(135deg,#8B5CF6,#6D3DF0); color:var(--c-fg); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.cdm-photo-btn{ position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #14101f; background: var(--crew-action-bg); color:var(--c-fg); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .cdm-photo-btn svg{ width: 11px; height: 11px; }
 /* V5: Info-„Plop" */
 .cdm-info{ display: flex; flex-direction: column; gap: 7px; padding: 4px 0; }
@@ -8955,7 +8972,7 @@ body.light :is(
 .cw-groups-list{ display: flex; flex-direction: column; gap: 2px; }
 .grp-row{ display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-radius: 12px; cursor: pointer; }
 .grp-row:active{ background: rgba(var(--fg-rgb),.05); }
-.grp-av{ width: 46px; height: 46px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 22px; background: linear-gradient(135deg, rgba(var(--c-violet-rgb),.35), rgba(236,72,153,.2)); }
+.grp-av{ width: 46px; height: 46px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 22px; background: var(--grp-av-bg); border: .5px solid var(--grp-av-border); }
 .grp-nm{ font-size: 14px; font-weight: 700; color:var(--c-fg); }
 .grp-prev{ font-size: 12px; color: var(--c-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grp-row.unread .grp-prev{ color:var(--c-fg); font-weight: 600; }
@@ -9033,7 +9050,7 @@ body.light :is(
 .gc-emojis{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .gc-friends{ display: flex; flex-wrap: wrap; gap: 7px; max-height: 160px; overflow-y: auto; }
 .gc-head{ display: flex; align-items: center; gap: 11px; width: 100%; background: transparent; border: 0; padding: 0 40px 12px 0; cursor: pointer; text-align: left; }
-.gc-head-av{ width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 21px; background: linear-gradient(135deg, rgba(var(--c-violet-rgb),.35), rgba(236,72,153,.2)); }
+.gc-head-av{ width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 21px; background: var(--grp-av-bg); }
 .gc-sender{ display: block; font-size: 11px; font-weight: 700; color: var(--c-lavender,#C4B5FD); margin-bottom: 2px; }
 .gc-plan-btn{ width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: linear-gradient(135deg,#8B5CF6,#EC4899); color:var(--c-fg); font-size: 18px; cursor: pointer; }
 .gc-plan{ display: flex; align-items: center; gap: 10px; min-width: 200px; }
