@@ -16096,7 +16096,7 @@ body.light :is(
   }
   function renderGroupMsgs(){
     const host = $('gcThread');
-    if (!_gcMsgs.length){ host.innerHTML = '<div class="dm-empty" style="text-align:center;padding:30px;color:var(--c-text-3)">Schreib die erste Nachricht 👋</div>'; return; }
+    if (!_gcMsgs.length){ host.innerHTML = '<div class="dm-empty" style="text-align:center;padding:30px"><div style="font-size:38px">💬</div><div style="font-weight:700;color:var(--c-fg);margin-top:6px">Fang an</div><div style="font-size:12.5px;color:var(--c-text-3);margin-top:4px">Schreib was — nur ihr seht das hier.</div></div>'; return; }
     let html = '', lastDay = '';
     _gcMsgs.forEach(m => {
       const d = new Date(m.created_at); const day = d.toLocaleDateString('de-DE');
