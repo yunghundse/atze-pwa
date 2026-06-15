@@ -1465,7 +1465,7 @@ body.modal-open .tab{ overflow: hidden; }
 .fy-topbar .fy-crew-btn{ position: static; width: 50px; height: 50px; margin: 0; }
 .fy-topbar .fy-safe-btn{ position: static; margin: 0; }
 .fy-hero .greet{ color: #D9C9FF; opacity: 1; }
-.fy-feed-tabs{ display: flex; gap: 8px; margin: 14px var(--s-4) 6px; padding: 5px;
+.fy-feed-tabs{ display: flex; gap: 8px; margin: 28px var(--s-4) 6px; padding: 5px;
   background: rgba(168,140,255,.07); border: 1px solid rgba(168,140,255,.16); border-radius: 16px; }
 .fy-feed-tab{ flex: 1; text-align: center; padding: 10px; border-radius: 12px; cursor: pointer;
   color: var(--c-text-2); font-size: 15px; font-weight: 700; background: transparent; border: 0;
@@ -1903,14 +1903,16 @@ body.modal-open .tab{ overflow: hidden; }
   --hp-soft: rgba(45,212,191,.14);
   --hp-line: rgba(45,212,191,.36);
   --hp-glow: rgba(45,212,191,.28);
+  position: relative;
   margin: 0 var(--s-4) var(--s-4);
-  padding: var(--s-4);
-  border-radius: var(--r-3);
-  border: .5px solid var(--hp-line);
+  padding: 22px 20px;
+  border-radius: 24px;
+  border: 1px solid var(--hp-line);
   background:
-    linear-gradient(135deg, var(--hp-soft), rgba(var(--fg-rgb),.035)),
-    rgba(var(--fg-rgb),.035);
-  box-shadow: 0 12px 28px rgba(0,0,0,.22);
+    radial-gradient(120% 100% at 0% 100%, var(--hp-soft), transparent 60%),
+    radial-gradient(100% 90% at 100% 0%, var(--hp-glow), transparent 55%),
+    linear-gradient(145deg, rgba(var(--fg-rgb),.05), rgba(var(--fg-rgb),.02));
+  box-shadow: 0 20px 44px -18px var(--hp-glow), inset 0 1px 0 rgba(255,255,255,.06);
 }
 .home-priority[data-state="homeway"],
 .home-priority[data-state="active"]{
@@ -1953,11 +1955,12 @@ body.modal-open .tab{ overflow: hidden; }
   box-shadow: 0 0 14px var(--hp-glow);
 }
 .home-priority-title{
-  margin: 0 0 4px;
+  margin: 0 0 5px;
   color:var(--c-fg);
-  font-size: 21px;
+  font-size: 25px;
   font-weight: 900;
-  letter-spacing: -.015em;
+  letter-spacing: -.03em;
+  line-height: 1.1;
 }
 .home-priority-sub{
   margin: 0;
