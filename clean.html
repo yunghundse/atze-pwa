@@ -1637,6 +1637,27 @@ body.modal-open .tab{ overflow: hidden; }
   border-color: rgba(255,157,110,.32);
   background: linear-gradient(135deg, rgba(255,157,110,.10), rgba(var(--fg-rgb),.04));
 }
+/* Magic-Home: Crew-Puls — ambiente Kacheln, kein Feed */
+.crew-pulse{ display: flex; flex-direction: column; gap: 8px; }
+.cp-tile{ display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+  padding: 10px 12px; border-radius: 14px; background: rgba(var(--fg-rgb),.04);
+  border: 1px solid rgba(var(--fg-rgb),.08); color: var(--c-fg); -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, border-color .2s ease; }
+.cp-tile:active{ transform: scale(.99); }
+.cp-tile.live{ border-color: rgba(255,157,110,.3); }
+.cp-av{ width: 42px; height: 42px; border-radius: 13px; flex: 0 0 auto; background-size: cover; background-position: center;
+  background-color: rgba(var(--c-violet-rgb),.18); display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: var(--t-4); color: var(--c-lavender); }
+.cp-tx{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cp-nm{ font-weight: 700; font-size: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-st{ font-size: var(--t-5); color: rgba(var(--fg-rgb),.6); }
+.cp-tile.live .cp-st b{ color: #FF9D6E; }
+/* Unified Skeleton/Empty fuer Magic-Home-Sektionen */
+.hm-skel-row{ display: flex; flex-direction: column; gap: 8px; }
+.hm-skel{ height: 62px; border-radius: 14px; background: rgba(var(--fg-rgb),.06); animation: hmpulse 1.3s ease-in-out infinite; }
+@keyframes hmpulse{ 0%,100%{ opacity:.5 } 50%{ opacity:.85 } }
+.hm-empty{ padding: 14px; border-radius: 14px; background: rgba(var(--fg-rgb),.04);
+  border: 1px dashed rgba(var(--fg-rgb),.12); font-size: var(--t-4); color: rgba(var(--fg-rgb),.6); text-align: center; }
 /* Live-Crew-Band: wer aus deiner Crew gerade unterwegs ist (Zugehörigkeit) */
 .fy-live-strip{
   position: relative; z-index: 1;
@@ -6881,6 +6902,11 @@ body.light :is(
           <button class="fy-live-strip" id="fyLiveStrip" hidden type="button" aria-label="Crew auf der Karte"></button>
         </div>
       </div>
+      <!-- Magic-Home: Crew-Puls — ambienter Live-Zustand deiner Crews (ersetzt den Stapel) -->
+      <div class="sec crew-pulse-sec" id="crewPulseSec" hidden>
+        <div class="sec-h"><h3>Deine Crews</h3><span class="sec-hint" id="crewPulseHint">gerade</span></div>
+        <div class="crew-pulse" id="crewPulse"></div>
+      </div>
       <div class="fy-feed-tabs" id="fyFeedTabs">
         <button class="fy-feed-tab on" data-fy-scope="foryou" type="button">Für dich</button>
         <button class="fy-feed-tab" data-fy-scope="following" type="button">Gefolgt</button>
@@ -11648,6 +11674,40 @@ body.light :is(
     try{ if (window.crew && window.crew.native && window.crew.native.haptic) window.crew.native.haptic('light'); }catch(_){}
     try{ openModal('stateSheetModal'); }catch(_){}
   });
+  /* Eine Skeleton/Empty-Komponente fuer alle Magic-Home-Sektionen (Audit Punkt B) */
+  function homeSkel(n){ let s = ''; for (let i = 0; i < (n || 3); i++) s += '<div class="hm-skel"></div>'; return '<div class="hm-skel-row">' + s + '</div>'; }
+  function homeEmpty(txt){ return '<div class="hm-empty">' + esc(txt) + '</div>'; }
+  /* Crew-Puls: ambienter Live-Zustand ALLER Crews in einem Call (get_my_crews_pulse).
+     Ersetzt den Crew-Stapel + people-nearby auf der Connection-Flaeche. Kein Feed, nur Puls. */
+  async function renderCrewPulse(){
+    const sec = $('crewPulseSec'), host = $('crewPulse'); if (!sec || !host) return;
+    if (!host.dataset.loaded) host.innerHTML = homeSkel(3);
+    let rows = [];
+    try{ const r = await sb.rpc('get_my_crews_pulse'); rows = (r && r.data) || []; }
+    catch(_){ sec.hidden = true; return; }
+    if (!rows.length){ sec.hidden = true; return; }
+    host.dataset.loaded = '1';
+    /* Wo am meisten los ist zuerst, dann zuletzt aktiv */
+    rows.sort((a,b) => (b.out_now||0) - (a.out_now||0) || (new Date(b.last_active||0)) - (new Date(a.last_active||0)));
+    host.innerHTML = rows.map(c => {
+      const img = c.group_photo || c.photo_url;
+      const av = img
+        ? '<span class="cp-av" style="background-image:url(\'' + esc(img) + '\')"></span>'
+        : '<span class="cp-av init">' + esc((c.name || '?').slice(0,2).toUpperCase()) + '</span>';
+      let status, cls = '';
+      if (c.out_now > 0){ status = '<b>' + c.out_now + ' unterwegs</b>' + (c.home_now > 0 ? ' · ' + c.home_now + ' daheim' : ''); cls = ' live'; }
+      else if (c.home_now > 0){ status = c.home_now + ' daheim · ruhig'; }
+      else { status = 'ruhig'; }
+      return '<button class="cp-tile' + cls + '" data-cp="' + esc(String(c.id)) + '" type="button">' + av +
+        '<span class="cp-tx"><span class="cp-nm">' + esc(c.name || 'Crew') + '</span><span class="cp-st">' + status + '</span></span></button>';
+    }).join('');
+    sec.hidden = false;
+    host.querySelectorAll('.cp-tile').forEach(b => b.addEventListener('click', () => {
+      const c = rows.find(x => String(x.id) === b.dataset.cp); if (!c) return;
+      try{ if (window.crew && window.crew.native && window.crew.native.haptic) window.crew.native.haptic('light'); }catch(_){}
+      openCrewDetail({ id: c.id, name: c.name, photo_url: c.group_photo || c.photo_url });
+    }));
+  }
   function renderHome(){
     if (!profile) return;
     const th = $('tab-home'); if (th) th.dataset.homeCtx = homeCtx();
@@ -11673,7 +11733,7 @@ body.light :is(
     renderOpenState();
     renderPeopleNearby();
     renderRecentActive();
-    renderHomeCrews();
+    renderCrewPulse();
     renderModeSec();
     renderTonight();
     renderPhotoFeed();
