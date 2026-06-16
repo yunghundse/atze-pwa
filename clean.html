@@ -6854,7 +6854,6 @@ body.light :is(
             </span>
             <span class="fy-cta-go" aria-hidden="true">›</span>
           </button>
-          <span class="streak-chip" id="streakChip" hidden></span>
           <button class="fy-live-strip" id="fyLiveStrip" hidden type="button" aria-label="Crew auf der Karte"></button>
         </div>
       </div>
@@ -7056,7 +7055,6 @@ body.light :is(
       <div class="cw-req-list" id="cwFollowReq"></div>
       <div class="cw-groups" id="cwGroups"></div>
       <div class="cw-friends" id="cwFriends"></div>
-      <div class="cw-streaks" id="cwStreaks"></div>
       <div class="cw-suggest" id="cwSuggest"></div>
       <!-- V6: Emoji-Summary-Karten entfernt — die Zähler stecken in den Segment-Badges (Safety/Freunde/Crews) -->
       <input class="cw-search" id="cwSearch" placeholder="Suche Crew-Mitglied …" />
@@ -11620,7 +11618,6 @@ body.light :is(
     renderModeSec();
     renderTonight();
     renderPhotoFeed();
-    renderStreak();
     renderPushNudge();
     setTimeout(initFeedMap, 200);
   }
@@ -11731,34 +11728,13 @@ body.light :is(
       const upd = { show_in_discovery: next };
       if (next && userLat){ upd.current_lat = userLat; upd.current_lng = userLng; upd.current_updated_at = new Date().toISOString(); }
       await sb.from('profiles').update(upd).eq('user_id', user.id);
-      if (next){ try{ await sb.rpc('write_my_state', { p_state: 'open' }); }catch(_){} bumpStreak(); try{ await sb.rpc('bump_crew_streaks'); }catch(_){} }
+      if (next){ try{ await sb.rpc('write_my_state', { p_state: 'open' }); }catch(_){} }
     }catch(e){ toast('Konnte nicht speichern: ' + (e.message || e)); }
     toast(next ? '🌟 Du bist offen für Begegnungen' : 'Discovery aus · du bist unsichtbar', null, null, next ? 'success' : 'info');
     renderPeopleNearby();
   }
   $('openBar') && $('openBar').addEventListener('click', toggleOpen);
-  /* „Heute unterwegs"-Streak: aufeinanderfolgende Tage offen/unterwegs */
-  function streakText(n){ return '🔥 ' + n + (n === 1 ? ' Tag unterwegs' : ' Tage in Folge'); }
-  async function renderStreak(){
-    const el = $('streakChip'); if (!el || !user) return;
-    try{
-      const r = await sb.from('trail_stats').select('streak,last_active_day').eq('user_id', user.id).maybeSingle();
-      let cur = (r && r.data && r.data.streak) ? r.data.streak : 0;
-      if (r && r.data && r.data.last_active_day){
-        const last = Date.parse(r.data.last_active_day + 'T00:00:00Z');
-        const t = new Date(); const today = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
-        if (Math.round((today - last) / 86400000) > 1) cur = 0;   /* gebrochen */
-      }
-      if (cur >= 1){ el.textContent = streakText(cur); el.hidden = false; } else el.hidden = true;
-    }catch(_){ el.hidden = true; }
-  }
-  async function bumpStreak(){
-    try{
-      const r = await sb.rpc('bump_streak');
-      const n = (r && r.data != null) ? r.data : 0;
-      const el = $('streakChip'); if (el && n >= 1){ el.textContent = streakText(n); el.hidden = false; }
-    }catch(_){}
-  }
+  /* Streak-Mechanik entfernt (Magic-Home: "Verbindung statt Performance", keine Vergleiche) */
   /* In-App-Aktivität für jemanden schreiben (erscheint in dessen Glocke/Aktivität) */
   function notifyActivity(uid, type, title, body, link){
     if (!uid) return;
@@ -13273,7 +13249,6 @@ body.light :is(
     if (liveOn){
       await pushLiveLocation();
       startLiveUpdater();
-      if (typeof bumpStreak === 'function') bumpStreak();
       toast('Live an Crew · 30 min', 'Stop', () => toggleLive());
     } else {
       stopLiveUpdater();
@@ -20418,7 +20393,6 @@ body.light :is(
     renderFollowRequests();
     renderGroups();
     renderFriendsList();
-    renderCrewStreaks();
     renderFriendSuggestions();
     refreshUnreadMsgs();
   }
@@ -20543,16 +20517,7 @@ body.light :is(
     }));
   }
   /* Crew-Streaks: gemeinsam unterwegs mit Freunden/Crew */
-  async function renderCrewStreaks(){
-    const host = $('cwStreaks'); if (!host) return;
-    let rows = [];
-    try{ const r = await sb.rpc('get_crew_streaks'); rows = (r && r.data) || []; }catch(_){}
-    if (!rows.length){ host.innerHTML = ''; return; }
-    host.innerHTML = '<div class="cw-streaks-h">🔥 Gemeinsam unterwegs</div><div class="cw-streaks-row">' + rows.map(s => {
-      const av = s.photo_url ? "background-image:url('" + esc(s.photo_url) + "')" : '';
-      return '<div class="cwstk"><div class="cwstk-av" style="' + av + '">' + (av ? '' : esc(initials(s.display_name || '?'))) + '</div><div class="cwstk-n">' + esc((s.display_name || '').split(' ')[0]) + '</div><div class="cwstk-f">🔥 ' + s.streak + '</div></div>';
-    }).join('') + '</div>';
-  }
+  /* Crew-Streaks entfernt (Magic-Home: keine Vergleiche/Performance-Mechanik) */
   /* Eingehende Freundschaftsanfragen direkt im Crew-Tab */
   function renderCrewRequests(inc){
     const host = $('cwReqList'); if (!host) return;
