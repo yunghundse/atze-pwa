@@ -62,12 +62,15 @@ Jeder neue Layer **ergänzt** die App, **deaktiviert aber den vorherigen Layer n
 /* Spacing */
 --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
 
-/* Colors */
---c-pink: #FE3C72; --c-orange: #FF6D2E; --c-gold: #FFD60A;
---c-green: #28C878; --c-blue: #3B82F6; --c-purple: #A855F7;
---c-bg: #05050A; --c-surface: rgba(255,255,255,.04);
---c-text-1: #FAFAFA; --c-text-2: rgba(255,255,255,.7);
---c-line: rgba(255,255,255,.08);
+/* Colors — Cosmic-Violet (Stand 2026-06-16, gespiegelt aus clean.html :root) */
+--c-violet: #8B5CF6; --c-violet-2: #6366F1; --c-violet-3: #A855F7;
+--c-violet-rgb: 139,92,246;   /* Akzent-Theming via rgba(var(--c-violet-rgb),x) */
+--c-lavender: #C4B5FD; --c-gold: #FFD60A;
+--c-sos: #EC4899; --c-green: #28C878; --c-safety: #2DD4BF; --c-homeway: #60A5FA;
+--c-crew: #F59E0B;   /* Crew=amber-gold, Gruppe=violet (Crews-Redesign Tag 1) */
+--c-bg: #0A0713; --c-fg: #fff;   /* --c-fg flippt im Light-Mode */
+--fg-rgb: 255,255,255; --c-surface: rgba(var(--fg-rgb),.06);
+--c-text-1: #FAFAFA; --c-text-2: rgba(var(--fg-rgb),.78);
 
 /* Radius */
 --r-1: 8px; --r-2: 12px; --r-3: 16px; --r-4: 20px; --r-5: 999px;
