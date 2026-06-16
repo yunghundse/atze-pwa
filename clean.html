@@ -16842,7 +16842,7 @@ body.light :is(
                 (c.pinned ? ' <span class="uc-pin-mark">📌</span>' : '') +
                 (c.my_role === 'owner' ? ' <span style="font-size:9px;background:rgba(255,214,10,.2);color:var(--c-gold);padding:2px 6px;border-radius:6px;font-weight:800">OWNER</span>' : '') +
               '</div>' +
-              '<div class="uc-item-meta">' + c.member_count + ' Mitglied' + (c.member_count !== '1' ? 'er' : '') + ' · ' + esc(lastTime) + '</div>' +
+              '<div class="uc-item-meta">' + c.member_count + ' Mitglied' + (Number(c.member_count) !== 1 ? 'er' : '') + ' · ' + esc(lastTime) + '</div>' +
               '<div class="uc-safe" data-safe="' + c.id + '"></div>' +
               '<div class="uc-ci" data-ci="' + c.id + '"></div>' +
             '</div>' +
@@ -17130,7 +17130,7 @@ body.light :is(
           '<div class="uc-item-emo"><img loading="lazy" decoding="async" class="emo3d" src="' + FX[fxKey] + '" alt=""/></div>' +
           '<div class="uc-item-info">' +
             '<div class="uc-item-name">' + esc(c.name) + '</div>' +
-            '<div class="uc-item-meta">' + c.member_count + ' Mitglied' + (c.member_count !== '1' ? 'er' : '') + (c.description ? ' · ' + esc(c.description.slice(0, 40)) : '') + '</div>' +
+            '<div class="uc-item-meta">' + c.member_count + ' Mitglied' + (Number(c.member_count) !== 1 ? 'er' : '') + (c.description ? ' · ' + esc(c.description.slice(0, 40)) : '') + '</div>' +
           '</div>' +
           '<button class="cw-circle-btn ' + inCls + '" data-join-id="' + c.id + '"' + (c.is_member ? ' disabled' : '') + '>' + inLabel + '</button>' +
         '</div>';
@@ -17225,7 +17225,7 @@ body.light :is(
     renderCdmInfo(crew);
     renderCrewMemories(crew);
     $('cdmName').textContent = crew.name;
-    $('cdmMeta').textContent = crew.member_count + ' Mitglied' + (crew.member_count !== '1' ? 'er' : '');
+    $('cdmMeta').textContent = crew.member_count + ' Mitglied' + (Number(crew.member_count) !== 1 ? 'er' : '');
     /* Settings */
     $('cdmInviteCode').textContent = crew.invite_code || '––––––';
     $('cdmShareLive').classList.toggle('on', !!crew.share_live);
