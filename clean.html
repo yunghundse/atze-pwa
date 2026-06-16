@@ -1658,6 +1658,40 @@ body.modal-open .tab{ overflow: hidden; }
 @keyframes hmpulse{ 0%,100%{ opacity:.5 } 50%{ opacity:.85 } }
 .hm-empty{ padding: 14px; border-radius: 14px; background: rgba(var(--fg-rgb),.04);
   border: 1px dashed rgba(var(--fg-rgb),.12); font-size: var(--t-4); color: rgba(var(--fg-rgb),.6); text-align: center; }
+/* Magic-Home: Nacht-Modus — Schutznetz (nur bei ctx=night) */
+.night-mode{ display: flex; flex-direction: column; gap: 10px; margin: 4px 0 14px; }
+.nm-pull{ display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+  padding: 12px 14px; border-radius: 16px; color: var(--c-fg); -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(135deg, rgba(255,157,110,.16), rgba(var(--c-violet-rgb),.10));
+  border: 1px solid rgba(255,157,110,.3); transition: transform .12s ease; }
+.nm-pull:active{ transform: scale(.99); }
+.nmp-ic{ font-size: 22px; flex: 0 0 auto; }
+.nmp-tx{ display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.nmp-tx b{ font-weight: 800; font-size: var(--t-3); }
+.nmp-tx span{ font-size: var(--t-5); color: rgba(var(--fg-rgb),.65); }
+.nmp-go{ font-size: 20px; color: rgba(var(--fg-rgb),.4); }
+.nm-hero{ display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; cursor: pointer;
+  padding: 15px 16px; border-radius: 18px; color: #fff; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(135deg, var(--c-violet), var(--c-violet-2)); border: none;
+  box-shadow: var(--shadow-violet); transition: transform .12s ease; }
+.nm-hero:active{ transform: scale(.99); }
+.nm-hero-ic{ font-size: 24px; flex: 0 0 auto; }
+.nm-hero-tx{ display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.nm-hero-tx b{ font-weight: 800; font-size: var(--t-2); }
+.nm-hero-tx span{ font-size: var(--t-5); opacity: .85; }
+.nm-hero-go{ font-size: 22px; opacity: .8; }
+.nm-actions{ display: flex; gap: 10px; }
+.nm-act{ flex: 1 1 0; padding: 13px 10px; border-radius: 14px; cursor: pointer; font-weight: 700; font-size: var(--t-4);
+  background: rgba(var(--fg-rgb),.05); border: 1px solid rgba(var(--fg-rgb),.10); color: var(--c-fg); transition: transform .12s ease; }
+.nm-act:active{ transform: scale(.98); }
+.nm-nudge{ display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 14px;
+  background: rgba(var(--fg-rgb),.04); border: 1px solid rgba(var(--fg-rgb),.10); }
+.nm-nudge-tx{ flex: 1 1 auto; font-size: var(--t-4); color: rgba(var(--fg-rgb),.8); }
+.nm-nudge-why{ flex: 0 0 auto; padding: 6px 12px; border-radius: 100px; cursor: pointer; font-weight: 700; font-size: var(--t-5);
+  background: rgba(var(--c-violet-rgb),.16); border: 1px solid rgba(var(--c-violet-rgb),.28); color: var(--c-lavender); }
+/* Adaptive Sektions-Schaltung: nachts ruhige Discovery-Flaechen ausblenden (Safety forward) */
+#tab-home[data-home-ctx="night"] #tonightSec,
+#tab-home[data-home-ctx="night"] .nm-quiet{ display: none; }
 /* Live-Crew-Band: wer aus deiner Crew gerade unterwegs ist (Zugehörigkeit) */
 .fy-live-strip{
   position: relative; z-index: 1;
@@ -6902,6 +6936,23 @@ body.light :is(
           <button class="fy-live-strip" id="fyLiveStrip" hidden type="button" aria-label="Crew auf der Karte"></button>
         </div>
       </div>
+      <!-- Magic-Home: Nacht-Modus — Schutznetz, nur bei ctx=night sichtbar -->
+      <div class="night-mode" id="nightMode" hidden>
+        <button class="nm-pull" id="nmPull" type="button" hidden></button>
+        <button class="nm-hero" id="nmHomewayBtn" type="button">
+          <span class="nm-hero-ic" aria-hidden="true">🏠</span>
+          <span class="nm-hero-tx"><b>Heimweg starten</b><span>Standort & Push-Absicherung für deine Safety-Person</span></span>
+          <span class="nm-hero-go" aria-hidden="true">›</span>
+        </button>
+        <div class="nm-actions">
+          <button class="nm-act" id="nmAllokBtn" type="button"><span aria-hidden="true">💜</span> Alle ok?</button>
+          <button class="nm-act" id="nmSafeSpotsBtn" type="button"><span aria-hidden="true">🛟</span> Safe-Spots</button>
+        </div>
+        <div class="nm-nudge" id="nmNudge" hidden>
+          <span class="nm-nudge-tx" id="nmNudgeTx"></span>
+          <button class="nm-nudge-why" id="nmNudgeWhy" type="button">Warum?</button>
+        </div>
+      </div>
       <!-- Magic-Home: Crew-Puls — ambienter Live-Zustand deiner Crews (ersetzt den Stapel) -->
       <div class="sec crew-pulse-sec" id="crewPulseSec" hidden>
         <div class="sec-h"><h3>Deine Crews</h3><span class="sec-hint" id="crewPulseHint">gerade</span></div>
@@ -6970,7 +7021,7 @@ body.light :is(
         <div class="sec-h"><h3>Kürzlich aktiv</h3><span class="sec-hint">deine Leute</span></div>
         <div class="recent-rail" id="recentActive"></div>
       </div>
-      <div class="sec">
+      <div class="sec nm-quiet">
         <div class="sec-h"><h3>Fotos</h3><span class="sec-hint">von deinen Leuten</span></div>
         <div class="photo-feed" id="photoFeed"></div>
       </div>
@@ -11702,16 +11753,69 @@ body.light :is(
         '<span class="cp-tx"><span class="cp-nm">' + esc(c.name || 'Crew') + '</span><span class="cp-st">' + status + '</span></span></button>';
     }).join('');
     sec.hidden = false;
+    _lastCrewPulse = rows;
+    try{ renderNightPull(rows); }catch(_){}
     host.querySelectorAll('.cp-tile').forEach(b => b.addEventListener('click', () => {
       const c = rows.find(x => String(x.id) === b.dataset.cp); if (!c) return;
       try{ if (window.crew && window.crew.native && window.crew.native.haptic) window.crew.native.haptic('light'); }catch(_){}
       openCrewDetail({ id: c.id, name: c.name, photo_url: c.group_photo || c.photo_url });
     }));
   }
+  /* Nacht-Modus: dieselbe Flaeche wird zum Schutznetz (Sog + Heimweg + Alle-ok + Safe-Spots + transparenter Nudge) */
+  let _lastCrewPulse = [];
+  function renderNightPull(rows){
+    const el = $('nmPull'); if (!el) return;
+    const c = (rows || []).filter(x => (x.out_now || 0) >= 2).sort((a,b) => (b.out_now||0) - (a.out_now||0))[0];
+    if (!c){ el.hidden = true; return; }
+    el.dataset.cp = String(c.id);
+    el.innerHTML = '<span class="nmp-ic" aria-hidden="true">🔥</span>' +
+      '<span class="nmp-tx"><b>' + esc(c.name || 'Deine Crew') + ' ist unterwegs</b><span>' + c.out_now + ' gerade draußen · dazu?</span></span>' +
+      '<span class="nmp-go" aria-hidden="true">›</span>';
+    el.hidden = false;
+  }
+  /* Transparenter KI-Nudge Stufe 1: rein lokale Routine (Uhrzeit + State), immer mit "Warum?" */
+  function nightNudge(){
+    const h = new Date().getHours();
+    if (homeStateNow() === 'out' && (h >= 23 || h < 5)){
+      return { tx: '🌙 Spät unterwegs — magst du den Heimweg absichern?',
+               why: 'Lokaler Hinweis aus Uhrzeit (' + h + ' Uhr) + deinem Status „unterwegs". Keine KI, keine Cloud-Analyse, nichts wird gesendet.' };
+    }
+    return null;
+  }
+  function renderNightMode(){
+    const nm = $('nightMode'); if (!nm) return;
+    const night = homeCtx() === 'night';
+    nm.hidden = !night;
+    if (!night) return;
+    try{ renderNightPull(_lastCrewPulse); }catch(_){}
+    const nudge = nightNudge(); const nEl = $('nmNudge');
+    if (nEl){
+      if (nudge){ $('nmNudgeTx').textContent = nudge.tx; nEl.dataset.why = nudge.why; nEl.hidden = false; }
+      else { nEl.hidden = true; }
+    }
+  }
+  /* Nacht-Modus-Wiring (einmalig) */
+  $('nmHomewayBtn') && $('nmHomewayBtn').addEventListener('click', () => { try{ (typeof toggleHome === 'function') ? toggleHome() : openModal('homemodeModal'); }catch(_){ openModal('homemodeModal'); } });
+  $('nmSafeSpotsBtn') && $('nmSafeSpotsBtn').addEventListener('click', () => { try{ openModal('safeplaceModal'); }catch(_){} });
+  /* "Alle ok?" v1: oeffnet Crew-Chat zum schnellen Bescheidgeben (Push-Ping ist Cowork-Backlog) */
+  $('nmAllokBtn') && $('nmAllokBtn').addEventListener('click', () => {
+    try{ if (window.crew && window.crew.native && window.crew.native.haptic) window.crew.native.haptic('light'); }catch(_){}
+    try{ switchTab('crew'); }catch(_){}
+    try{ toast('Sag deiner Crew kurz Bescheid 💜'); }catch(_){}
+  });
+  $('nmNudgeWhy') && $('nmNudgeWhy').addEventListener('click', () => {
+    const w = $('nmNudge') && $('nmNudge').dataset.why; if (w) try{ toast(w, null, null, 'info'); }catch(_){}
+  });
+  $('nmPull') && $('nmPull').addEventListener('click', () => {
+    const id = $('nmPull').dataset.cp; const c = (_lastCrewPulse || []).find(x => String(x.id) === id); if (!c) return;
+    try{ if (window.crew && window.crew.native && window.crew.native.haptic) window.crew.native.haptic('light'); }catch(_){}
+    openCrewDetail({ id: c.id, name: c.name, photo_url: c.group_photo || c.photo_url });
+  });
   function renderHome(){
     if (!profile) return;
     const th = $('tab-home'); if (th) th.dataset.homeCtx = homeCtx();
     renderHomeStateChip();
+    renderNightMode();
     const hour = new Date().getHours();
     const greet = hour < 6 ? 'GUTE NACHT' : hour < 11 ? 'GUTEN MORGEN' : hour < 14 ? 'HALLO' : hour < 18 ? 'HEY' : hour < 22 ? 'GUTEN ABEND' : 'SCHÖNEN ABEND';
     const gemo = hour < 6 ? '🌙' : hour < 11 ? '☀️' : hour < 18 ? '✨' : hour < 22 ? '🌆' : '🌙';
