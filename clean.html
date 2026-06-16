@@ -1612,13 +1612,31 @@ body.modal-open .tab{ overflow: hidden; }
 .ec-fr-nm{ font-size: 12px; font-weight: 700; color: var(--c-text-2); white-space: nowrap; max-width: 64px; overflow: hidden; text-overflow: ellipsis; }
 .ec-or{ display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; color: var(--c-text-3); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 .ec-or::before, .ec-or::after{ content: ''; flex: 1; height: 1px; background: var(--c-line); }
-.streak-chip{
-  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px;
-  margin-top: 10px; padding: 6px 13px; border-radius: 100px; font-weight: 800; font-size: var(--t-5);
-  background: linear-gradient(135deg, rgba(255,157,110,.22), rgba(255,214,10,.12));
-  border: 1px solid rgba(255,157,110,.4); color: #FFCE9E;
+/* Magic-Home: State-Chip-Rueckgrat — immer sichtbar, Farbe Tag->Nacht, Tap wechselt State */
+.home-state-chip{
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; width: 100%;
+  margin: 4px 0 12px; padding: 11px 14px; border-radius: 16px; cursor: pointer; text-align: left;
+  background: rgba(var(--fg-rgb),.05); border: 1px solid rgba(var(--fg-rgb),.10);
+  color: var(--c-fg); -webkit-tap-highlight-color: transparent;
+  transition: border-color .2s ease, background .2s ease, transform .12s ease;
 }
-.streak-chip[hidden]{ display: none; }
+.home-state-chip:active{ transform: scale(.99); }
+.hsc-dot{ width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto; background: rgba(var(--fg-rgb),.4); }
+.hsc-tx{ display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.hsc-tx b{ font-weight: 800; font-size: var(--t-3); line-height: 1.15; }
+.hsc-tx span{ font-size: var(--t-5); color: rgba(var(--fg-rgb),.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsc-go{ flex: 0 0 auto; font-size: 20px; color: rgba(var(--fg-rgb),.35); line-height: 1; }
+/* State-Farbe am Punkt */
+.home-state-chip[data-state="home"]    .hsc-dot{ background: #7DA7FF; }
+.home-state-chip[data-state="out"]     .hsc-dot{ background: #FF9D6E; }
+.home-state-chip[data-state="open"]    .hsc-dot{ background: #6EE7B7; }
+.home-state-chip[data-state="private"] .hsc-dot{ background: rgba(var(--fg-rgb),.4); }
+/* Tag/Nacht: tagsueber violett-kuehl, nachts amber-warm (kein Dauer-Glow) */
+#tab-home[data-home-ctx="day"]   .home-state-chip{ border-color: rgba(var(--c-violet-rgb),.22); }
+#tab-home[data-home-ctx="night"] .home-state-chip{
+  border-color: rgba(255,157,110,.32);
+  background: linear-gradient(135deg, rgba(255,157,110,.10), rgba(var(--fg-rgb),.04));
+}
 /* Live-Crew-Band: wer aus deiner Crew gerade unterwegs ist (Zugehörigkeit) */
 .fy-live-strip{
   position: relative; z-index: 1;
@@ -6816,7 +6834,13 @@ body.light :is(
 
   <main id="main">
     <!-- HOME / FY -->
-    <section class="tab active" id="tab-home" data-fy-scope="foryou">
+    <section class="tab active" id="tab-home" data-fy-scope="foryou" data-home-ctx="day">
+      <!-- Magic-Home: State-Chip-Rueckgrat — immer sichtbar, Farbe Tag->Nacht, Tap wechselt State -->
+      <button class="home-state-chip" id="homeStateChip" type="button" data-state="home" aria-label="Status wechseln">
+        <span class="hsc-dot" aria-hidden="true"></span>
+        <span class="hsc-tx"><b>Ruhig</b><span>Niemand sieht dich</span></span>
+        <span class="hsc-go" aria-hidden="true">›</span>
+      </button>
       <div class="story-rail" id="storyRail"></div>
       <div class="fy-hero">
         <div class="fy-hero-bg" aria-hidden="true"></div>
@@ -11001,6 +11025,9 @@ body.light :is(
       open:    { seers: ['safety','crew','friend','spot'],sub: 'Niemand sonst kann deinen Standort sehen.',                    hide: true  },
       private: { seers: [],                               sub: 'Nur deine Safety-Person — und nur während ein Heimweg läuft.', hide: false },
     };
+    /* Magic-Home: State-Chip-Rueckgrat liest dieselbe Wahrheit -> global stashen (kein Copy-Drift) */
+    window._crewStateMeta = STATE_META;
+    window._crewStateVis  = STATE_VIS;
     function renderStateVis(state){
       const el = document.getElementById('stateVis');
       if (!el) return;
@@ -11040,6 +11067,7 @@ body.light :is(
         c.classList.toggle('active', c.dataset.state === state);
       });
       renderStateVis(state);
+      try{ if (typeof renderHomeStateChip === 'function') renderHomeStateChip(); }catch(_){}
     }
     /* ─── State-Picker-Sheet Wiring (v2) ─── */
     /* Pill-Click → Sheet öffnen. Sheet-Card-Click → State setzen + zumachen. */
@@ -11591,8 +11619,39 @@ body.light :is(
     t.innerHTML = (evening ? 'Bereit für heute Abend, ' : 'Bereit für heute, ') + N + ' ✨?';
     if (s) s.textContent = 'Entdecke spontane Pläne, neue Leute und sichere Heimwege.';
   }
+  /* ===== Magic-Home: adaptiver Tag/Nacht-Kontext + State-Chip-Rueckgrat ===== */
+  function homeStateNow(){
+    try{ if (window.crew && window.crew.location && window.crew.location.getState) return window.crew.location.getState() || 'home'; }catch(_){}
+    return (profile && profile.state) || 'home';
+  }
+  /* Kontext = Uhrzeit + State. Nacht = spaet (>=22 / <6) ODER unterwegs. */
+  function homeCtx(){
+    const h = new Date().getHours();
+    return (h >= 22 || h < 6 || homeStateNow() === 'out') ? 'night' : 'day';
+  }
+  const _SEER_LBL = { safety: 'Safety', crew: 'Crew', friend: 'Friends', spot: 'Spot-Crew' };
+  function renderHomeStateChip(){
+    const chip = $('homeStateChip'); if (!chip) return;
+    const st   = homeStateNow();
+    const meta = (window._crewStateMeta && window._crewStateMeta[st]) || { label: 'Ruhig' };
+    const vis  = (window._crewStateVis  && window._crewStateVis[st])  || { seers: [] };
+    const seer = (vis.seers && vis.seers.length)
+      ? vis.seers.map(k => _SEER_LBL[k] || k).join(' · ') + ' ' + (vis.seers.length > 1 ? 'sehen' : 'sieht') + ' dich'
+      : 'Niemand sieht dich';
+    chip.dataset.state = st;
+    chip.innerHTML =
+      '<span class="hsc-dot" aria-hidden="true"></span>' +
+      '<span class="hsc-tx"><b>' + esc(meta.label) + '</b><span>' + esc(seer) + '</span></span>' +
+      '<span class="hsc-go" aria-hidden="true">›</span>';
+  }
+  $('homeStateChip') && $('homeStateChip').addEventListener('click', () => {
+    try{ if (window.crew && window.crew.native && window.crew.native.haptic) window.crew.native.haptic('light'); }catch(_){}
+    try{ openModal('stateSheetModal'); }catch(_){}
+  });
   function renderHome(){
     if (!profile) return;
+    const th = $('tab-home'); if (th) th.dataset.homeCtx = homeCtx();
+    renderHomeStateChip();
     const hour = new Date().getHours();
     const greet = hour < 6 ? 'GUTE NACHT' : hour < 11 ? 'GUTEN MORGEN' : hour < 14 ? 'HALLO' : hour < 18 ? 'HEY' : hour < 22 ? 'GUTEN ABEND' : 'SCHÖNEN ABEND';
     const gemo = hour < 6 ? '🌙' : hour < 11 ? '☀️' : hour < 18 ? '✨' : hour < 22 ? '🌆' : '🌙';
