@@ -2932,6 +2932,20 @@ button.ps-stat:active{ transform: scale(.95); }
 #crewDetailModal .cdm-msg.me{ border-bottom-right-radius: 6px; box-shadow: 0 6px 16px -10px rgba(var(--c-violet-rgb),.7); }
 #crewDetailModal .cdm-msg.them{ background: rgba(var(--fg-rgb),.085); border: .5px solid rgba(var(--fg-rgb),.1); border-bottom-left-radius: 6px; box-shadow: inset 0 1px 0 rgba(var(--fg-rgb),.05); color: #F4F1FB; } /* V11: Blur raus (Scroll-Liste) */
 #crewDetailModal .cdm-input-row{ background: rgba(20,14,34,.55); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); border-top: .5px solid rgba(var(--fg-rgb),.07); padding-bottom: calc(10px + var(--safe-bot)); }
+/* === Crew-Chat Focus-Mode: aus den Nachrichten DIREKT in den Chat, bleibt drin === */
+#crewDetailModal.cdm-chatfocus .cdm-hero,
+#crewDetailModal.cdm-chatfocus .cdm-stats,
+#crewDetailModal.cdm-chatfocus .cdm-crewvibe,
+#crewDetailModal.cdm-chatfocus .cdm-announce,
+#crewDetailModal.cdm-chatfocus .cdm-actions,
+#crewDetailModal.cdm-chatfocus .cdm-memberrail,
+#crewDetailModal.cdm-chatfocus .cdm-tabs{ display: none !important; }
+#crewDetailModal.cdm-chatfocus .cdm-head{ margin-top: 0; padding: 12px 52px 12px var(--s-4); align-items: center; gap: 11px; border-bottom: .5px solid rgba(var(--fg-rgb),.08); background: rgba(20,14,34,.5); -webkit-backdrop-filter: var(--glass-blur-sm); backdrop-filter: var(--glass-blur-sm); cursor: pointer; }
+#crewDetailModal.cdm-chatfocus .cdm-emoji{ width: 40px; height: 40px; min-width: 40px; }
+#crewDetailModal.cdm-chatfocus .cdm-title{ font-size: 17px; }
+#crewDetailModal.cdm-chatfocus .cdm-title::after{ content: ' ›'; opacity: .45; font-weight: 400; }
+#crewDetailModal.cdm-chatfocus .cdm-safebadge{ display: none; }
+#crewDetailModal.cdm-chatfocus .cdm-meta{ font-size: 11.5px; opacity: .7; }
 .cdm-input-row{
   display: flex;
   align-items: flex-end;
@@ -16329,7 +16343,7 @@ body.light :is(
     } else { html += '<div class="cw-grp-empty">Gründe deine erste Crew mit Freunden ✨</div>'; }
     host.innerHTML = html;
     const add = $('cwGrpAdd'); if (add) add.onclick = () => openCrewCreateModal('create');
-    host.querySelectorAll('.grp-row').forEach(r => r.addEventListener('click', () => { const c = _myCrewsCache[+r.dataset.ci]; if (c) openCrewDetail(c); }));
+    host.querySelectorAll('.grp-row').forEach(r => r.addEventListener('click', () => { const c = _myCrewsCache[+r.dataset.ci]; if (c){ try{ _crewSeen(c.id); }catch(_){} openCrewDetail(c, 'chat'); } }));
   }
   let _gcEmoji = '👥', _gcPick = [];
   function updateGcBtn(){
@@ -17506,6 +17520,8 @@ body.light :is(
     const _ct = (initTab === 'chat') ? 'chat' : 'info';
     $$('.cdm-tab').forEach(b => b.classList.toggle('on', b.dataset.cdmTab === _ct));
     $$('.cdm-pane').forEach(p => p.classList.toggle('on', p.dataset.cdmPane === _ct));
+    /* Aus den Nachrichten direkt in den Chat → Übersicht-Chrome ausblenden, im Chat bleiben */
+    try{ const _m = $('crewDetailModal'); if (_m) _m.classList.toggle('cdm-chatfocus', _ct === 'chat'); }catch(_){}
     /* Header — V5: eigenes Crew-Foto statt Emoji (Fallback: Initialen) */
     const tile = $('cdmTile'), tImg = $('cdmEmoji');
     if (crew.photo_url){
@@ -18352,6 +18368,14 @@ body.light :is(
     $$('.cdm-pane').forEach(p => p.classList.toggle('on', p.dataset.cdmPane === b.dataset.cdmTab));
     if (b.dataset.cdmTab === 'map') initCdmMap();
   }));
+  /* Im Chat-Fokus: Tipp auf den Crew-Namen klappt die volle Crew-Übersicht auf */
+  $('cdmName') && $('cdmName').addEventListener('click', () => {
+    const m = $('crewDetailModal'); if (!m || !m.classList.contains('cdm-chatfocus')) return;
+    m.classList.remove('cdm-chatfocus');
+    $$('.cdm-tab').forEach(b => b.classList.toggle('on', b.dataset.cdmTab === 'info'));
+    $$('.cdm-pane').forEach(p => p.classList.toggle('on', p.dataset.cdmPane === 'info'));
+    if (typeof hap === 'function') hap('light');
+  });
   /* V23: Crew-Karte auf die NEUE Karte (MapLibre, Cosmic-Violet) umgestellt — vorher alte Leaflet-Basemap */
   function initCdmMap(){
     if (!cdmCurrent) return;
