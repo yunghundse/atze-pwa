@@ -2,8 +2,10 @@
    V26-FIX: App-Shell NETWORK-FIRST — vorher cache-first mit festem Cache-Namen,
    dadurch lieferte der SW nach jedem Update weiter die ALTE App aus.
    V27-FIX: Shell-Fallback auf /index.html (native Shell heisst index.html, nicht
-   clean.html) + Cache-Bump v6→v7 erzwingt Loeschung alter Caches beim activate. */
-const CACHE = 'crew-v7';
+   clean.html) + Cache-Bump v6→v7 erzwingt Loeschung alter Caches beim activate.
+   V28-FIX: Cache-Bump v7→v8 — neuer Build (Crew-Nachrichten + lokale Fonts)
+   loescht alte Caches sicher, damit nie mehr die alte App ausgeliefert wird. */
+const CACHE = 'crew-v8';
 const ASSETS = [
   '/index.html',
   '/manifest.json',

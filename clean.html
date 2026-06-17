@@ -31,9 +31,19 @@
 
 <title>crew.</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<!-- Schrift lokal gebündelt (brand/fonts/) — läuft offline im iOS-Bundle, kein Google-CDN, kein FOUT -->
+<style id="crew-fonts">
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('/brand/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('/brand/fonts/inter-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('/brand/fonts/inter-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('/brand/fonts/inter-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url('/brand/fonts/inter-latin-800-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:900;font-display:swap;src:url('/brand/fonts/inter-latin-900-normal.woff2') format('woff2')}
+@font-face{font-family:'Sora';font-style:normal;font-weight:500;font-display:swap;src:url('/brand/fonts/sora-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Sora';font-style:normal;font-weight:600;font-display:swap;src:url('/brand/fonts/sora-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Sora';font-style:normal;font-weight:700;font-display:swap;src:url('/brand/fonts/sora-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Sora';font-style:normal;font-weight:800;font-display:swap;src:url('/brand/fonts/sora-latin-800-normal.woff2') format('woff2')}
+</style>
 <!-- Leaflet-CSS wird bei Bedarf via ensureLeaflet() nachgeladen (nur cwMap/cdmMap/hmMap) -->
 
 <!-- MapLibre GL: Vektor-Basemap (Cosmic-Violet v4-Design) unter den Leaflet-Markern -->
@@ -1692,6 +1702,36 @@ body.modal-open .tab{ overflow: hidden; }
 /* Adaptive Sektions-Schaltung: nachts ruhige Discovery-Flaechen ausblenden (Safety forward) */
 #tab-home[data-home-ctx="night"] #tonightSec,
 #tab-home[data-home-ctx="night"] .nm-quiet{ display: none; }
+/* Bereichs-Marker: man sieht jederzeit, ob man im sicheren crew-Kern (gruen) ist.
+   crew+ spiegelt das spaeter mit einem pinken Marker -> Grenze immer erkennbar. */
+.area-badge{ display:inline-flex; align-items:center; gap:6px; width:fit-content; margin:0 0 9px;
+  padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.02em; }
+.area-badge .ab-ic{ font-size:12px; opacity:.95; }
+/* sicherer Kern: dezent im Brand-Violett/Lavendel, NICHT grün-clashend */
+.area-badge.area-safe{ background:rgba(var(--c-violet-rgb),.10);
+  border:1px solid rgba(168,140,255,.22); color:var(--c-lavender,#C4B5FD); }
+/* ====== STRUKTUR-SCHNITT: Home = crew-Kern (Status · deine Crews · Safety).
+   Alles Öffentliche/Social/Modi wandert raus nach crew+ bzw. eigene Tabs.
+   Reines CSS -> reversibel. crew-Kern bleibt: Marker, State-Chip, Greeting,
+   Crew-Puls, crew+-Anker, Safety-Priority, Nacht-Schutznetz, Onboard/Push. ====== */
+#tab-home #storyRail,
+#tab-home #fyFeedTabs,
+#tab-home #tonightSec,
+#tab-home #feedMapWrap,
+#tab-home #spaCard,
+#tab-home .home-w-people,
+#tab-home .home-w-near{ display: none !important; }
+/* crew + : Anker in die Social-Erweiterung (Kern=Crew zuerst, dann bewusst weiter) */
+.crewplus-card{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; margin:2px 0 16px;
+  background: linear-gradient(100deg, rgba(var(--c-violet-rgb),.13), rgba(168,140,255,.06));
+  border:1px solid rgba(var(--c-violet-rgb),.28); border-radius:16px; padding:13px 15px; cursor:pointer; color:var(--c-fg);
+  transition: transform .12s var(--ease); }
+.crewplus-card:active{ transform: scale(.99); }
+.cpc-ic{ font-size:20px; flex:none; }
+.cpc-tx{ flex:1; display:flex; flex-direction:column; min-width:0; }
+.cpc-tx b{ font-size:14.5px; font-weight:800; }
+.cpc-tx span{ font-size:12px; color:var(--c-text-3); margin-top:1px; }
+.cpc-go{ color:var(--c-violet-2); font-size:18px; flex:none; }
 /* Live-Crew-Band: wer aus deiner Crew gerade unterwegs ist (Zugehörigkeit) */
 .fy-live-strip{
   position: relative; z-index: 1;
@@ -2823,8 +2863,18 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-mr-item{ flex: 0 0 auto; text-align: center; width: 58px; }
 .cdm-mr-av{ position: relative; width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background-size: cover; background-position: center; background-color: #2b2440; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color:var(--c-fg); }
 .cdm-mr-dot{ position: absolute; right: 0; bottom: 0; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #0A0713; }
-.cdm-mr-nm{ font-size: 11px; color:var(--c-fg); margin-top: 5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cdm-mr-nm{ font-size: 11px; color:var(--c-fg); margin-top: 7px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cdm-mr-st{ font-size: 9.5px; }
+/* v2: Live-Präsenz — Status-Ringe um die Avatare (Locket/Snap-Look) */
+.cdm-mr-av.st-on{ box-shadow: 0 0 0 2.5px #0A0713, 0 0 0 4.5px #3ED598; }
+.cdm-mr-av.st-out{ box-shadow: 0 0 0 2.5px #0A0713, 0 0 0 4.5px #3ED598; }
+.cdm-mr-av.st-open{ box-shadow: 0 0 0 2.5px #0A0713, 0 0 0 4.5px #A88CFF; }
+.cdm-mr-av.st-off{ filter: grayscale(.35); opacity: .6; box-shadow: 0 0 0 2.5px #0A0713, 0 0 0 4.5px rgba(255,255,255,.13); }
+/* v2: Safe-Core-Badge — „du bist im sicheren crew-Kern" */
+.cdm-safebadge{ display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 4px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(var(--c-violet-rgb),.12); border: 1px solid rgba(168,140,255,.28); color: var(--c-lavender,#C4B5FD); width: fit-content; }
+/* v2: Crew-Puls mit Gesichtern statt generischer Icons */
+.cdm-puls-av{ position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; background-size: cover; background-position: center; }
+.cdm-puls-av .fb{ position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: #0A0713; display: grid; place-items: center; font-size: 10px; }
 #crewDetailModal .cdm-tabs{ background: transparent; }
 #crewDetailModal .cdm-tab{ font-size: 12px; padding: 9px; border-radius: 12px; }
 .cdm-pane{ display: none; flex: 1; min-height: 0; flex-direction: column; }
@@ -6726,7 +6776,7 @@ body.light :is(
       <h2 class="modal-h" style="text-align:center;margin-top:0">Was willst du teilen?</h2>
       <div class="ch-grid">
         <button class="ch-tile" data-ch="photo"><span class="e">📸</span><b>Foto</b><span class="s">echter Moment, direkt von der Kamera</span></button>
-        <button class="ch-tile" data-ch="spot"><span class="e">📍</span><b>Spot</b><span class="s">cooler Ort — bring deine Leute hin <em>+10 P ✨</em></span></button>
+        <button class="ch-tile" data-ch="spot"><span class="e">📍</span><b>Spot</b><span class="s">cooler Ort — bring deine Leute hin</span></button>
         <button class="ch-tile" data-ch="tonight"><span class="e">✨</span><b>Was geht heute</b><span class="s">dein Plan für den Abend</span></button>
         <button class="ch-tile" data-ch="story"><span class="e">🎬</span><b>Story</b><span class="s">24 Stunden, dann weg</span></button>
       </div>
@@ -6890,6 +6940,8 @@ body.light :is(
   <main id="main">
     <!-- HOME / FY -->
     <section class="tab active" id="tab-home" data-fy-scope="foryou" data-home-ctx="day">
+      <!-- Bereichs-Marker: zeigt jederzeit, dass man im sicheren crew-Kern ist (nicht crew+) -->
+      <div class="area-badge area-safe" id="homeAreaBadge"><span class="ab-ic" aria-hidden="true">🛡</span><span class="ab-tx">crew · sicherer Bereich</span></div>
       <!-- Magic-Home: State-Chip-Rueckgrat — immer sichtbar, Farbe Tag->Nacht, Tap wechselt State -->
       <button class="home-state-chip" id="homeStateChip" type="button" data-state="home" aria-label="Status wechseln">
         <span class="hsc-dot" aria-hidden="true"></span>
@@ -6958,6 +7010,12 @@ body.light :is(
         <div class="sec-h"><h3>Deine Crews</h3><span class="sec-hint" id="crewPulseHint">gerade</span></div>
         <div class="crew-pulse" id="crewPulse"></div>
       </div>
+      <!-- crew + : bewusster Schritt in die Social-Erweiterung (neue Leute kennenlernen) -->
+      <button class="crewplus-card" id="crewPlusBtn" type="button">
+        <span class="cpc-ic" aria-hidden="true">✨</span>
+        <span class="cpc-tx"><b>crew +</b><span>Neue Leute kennenlernen &amp; folgen</span></span>
+        <span class="cpc-go" aria-hidden="true">›</span>
+      </button>
       <div class="fy-feed-tabs" id="fyFeedTabs">
         <button class="fy-feed-tab on" data-fy-scope="foryou" type="button">Für dich</button>
         <button class="fy-feed-tab" data-fy-scope="following" type="button">Gefolgt</button>
@@ -7041,7 +7099,7 @@ body.light :is(
         <!-- V32-S2: Spots zuerst — der spielerische Kern. „Was läuft" dahinter. -->
         <div class="sec-h"><h3>📍 Spots in deiner Nähe</h3><button class="more" data-tab="hotspots">Map</button></div>
         <div class="feed" id="feedSpots"></div>
-        <button class="spot-cta" id="spotCta" type="button"><span>📍 Eigenen Spot teilen</span><em>+10 Punkte ✨</em></button>
+        <button class="spot-cta" id="spotCta" type="button"><span>📍 Eigenen Spot teilen</span></button>
         <div class="sec-h" style="margin-top:16px">
           <h3>Was läuft</h3>
           <div class="feed-tabs" id="feedTabs">
@@ -7731,6 +7789,7 @@ body.light :is(
       <div class="cdm-title-wrap">
         <h2 class="cdm-title" id="cdmName">Crew</h2>
         <p class="cdm-meta" id="cdmMeta">– Mitglieder</p>
+        <span class="cdm-safebadge">🛡 deine Crew · sicherer Bereich</span>
       </div>
     </div>
     <div class="cdm-stats" id="cdmStats" hidden></div>
@@ -9967,6 +10026,8 @@ body.light :is(
 #msgModal.msg-fs .msg-meta{ display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 #msgModal.msg-fs .msg-time{ font-size: 11px; color: var(--c-text-3); }
 #msgModal.msg-fs .msg-dot{ min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--c-amber, #FF9D6E); color: #1a0f08; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+/* Crew-Chat: reiner Ungelesen-Punkt (kein Zähler) — wie in der Preview */
+#msgModal.msg-fs .msg-dot.msg-dot-plain{ min-width: 0; width: 10px; height: 10px; padding: 0; border-radius: 50%; box-shadow: 0 0 8px rgba(255,157,110,.6); }
 /* Segment Direkt|Crews als iOS-Segmented-Control */
 #msgModal.msg-fs .msg-tabs{ display: flex; gap: 4px; margin: 4px 16px 8px; padding: 3px; background: rgba(var(--fg-rgb),.06); border-radius: 12px; }
 #msgModal.msg-fs .msg-tab{ flex: 1; border: none; background: transparent; color: var(--c-text-3); font-size: 14px; font-weight: 700; padding: 7px 0; border-radius: 9px; cursor: pointer; transition: background .2s, color .2s; }
@@ -10072,6 +10133,25 @@ body.light :is(
   /* Sprint 2: Trust-Layer braucht sb + user als globals damit src/trust.js
      Modale auf RPCs zugreifen und auf den eigenen User checken kann. */
   window.sb = sb;
+
+  /* DEV-PREVIEW RENDER-HOOK (Render-Workflow): nur lokal aktiv
+     (localhost / 127.0.0.1 / ?debug=1). In Produktion komplett inert.
+     Erlaubt das Rendern einzelner Views mit Mock-Daten ohne iOS-Build, z.B.:
+       window.__crewDev.setUser({ id: 'me' });
+       window.__crewDev.openCrewDetail(mockCrew);
+     Arrow-Wrapper -> lazy resolve (kein TDZ-Risiko beim Boot). */
+  try {
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+        || location.search.includes('debug=1')) {
+      window.__crewDev = {
+        openCrewDetail: (...a) => openCrewDetail(...a),
+        openModal:  (...a) => openModal(...a),
+        closeModal: (...a) => closeModal(...a),
+        setUser: (u, p) => { user = u; if (p !== undefined) profile = p; },
+        state: () => ({ user, profile })
+      };
+    }
+  } catch (_) {}
   let userLat = null, userLng = null;
   let map = null, mapMarkers = [];
   let freshSpots = [];   /* gerade selbst erstellte Spots — bleiben sichtbar, auch wenn RPC sie (noch pending) nicht liefert */
@@ -11524,7 +11604,10 @@ body.light :is(
     openModal('discoverFeedModal');
     renderDiscoverFeed();
   }
-  if ($('fyDiscoverBtn')) $('fyDiscoverBtn').addEventListener('click', openDiscoverFeed);
+  /* Hero fuehrt jetzt zur eigenen Crew (Crew zuerst). Discovery = Fallback. */
+  if ($('fyDiscoverBtn')) $('fyDiscoverBtn').addEventListener('click', () => { try{ switchTab('crew'); }catch(_){ try{ openDiscoverFeed(); }catch(__){} } });
+  /* crew + : der bewusste Schritt in die Social-Erweiterung (neue Leute) */
+  if ($('crewPlusBtn')) $('crewPlusBtn').addEventListener('click', () => { try{ openDiscoverFeed(); }catch(_){} });
 
   /* Für-dich / Gefolgt Umschalter unter dem Hero (Home-Scope) */
   (function(){
@@ -11693,8 +11776,8 @@ body.light :is(
     if (!t) return;
     const N = '<b>' + esc(name || 'du') + '</b>';
     const evening = (hour >= 17 || hour < 6);
-    t.innerHTML = (evening ? 'Bereit für heute Abend, ' : 'Bereit für heute, ') + N + ' ✨?';
-    if (s) s.textContent = 'Entdecke spontane Pläne, neue Leute und sichere Heimwege.';
+    t.innerHTML = (evening ? 'Deine Crew heute Abend, ' : 'Deine Crew, ') + N + ' ✨';
+    if (s) s.textContent = 'Sieh wer unterwegs ist, plant zusammen — und kommt sicher heim.';
   }
   /* ===== Magic-Home: adaptiver Tag/Nacht-Kontext + State-Chip-Rueckgrat ===== */
   function homeStateNow(){
@@ -11758,7 +11841,7 @@ body.light :is(
     host.querySelectorAll('.cp-tile').forEach(b => b.addEventListener('click', () => {
       const c = rows.find(x => String(x.id) === b.dataset.cp); if (!c) return;
       try{ if (window.crew && window.crew.native && window.crew.native.haptic) window.crew.native.haptic('light'); }catch(_){}
-      openCrewDetail({ id: c.id, name: c.name, photo_url: c.group_photo || c.photo_url });
+      openCrewDetail({ id: c.id, name: c.name, photo_url: c.group_photo || c.photo_url, member_count: c.member_count });
     }));
   }
   /* Nacht-Modus: dieselbe Flaeche wird zum Schutznetz (Sog + Heimweg + Alle-ok + Safe-Spots + transparenter Nudge) */
@@ -12006,9 +12089,15 @@ body.light :is(
       const shared = p.shared > 0
         ? '<div class="pn-shared">✨ ' + p.shared + ' gemeinsam</div>'
         : '<div class="pn-shared" style="background:rgba(168,140,255,.14);color:var(--c-lavender,#C4B5FD)">in der Nähe</div>';
+      const fs = p.follow_status;
+      const followBtn = fs === 'accepted'
+        ? '<button class="pn-hi sent" data-uid="' + p.user_id + '" disabled>✓ Gefolgt</button>'
+        : fs === 'pending'
+          ? '<button class="pn-hi sent" data-uid="' + p.user_id + '" disabled>⏳ Angefragt</button>'
+          : '<button class="pn-hi" data-uid="' + p.user_id + '">+ Folgen</button>';
       return '<div class="pn-card" data-open-uid="' + p.user_id + '"><div class="pn-ava" style="' + av + '">' + (av ? '' : esc(initials(p.display_name || '?'))) + '</div>' +
         '<div class="pn-name">' + esc(p.display_name || 'Crew') + '</div><div class="pn-meta">' + dist + '</div>' + shared +
-        '<div class="pn-tags">' + tags + '</div><button class="pn-hi" data-uid="' + p.user_id + '">+ Folgen</button></div>';
+        '<div class="pn-tags">' + tags + '</div>' + followBtn + '</div>';
     }).join('');
     /* Klick auf die Karte (außer auf den Button) öffnet das Profil */
     host.querySelectorAll('.pn-card[data-open-uid]').forEach(c => c.addEventListener('click', (e) => {
@@ -14205,7 +14294,7 @@ body.light :is(
       : '<div class="feed-empty-sm">Noch keine Freunde sichtbar.</div>';
     h += '<div class="ps-sec-l">In der Crew</div>';
     h += cw.length
-      ? cw.map(c => '<div class="fp-crew"><span class="fp-crew-ic"' + (c.photo_url ? ' style="background-image:url(\'' + esc(c.photo_url) + '\')"' : '') + '>' + (c.photo_url ? '' : esc(c.emoji || '👥')) + '</span><span class="fp-crew-tx"><b>' + esc(c.name || 'Crew') + '</b><span>' + (c.member_count || 0) + ' Mitglieder' + (c.i_am_in ? ' · du bist drin ✨' : '') + '</span></span></div>').join('')
+      ? cw.map(c => '<div class="fp-crew"><span class="fp-crew-ic"' + (c.photo_url ? ' style="background-image:url(\'' + esc(c.photo_url) + '\')"' : '') + '>' + (c.photo_url ? '' : esc(c.emoji || '👥')) + '</span><span class="fp-crew-tx"><b>' + esc(c.name || 'Crew') + '</b><span>' + ((Number(c.member_count)||0) === 1 ? '1 Mitglied' : (Number(c.member_count)||0) + ' Mitglieder') + (c.i_am_in ? ' · du bist drin ✨' : '') + '</span></span></div>').join('')
       : '<div class="feed-empty-sm">Keine gemeinsamen Crews.</div>';
     const ar = []; /* V32-S6: Künstler pausiert — vorher: d.artists */
     const myAr = (profile && Array.isArray(profile.music_artists)) ? profile.music_artists : [];
@@ -15154,7 +15243,7 @@ body.light :is(
       const pts = (payload.visibility === 'public') ? 10 : 5;
       if (profile) profile.spot_points = (profile.spot_points || 0) + pts;
       if (typeof hapPattern === 'function') hapPattern('joy');
-      toast('📍 Spot „' + name + '" angelegt · +' + pts + ' Punkte ✨', null, null, 'success');
+      toast('📍 Spot „' + name + '" angelegt', null, null, 'success');
       checkClientAchievements('spot_created');
       if (newSpot){
         newSpot.is_mine = true; newSpot.member_count = 1;
@@ -16235,7 +16324,7 @@ body.light :is(
     if (rows.length){
       html += '<div class="cw-groups-list">' + rows.map((g, i) => {
         const av = g.photo_url ? ' style="background-image:url(\'' + esc(g.photo_url) + '\');background-size:cover"' : '';
-        return '<div class="grp-row" data-ci="' + i + '"><div class="grp-av"' + av + '>' + (g.photo_url ? '' : esc(g.emoji && g.emoji !== 'crew' ? g.emoji : '👥')) + '</div><div class="grp-tx"><div class="grp-nm">' + esc(g.name) + '</div><div class="grp-prev">' + (g.member_count || 1) + ' Mitglieder' + (g.is_private === false ? ' · Community' : '') + '</div></div></div>';
+        return '<div class="grp-row" data-ci="' + i + '"><div class="grp-av"' + av + '>' + (g.photo_url ? '' : esc(g.emoji && g.emoji !== 'crew' ? g.emoji : '👥')) + '</div><div class="grp-tx"><div class="grp-nm">' + esc(g.name) + '</div><div class="grp-prev">' + ((Number(g.member_count)||1) === 1 ? '1 Mitglied' : (Number(g.member_count)||1) + ' Mitglieder') + (g.is_private === false ? ' · Community' : '') + '</div></div></div>';
       }).join('') + '</div>';
     } else { html += '<div class="cw-grp-empty">Gründe deine erste Crew mit Freunden ✨</div>'; }
     host.innerHTML = html;
@@ -16286,7 +16375,7 @@ body.light :is(
     await loadGroupThread();
     try{ await sb.rpc('mark_group_read', { p_group: gid }); }catch(_){}
     if (typeof refreshUnreadMsgs === 'function') refreshUnreadMsgs();
-    try{ const r = await sb.rpc('get_group_members', { p_group: gid }); const mem = (r && r.data) || []; _gcMembersList = mem; $('gcSub').textContent = mem.length + ' Mitglieder'; }catch(_){}
+    try{ const r = await sb.rpc('get_group_members', { p_group: gid }); const mem = (r && r.data) || []; _gcMembersList = mem; $('gcSub').textContent = (mem.length === 1 ? '1 Mitglied' : mem.length + ' Mitglieder'); }catch(_){}
     if (_gcChannel){ try{ sb.removeChannel(_gcChannel); }catch(_){} _gcChannel = null; }
     _gcChannel = sb.channel('grp:' + gid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'group_messages' }, (payload) => { const m = payload.new; if (!m || m.group_id !== gid || m.sender_id === user.id) return; loadGroupThread(); }).subscribe();
     $('gcInput').focus();
@@ -16576,19 +16665,45 @@ body.light :is(
       openDm({ user_id: r.dataset.uid, display_name: r.dataset.nm, photo_url: r.dataset.ph || '', last_seen_at: r.dataset.la || null });
     }));
   }
+  /* Crew-Chat-Parität mit Direkt: clientseitiges „gesehen" für den Ungelesen-Punkt
+     — kein Backend nötig, nutzt last_msg_at aus list_my_crews_v2. */
+  function _crewSeen(id){ try{ localStorage.setItem('crewseen:' + id, new Date().toISOString()); }catch(_){} }
+  function _crewUnread(id, lastMsgAt){
+    if (!lastMsgAt) return false;
+    try{ const s = localStorage.getItem('crewseen:' + id); return !s || Date.parse(lastMsgAt) > Date.parse(s); }catch(_){ return false; }
+  }
+  function _paintMsgCrews(crews){
+    const host = $('msgList'); if (!host) return;
+    if (!crews.length){ host.innerHTML = '<div class="msg-empty"><div style="font-size:34px">👥</div><div style="font-weight:700;color:#fff;margin-top:6px">Noch keine Crew-Chats</div><div style="font-size:12.5px;color:var(--c-text-3);margin:4px 0 12px">Gründe eine Crew, dann chattet ihr hier als Gruppe.</div><button class="cw-feed-cta" data-msg-newcrew="1">Crew gründen</button></div>'; const nb = host.querySelector('[data-msg-newcrew]'); if (nb) nb.addEventListener('click', () => { closeModal('msgModal'); try{ openModal('crewCreateModal'); }catch(_){} }); return; }
+    /* Zuletzt aktiv zuerst — wie der Direkt-Tab; Crews ohne Nachrichten ans Ende */
+    const sorted = crews.slice().sort((a, b) => (Date.parse((b && b.last_msg_at) || 0) || 0) - (Date.parse((a && a.last_msg_at) || 0) || 0));
+    host.innerHTML = sorted.map((c, i) => {
+      const av = c.photo_url ? "background-image:url('" + esc(c.photo_url) + "')" : '';
+      const mc = c.member_count || c.members || 0;
+      const sub = mc + ' Mitglied' + (Number(mc) !== 1 ? 'er' : '');
+      const hasMsg = !!c.last_msg_at;
+      const unread = hasMsg && _crewUnread(c.id, c.last_msg_at);
+      const tm = hasMsg ? timeAgo(c.last_msg_at) : '';
+      return '<div class="msg-row' + (unread ? ' unread' : '') + '" data-cr="' + i + '" data-search="' + esc((c.name || '').toLowerCase()) + '">' +
+        '<div class="msg-av sq" style="' + av + '">' + (av ? '' : '👥') + '</div>' +
+        '<div class="msg-tx"><div class="msg-nm">' + esc(c.name || 'Crew') + '</div><div class="msg-prev">' + esc(sub) + '</div></div>' +
+        '<div class="msg-meta">' + (tm ? '<div class="msg-time">' + esc(tm) + '</div>' : '') + (unread ? '<span class="msg-dot msg-dot-plain"></span>' : '') + '</div></div>';
+    }).join('');
+    host.querySelectorAll('.msg-row[data-cr]').forEach(r => r.addEventListener('click', () => { const c = sorted[+r.dataset.cr]; if (!c) return; _crewSeen(c.id); closeModal('msgModal'); try{ openCrewDetail(c, 'chat'); }catch(_){} }));
+  }
   async function renderMsgCrews(){
     const host = $('msgList'); if (!host) return;
     const srch = $('msgSearch'); if (srch) srch.hidden = true;
-    const crews = (typeof _myCrewsCache !== 'undefined' && _myCrewsCache) ? _myCrewsCache.slice() : [];
-    if (!crews.length){ host.innerHTML = '<div class="msg-empty"><div style="font-size:34px">👥</div><div style="font-weight:700;color:#fff;margin-top:6px">Noch keine Crew-Chats</div><div style="font-size:12.5px;color:var(--c-text-3);margin:4px 0 12px">Gründe eine Crew, dann chattet ihr hier als Gruppe.</div><button class="cw-feed-cta" data-msg-newcrew="1">Crew gründen</button></div>'; const nb = host.querySelector('[data-msg-newcrew]'); if (nb) nb.addEventListener('click', () => { closeModal('msgModal'); try{ openModal('crewCreateModal'); }catch(_){} }); return; }
-    host.innerHTML = crews.map((c, i) => {
-      const av = c.photo_url ? "background-image:url('" + esc(c.photo_url) + "')" : '';
-      const mc = c.member_count || c.members || 0;
-      return '<div class="msg-row" data-cr="' + i + '"><div class="msg-av sq" style="' + av + '">' + (av ? '' : '👥') + '</div>' +
-        '<div class="msg-tx"><div class="msg-nm">' + esc(c.name || 'Crew') + '</div><div class="msg-prev">' + esc(mc + ' Mitglieder · Crew-Chat öffnen') + '</div></div>' +
-        '<div class="msg-meta"><span class="msg-go">›</span></div></div>';
-    }).join('');
-    host.querySelectorAll('.msg-row[data-cr]').forEach(r => r.addEventListener('click', () => { const c = crews[+r.dataset.cr]; if (c){ closeModal('msgModal'); try{ openCrewDetail(c); }catch(_){} } }));
+    /* Sofort aus Cache zeichnen (snappy), dann IMMER frisch nachladen → neue Daten gewinnen, kein Stand von gestern */
+    const cached = (typeof _myCrewsCache !== 'undefined' && _myCrewsCache && _myCrewsCache.length) ? _myCrewsCache.slice() : [];
+    if (cached.length) _paintMsgCrews(cached);
+    else host.innerHTML = '<div class="msg-sk"><div class="c"></div><div class="l" style="max-width:55%"></div></div><div class="msg-sk"><div class="c"></div><div class="l" style="max-width:42%"></div></div>';
+    try{
+      const r = await sb.rpc('list_my_crews_v2');
+      const fresh = (r && r.data) || [];
+      if (typeof _myCrewsCache !== 'undefined') _myCrewsCache = fresh.slice();
+      _paintMsgCrews(fresh);
+    }catch(_){ if (!cached.length) _paintMsgCrews([]); }
   }
   $('msgSearch') && $('msgSearch').addEventListener('input', (e) => {
     const q = (e.target.value || '').trim().toLowerCase();
@@ -17083,7 +17198,7 @@ body.light :is(
     else act = '<span style="display:flex;gap:6px">' +
       '<button class="fl-btn' + (c.am_following ? '' : ' pri') + '" data-cfollow="' + c.id + '" data-on="' + (c.am_following ? '1' : '0') + '">' + (c.am_following ? '✓ Folge ich' : '+ Folgen') + '</button>' +
       '<button class="fl-btn" data-cjoin="' + c.id + '">Beitreten</button></span>';
-    const meta = c.member_count + ' Mitglieder' + (c.follower_count ? ' · ' + c.follower_count + ' Follower' : '') + (c.location_name ? ' · ' + esc(c.location_name) : '');
+    const meta = (Number(c.member_count) === 1 ? '1 Mitglied' : c.member_count + ' Mitglieder') + (c.follower_count ? ' · ' + c.follower_count + ' Follower' : '') + (c.location_name ? ' · ' + esc(c.location_name) : '');
     return '<div class="msg-row" data-crew-open="' + c.id + '">' + tile +
       '<div class="msg-tx"><div class="msg-nm">' + esc(c.name) + '</div><div class="msg-prev">' + meta + '</div></div>' + act + '</div>';
   }
@@ -17383,12 +17498,14 @@ body.light :is(
     finally{ btn.disabled = false; btn.textContent = 'Beitreten'; }
   });
 
-  async function openCrewDetail(crew){
+  async function openCrewDetail(crew, initTab){
     cdmCurrent = crew;
+    try{ _crewSeen(crew.id); }catch(_){}
     /* Crew v3: Admin-Panel wird nach get_crew_full verdrahtet (renderCdmAdminPanel) */
-    /* Reset Tab-State — V5: Info zuerst (der „Plop" mit allem Wichtigen) */
-    $$('.cdm-tab').forEach(b => b.classList.toggle('on', b.dataset.cdmTab === 'info'));
-    $$('.cdm-pane').forEach(p => p.classList.toggle('on', p.dataset.cdmPane === 'info'));
+    /* Reset Tab-State — V5: Info zuerst; aus dem Nachrichten-Tab direkt in den Chat */
+    const _ct = (initTab === 'chat') ? 'chat' : 'info';
+    $$('.cdm-tab').forEach(b => b.classList.toggle('on', b.dataset.cdmTab === _ct));
+    $$('.cdm-pane').forEach(p => p.classList.toggle('on', p.dataset.cdmPane === _ct));
     /* Header — V5: eigenes Crew-Foto statt Emoji (Fallback: Initialen) */
     const tile = $('cdmTile'), tImg = $('cdmEmoji');
     if (crew.photo_url){
@@ -17423,7 +17540,7 @@ body.light :is(
     renderCdmInfo(crew);
     renderCrewMemories(crew);
     $('cdmName').textContent = crew.name;
-    $('cdmMeta').textContent = crew.member_count + ' Mitglied' + (Number(crew.member_count) !== 1 ? 'er' : '');
+    { const _mc = crew.member_count; $('cdmMeta').textContent = (_mc == null ? '…' : _mc + ' Mitglied' + (Number(_mc) !== 1 ? 'er' : '')); }
     /* Settings */
     $('cdmInviteCode').textContent = crew.invite_code || '––––––';
     $('cdmShareLive').classList.toggle('on', !!crew.share_live);
@@ -17444,6 +17561,11 @@ body.light :is(
     try{ const rf = await sb.rpc('get_crew_full', { p_crew: crew.id }); cdmFull = (rf && rf.data) || null; }catch(_){ cdmFull = null; }
     if (cdmFull && cdmFull.banner_url) crew.banner_url = cdmFull.banner_url;
     if (cdmFull && cdmFull.cover_color) crew.cover_color = cdmFull.cover_color;
+    /* Echte Mitgliederzahl aus geladenen Daten -> fixt "undefined Mitglieder" */
+    if (cdmFull && Array.isArray(cdmFull.members)){
+      const _n = cdmFull.members.length; crew.member_count = _n;
+      $('cdmMeta').textContent = _n + ' Mitglied' + (_n !== 1 ? 'er' : '');
+    }
     renderCdmHeroV3(crew);
     renderCdmAnnounce();
     renderCdmMemberList();
@@ -17587,7 +17709,8 @@ body.light :is(
       const lblT = m.is_owner ? 'Admin' : (online ? 'aktiv' : (st ? st.t : 'dabei'));
       const crown = m.is_owner ? '<span style="position:absolute;left:-3px;top:-4px;font-size:13px">👑</span>' : '';
       const av = m.photo_url ? "background-image:url('" + esc(m.photo_url) + "')" : '';
-      return '<button class="cdm-mr-item" data-mruid="' + esc(m.user_id) + '"><div class="cdm-mr-av" style="' + av + '">' + (m.photo_url ? '' : esc((nm || '?').slice(0,2).toUpperCase())) + crown + '<span class="cdm-mr-dot" style="background:' + dotC + '"></span></div><div class="cdm-mr-nm">' + esc(nm) + '</div><div class="cdm-mr-st" style="color:' + lblC + '">' + esc(lblT) + '</div></button>';
+      const ring = online ? 'st-on' : (m.state === 'out' ? 'st-out' : (m.state === 'open' ? 'st-open' : 'st-off'));
+      return '<button class="cdm-mr-item" data-mruid="' + esc(m.user_id) + '"><div class="cdm-mr-av ' + ring + '" style="' + av + '">' + (m.photo_url ? '' : esc((nm || '?').slice(0,2).toUpperCase())) + crown + '<span class="cdm-mr-dot" style="background:' + dotC + '"></span></div><div class="cdm-mr-nm">' + esc(nm) + '</div><div class="cdm-mr-st" style="color:' + lblC + '">' + esc(lblT) + '</div></button>';
     }).join('');
     html += '<button class="cdm-mr-item" id="cdmMrInvite"><div class="cdm-mr-av" style="background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.22);font-size:22px;color:#9b94ad">+</div><div class="cdm-mr-nm" style="color:#9b94ad">einladen</div></button>';
     host.innerHTML = html;
@@ -17625,7 +17748,7 @@ body.light :is(
         const rows = (r && r.data) || [];
         const old = host.querySelector('.cdm-spots'); if (old) old.remove();
         if (!rows.length){
-          host.insertAdjacentHTML('beforeend', '<div class="cdm-spots"><button class="spot-cta" data-crewspot="1" style="margin:10px 0 0"><span>📍 Ersten Crew-Spot teilen</span><em>nur ihr seht ihn · +5 P</em></button></div>');
+          host.insertAdjacentHTML('beforeend', '<div class="cdm-spots"><button class="spot-cta" data-crewspot="1" style="margin:10px 0 0"><span>📍 Ersten Crew-Spot teilen</span><em>nur ihr seht ihn</em></button></div>');
           const cb = host.querySelector('[data-crewspot]');
           if (cb) cb.addEventListener('click', () => {
             const cid = cdmCurrent && cdmCurrent.id;
@@ -17653,7 +17776,7 @@ body.light :is(
       { k: 'Start',  v: fmtDt(crew.event_at), ek: 'event' },
       { k: 'Dauer',  v: durTxt(), ek: 'event' },
       { k: 'Wo',     v: crew.location_name ? esc(crew.location_name) : null, ek: 'location' },
-      { k: 'Wer',    v: '<span id="cdmWho">' + crew.member_count + ' Mitglieder</span>', ek: null }
+      { k: 'Wer',    v: '<span id="cdmWho">' + (Number(crew.member_count) === 1 ? '1 Mitglied' : (crew.member_count || 0) + ' Mitglieder') + '</span>', ek: null }
     ];
     host.innerHTML = rows.map(r => {
       const has = !!r.v;
@@ -17667,7 +17790,7 @@ body.light :is(
       const d = r && r.data && r.data[0];
       if (d && d.in_count > 0){
         const who = $('cdmWho');
-        if (who) who.innerHTML = crew.member_count + ' Mitglieder · <b style="color:#6EE7B7">' + d.in_count + ' heute dabei</b>' + (d.maybe_count ? ' · ' + d.maybe_count + ' vielleicht' : '');
+        if (who) who.innerHTML = (Number(crew.member_count) === 1 ? '1 Mitglied' : (crew.member_count || 0) + ' Mitglieder') + ' · <b style="color:#6EE7B7">' + d.in_count + ' heute dabei</b>' + (d.maybe_count ? ' · ' + d.maybe_count + ' vielleicht' : '');
       }
     }catch(_){}
     /* Owner-Edits (bewusst leichtgewichtig: prompt) */
@@ -17775,6 +17898,7 @@ body.light :is(
   }
   async function loadCdmThread(){
     if (!cdmCurrent) return;
+    try{ _crewSeen(cdmCurrent.id); }catch(_){}
     try{
       const r = await sb.rpc('get_my_crew_messages', { p_crew_id: cdmCurrent.id, p_limit: 100 });
       const allMsgs = ((r && r.data) || []).reverse();
@@ -17887,12 +18011,16 @@ body.light :is(
     const mem = Array.isArray(cdmFull.members) ? cdmFull.members : [];
     const online = mem.filter(m => (cdmOnline || []).includes(m.user_id) || m.state === 'out' || m.state === 'open').length;
     const plans = (cdmEvents || []).length;
+    const moments = (cdmMemRows || []).length;
+    /* Keine toten Null-Kacheln: Bento nur zeigen, wenn wirklich Leben drin ist.
+       Die Mitglieder-Rail zeigt ohnehin schon, wer dabei ist. */
+    if (online === 0 && plans === 0 && moments === 0){ host.hidden = true; host.innerHTML = ''; return; }
     host.hidden = false;
-    host.innerHTML =
-      '<div class="cdm-stat"><b>' + mem.length + '</b><span>Crew</span></div>' +
-      '<div class="cdm-stat live"><b>' + online + '</b><span>aktiv</span></div>' +
-      '<div class="cdm-stat"><b>' + (cdmMemRows || []).length + '</b><span>Momente</span></div>' +
-      '<div class="cdm-stat hot"><b>' + plans + '</b><span>' + (plans === 1 ? 'Plan läuft' : 'Pläne') + '</span></div>';
+    const cells = [];
+    if (online > 0) cells.push('<div class="cdm-stat live"><b>' + online + '</b><span>aktiv</span></div>');
+    if (moments > 0) cells.push('<div class="cdm-stat"><b>' + moments + '</b><span>Moment' + (moments === 1 ? '' : 'e') + '</span></div>');
+    if (plans > 0) cells.push('<div class="cdm-stat hot"><b>' + plans + '</b><span>' + (plans === 1 ? 'Plan läuft' : 'Pläne') + '</span></div>');
+    host.innerHTML = cells.join('');
   }
   function fmtEvWhen(ts){
     if (!ts) return '';
@@ -18066,7 +18194,9 @@ body.light :is(
     host.innerHTML = rows.map(a => {
       const k = K[a.kind]; if (!k) return '';
       const nm = a.user_id === user.id ? 'Du' : esc((a.name || 'Jemand').split(' ')[0]);
-      return '<div class="cdm-puls-row" data-pulsuid="' + esc(a.user_id || '') + '"><span class="cdm-puls-ic">' + k.ic + '</span>' +
+      const pav = a.photo_url ? "background-image:url('" + esc(a.photo_url) + "')" : 'background:linear-gradient(135deg,#8B5CF6,#EC4899)';
+      const ini = esc(((a.name || '?')[0] || '?').toUpperCase());
+      return '<div class="cdm-puls-row" data-pulsuid="' + esc(a.user_id || '') + '"><span class="cdm-puls-av" style="' + pav + '">' + (a.photo_url ? '' : ini) + '<span class="fb">' + k.ic + '</span></span>' +
         '<div class="cdm-puls-tx">' + k.tx(nm, a.meta || {}) +
         '<span class="cdm-puls-sub">' + (a.created_at ? timeAgo(a.created_at) : '') + (k.sub ? ' · ' + k.sub : '') + '</span></div></div>';
     }).join('');
@@ -18264,15 +18394,40 @@ body.light :is(
     e.target.style.height = '40px';
     e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
   });
+  /* Optimistisches Echo — eigene Crew-Nachricht sofort als Bubble zeigen (Parität mit Direkt) */
+  function _cdmEcho(body){
+    const host = $('cdmThread'); if (!host) return;
+    if (host.querySelector('.dm-empty')) host.innerHTML = '';
+    const time = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    host.insertAdjacentHTML('beforeend', '<div class="cdm-msg me">' + esc(body) + '<div class="cdm-msg-time">' + time + '</div></div>');
+    host.scrollTop = host.scrollHeight;
+  }
+  /* Push an die anderen Crew-Mitglieder (APNs) — wie beim Direkt-Send */
+  function _notifyCrew(crewId, body){
+    const mem = (cdmFull && Array.isArray(cdmFull.members)) ? cdmFull.members : [];
+    if (!mem.length || mem.length > 60) return;
+    const nm = (profile && (profile.name || profile.username)) || 'Jemand';
+    const cn = (cdmCurrent && cdmCurrent.name) || 'Crew';
+    mem.forEach(m => {
+      const uid = m && m.user_id;
+      if (!uid || uid === user.id) return;
+      try{ sb.functions.invoke('notify-user', { body: { user_id: uid, title: '👥 ' + cn, body: nm + ': ' + body.slice(0, 110), data: { thread: 'crew', url: '/app.html?crew=' + crewId } } }); }catch(_){}
+    });
+  }
   $('cdmSend').addEventListener('click', async () => {
     if (!cdmCurrent) return;
     const body = $('cdmInput').value.trim();
     if (!body) return;
-    $('cdmSend').disabled = true;
+    const _crewId = cdmCurrent.id;
+    $('cdmSend').disabled = true; if (typeof hap === 'function') hap('light');
+    /* sofort: eigene Nachricht zeigen + Input leeren (fühlt sich an wie Direkt) */
+    try{ _cdmEcho(body); }catch(_){}
+    $('cdmInput').value = '';
+    $('cdmInput').style.height = '40px';
     try{
-      await sb.rpc('send_my_crew_message', { p_crew_id: cdmCurrent.id, p_body: body });
-      $('cdmInput').value = '';
-      $('cdmInput').style.height = '40px';
+      await sb.rpc('send_my_crew_message', { p_crew_id: _crewId, p_body: body });
+      try{ _notifyCrew(_crewId, body); }catch(_){}
+      try{ _crewSeen(_crewId); }catch(_){}
       await loadCdmThread();
     }catch(e){ toast('Fehler: ' + (e.message || e)); }
     finally{ $('cdmSend').disabled = false; }
