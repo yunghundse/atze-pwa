@@ -6860,27 +6860,43 @@ body.light :is(
         <div class="cp-head-tx"><b>crew+</b><span>öffentlicher Bereich · neue Leute &amp; Orte</span></div>
         <span class="cp-head-badge" aria-hidden="true">🌍</span>
       </div>
+      <!-- „Offen für Connects" lebt nur hier: Master-Switch, immer sichtbar -->
+      <button class="home-state-chip cp-connects" id="connectsToggle" type="button" aria-label="Offen für Connects an/aus">
+        <span class="hsc-dot" id="connectsDot" aria-hidden="true"></span>
+        <span class="hsc-tx"><b>Offen für Connects</b><span id="connectsSub">Aus</span></span>
+        <span class="hm-sw" id="connectsSw"></span>
+      </button>
+      <!-- crew+ eigene Leiste: Abteilungen des öffentlichen Bereichs -->
+      <div class="cp-tabs" id="cpTabs" role="tablist">
+        <button class="cp-tab on" data-cpp="people" type="button">✨ Für dich</button>
+        <button class="cp-tab" data-cpp="feed" type="button">📸 Feed</button>
+        <button class="cp-tab" data-cpp="crews" type="button">👥 Crews</button>
+      </div>
       <div class="cp-body">
-        <!-- „Offen für Connects" lebt nur hier: an = Leute im öffentlichen Bereich sehen dich -->
-        <button class="home-state-chip cp-connects" id="connectsToggle" type="button" aria-label="Offen für Connects an/aus">
-          <span class="hsc-dot" id="connectsDot" aria-hidden="true"></span>
-          <span class="hsc-tx"><b>Offen für Connects</b><span id="connectsSub">Aus</span></span>
-          <span class="hm-sw" id="connectsSw"></span>
-        </button>
-        <button class="cp-match-cta" id="cpMatchCta" type="button">
-          <span class="cp-match-emo" aria-hidden="true">💜</span>
-          <span class="cp-match-tx"><b>Leute kennenlernen</b><span>Swipe dich durch Leute, die offen für Connects sind</span></span>
-          <span class="cp-match-go" aria-hidden="true">›</span>
-        </button>
-        <h2 class="modal-h" style="margin-top:4px">Für dich heute ✨</h2>
-        <p class="modal-sub" id="dfSub">Leute, die zu dir passen — nach Nähe, Interessen &amp; gemeinsamen Freunden.</p>
-        <button class="btn-sec" id="dfPostBtn" type="button" style="width:100%;margin:2px 0 10px">📸 Beitrag erstellen</button>
-        <div class="df-city" id="dfCity" hidden></div>
-        <div class="df-list" id="dfList"></div>
-        <div class="ps-sec-l" style="margin-top:22px">📸 Was läuft im Umkreis</div>
-        <div id="dfFeed" class="cp-feed"></div>
-        <div class="ps-sec-l" style="margin-top:22px">👥 Crews entdecken</div>
-        <div id="dfCrews" class="uc-list" style="padding:0"></div>
+        <!-- ABTEILUNG: Für dich (Leute kennenlernen + Vorschläge) -->
+        <div class="cp-pane on" data-pane="people">
+          <button class="cp-match-cta" id="cpMatchCta" type="button">
+            <span class="cp-match-emo" aria-hidden="true">💜</span>
+            <span class="cp-match-tx"><b>Leute kennenlernen</b><span>Swipe dich durch Leute, die offen für Connects sind</span></span>
+            <span class="cp-match-go" aria-hidden="true">›</span>
+          </button>
+          <div class="cp-pane-h"><b>Für dich heute ✨</b><span>nach Nähe, Interessen &amp; gemeinsamen Freunden</span></div>
+          <div class="df-city" id="dfCity" hidden></div>
+          <div class="df-list" id="dfList"></div>
+        </div>
+        <!-- ABTEILUNG: Feed (öffentliche Beiträge im Umkreis) -->
+        <div class="cp-pane" data-pane="feed">
+          <button class="btn-sec" id="dfPostBtn" type="button" style="width:100%;margin:0 0 12px">📸 Beitrag erstellen</button>
+          <div class="cp-pane-h"><b>Was läuft im Umkreis 📸</b><span>öffentliche Momente von Leuten in der Nähe</span></div>
+          <div id="dfFeed" class="cp-feed"></div>
+        </div>
+        <!-- ABTEILUNG: Crews (entdecken + gründen) -->
+        <div class="cp-pane" data-pane="crews">
+          <button class="cp-newcrew" id="cpNewCrew" type="button"><span>➕</span><b>Eigene Crew gründen</b><span class="cp-newcrew-go">›</span></button>
+          <div class="cp-crewsearch"><input id="dfCrewSearch" type="search" placeholder="Crews suchen …" autocapitalize="none" autocorrect="off"/></div>
+          <div class="cp-pane-h"><b>Crews entdecken 👥</b><span>öffentliche &amp; auf Anfrage in crew+</span></div>
+          <div id="dfCrews" class="uc-list" style="padding:0"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -10171,6 +10187,29 @@ body.light :is(
 .cp-feed{ display: flex; flex-direction: column; gap: 14px; }
 .cp-feed-empty{ font-size: 12.5px; color: var(--c-text-3); padding: 12px 6px; text-align: center; line-height: 1.5;
   background: rgba(var(--fg-rgb),.04); border: 1px solid rgba(var(--fg-rgb),.08); border-radius: 14px; }
+/* crew+ eigene Leiste (Abteilungen) — sticky unter dem Header */
+.cp-connects{ margin: 12px 16px 0 !important; width: calc(100% - 32px) !important; }
+.cp-tabs{ flex: 0 0 auto; display: flex; gap: 6px; padding: 12px 16px 10px; }
+.cp-tab{ flex: 1; padding: 9px 6px; border: 0; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+  background: rgba(var(--fg-rgb),.06); color: var(--c-text-2); transition: background .2s, color .2s; }
+.cp-tab.on{ background: linear-gradient(135deg,#8B5CF6,#6D28D9); color: #fff; box-shadow: 0 8px 20px -12px rgba(139,92,246,.9); }
+.cp-tab:active{ transform: scale(.96); }
+.cp-pane{ display: none; }
+.cp-pane.on{ display: block; animation: cpFade .22s ease; }
+@keyframes cpFade{ from{ opacity: 0; transform: translateY(4px); } to{ opacity: 1; transform: none; } }
+.cp-pane-h{ display: flex; flex-direction: column; gap: 1px; margin: 4px 0 10px; }
+.cp-pane-h b{ font-size: 16px; font-weight: 900; letter-spacing: -.01em; }
+.cp-pane-h span{ font-size: 12px; color: var(--c-text-3); }
+.cp-newcrew{ display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 12px; padding: 13px 15px; border: 0; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(135deg, rgba(45,212,191,.22), rgba(139,92,246,.22)); border: 1px solid rgba(45,212,191,.3); color: var(--c-fg); }
+.cp-newcrew span:first-child{ font-size: 18px; }
+.cp-newcrew b{ flex: 1; text-align: left; font-size: 14px; font-weight: 800; }
+.cp-newcrew-go{ font-size: 20px; color: var(--c-text-3); }
+.cp-newcrew:active{ transform: scale(.985); }
+.cp-crewsearch{ margin: 0 0 14px; }
+.cp-crewsearch input{ width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(var(--fg-rgb),.12);
+  background: rgba(var(--fg-rgb),.05); color: var(--c-fg); font-size: 14px; -webkit-appearance: none; }
+.cp-crewsearch input:focus{ outline: none; border-color: rgba(139,92,246,.5); }
 /* crew+ Kennenlernen-CTA */
 .cp-match-cta{ display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 14px 16px; border: 0; border-radius: 18px; text-align: left; cursor: pointer;
   background: linear-gradient(135deg, rgba(139,92,246,.9), rgba(236,72,153,.82)); box-shadow: 0 12px 30px -14px rgba(168,140,255,.9); color: #fff; }
@@ -11785,11 +11824,24 @@ body.light :is(
   function openDiscoverFeed(){
     try{ if (typeof hap === 'function') hap('medium'); }catch(_){}
     openModal('discoverFeedModal');
+    try{ switchCrewPlusPane('people'); }catch(_){}   /* immer auf „Für dich" starten */
     try{ renderOpenState(); }catch(_){}        /* „Offen für Connects"-Toggle lebt jetzt hier */
     renderDiscoverFeed();
     try{ renderCrewPlusFeed(); }catch(_){}
     try{ renderDiscoverCrews(); }catch(_){}
   }
+  /* crew+ Abteilungs-Leiste — schaltet zwischen Für dich / Feed / Crews */
+  function switchCrewPlusPane(pane){
+    document.querySelectorAll('#cpTabs .cp-tab').forEach(t => t.classList.toggle('on', t.dataset.cpp === pane));
+    document.querySelectorAll('#discoverFeedModal .cp-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === pane));
+    const body = document.querySelector('#discoverFeedModal .cp-body'); if (body) body.scrollTop = 0;
+  }
+  document.querySelectorAll('#cpTabs .cp-tab').forEach(t => t.addEventListener('click', () => { try{ hap('light'); }catch(_){} switchCrewPlusPane(t.dataset.cpp); }));
+  $('cpNewCrew') && $('cpNewCrew').addEventListener('click', () => { try{ hap('medium'); }catch(_){} try{ openModal('crewCreateModal'); }catch(_){} });
+  (function(){
+    const inp = $('dfCrewSearch'); if (!inp) return; let _t = null;
+    inp.addEventListener('input', () => { clearTimeout(_t); _t = setTimeout(() => { try{ renderDiscoverCrews(inp.value); }catch(_){} }, 320); });
+  })();
   /* crew+ : öffentlicher Feed — Beiträge im Umkreis (nutzt get_crewplus_feed, block-gefiltert) */
   async function renderCrewPlusFeed(){
     const host = $('dfFeed'); if (!host) return;
@@ -11831,12 +11883,13 @@ body.light :is(
     });
   }
   /* crew+ : Öffentliche Crews zum Entdecken/Beitreten (nutzt discover_public_crews + join_public_crew) */
-  async function renderDiscoverCrews(){
+  async function renderDiscoverCrews(query){
     const host = $('dfCrews'); if (!host) return;
+    const q = (query && String(query).trim()) || null;
     host.innerHTML = '<div class="empty"><div class="spinner" style="margin:14px auto"></div></div>';
     let data = [];
-    try{ const r = await sb.rpc('discover_crews_plus', { p_query: null, p_limit: 20 }); data = (r && r.data) || []; }catch(_){ host.innerHTML = ''; return; }
-    if (!data.length){ host.innerHTML = '<div class="uc-empty" style="padding:8px 4px"><p style="font-size:12.5px;color:var(--c-text-3);margin:0">Noch keine Crews zum Entdecken — gründe selbst eine (öffentlich oder „in crew+ entdeckbar").</p></div>'; return; }
+    try{ const r = await sb.rpc('discover_crews_plus', { p_query: q, p_limit: 20 }); data = (r && r.data) || []; }catch(_){ host.innerHTML = ''; return; }
+    if (!data.length){ host.innerHTML = '<div class="uc-empty" style="padding:8px 4px"><p style="font-size:12.5px;color:var(--c-text-3);margin:0">' + (q ? 'Keine Crews gefunden für „' + esc(q) + '".' : 'Noch keine Crews zum Entdecken — gründe selbst eine (öffentlich oder „in crew+ entdeckbar").') + '</p></div>'; return; }
     host.innerHTML = data.map(c => {
       const fxKey = (c.emoji && FX[c.emoji]) ? c.emoji : 'crew';
       let label, cls;

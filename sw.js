@@ -14,8 +14,10 @@
    V32-FIX: Cache-Bump v11→v12 — Voice-Bug (doppelte uploadVoice → undefined)
    behoben, Profilbild-Tap im Chat öffnet Profil.
    V33-FIX: Cache-Bump v12→v13 — crew+ Matching (Tinder-Style Swipe-Deck,
-   get_match_candidates/swipe_user/get_my_matches). */
-const CACHE = 'crew-v13';
+   get_match_candidates/swipe_user/get_my_matches).
+   V34-FIX: Cache-Bump v13→v14 — crew+ eigene Leiste (Für dich / Feed / Crews),
+   Crew-Suche + „Crew gründen". */
+const CACHE = 'crew-v14';
 const ASSETS = [
   '/index.html',
   '/manifest.json',
