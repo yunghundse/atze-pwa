@@ -10,8 +10,12 @@
    V30-FIX: Cache-Bump v9→v10 — crew+ Vollbild (Header+Zurück), öffentlicher
    Feed, „Offen für Connects" nur noch in crew+.
    V31-FIX: Cache-Bump v10→v11 — Crew-Tab neu geordnet (Chats+Freunde oben),
-   Freunde-Nachricht-Button poliert, crew+ Vernetzen-Button. */
-const CACHE = 'crew-v11';
+   Freunde-Nachricht-Button poliert, crew+ Vernetzen-Button.
+   V32-FIX: Cache-Bump v11→v12 — Voice-Bug (doppelte uploadVoice → undefined)
+   behoben, Profilbild-Tap im Chat öffnet Profil.
+   V33-FIX: Cache-Bump v12→v13 — crew+ Matching (Tinder-Style Swipe-Deck,
+   get_match_candidates/swipe_user/get_my_matches). */
+const CACHE = 'crew-v13';
 const ASSETS = [
   '/index.html',
   '/manifest.json',

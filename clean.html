@@ -6867,6 +6867,11 @@ body.light :is(
           <span class="hsc-tx"><b>Offen für Connects</b><span id="connectsSub">Aus</span></span>
           <span class="hm-sw" id="connectsSw"></span>
         </button>
+        <button class="cp-match-cta" id="cpMatchCta" type="button">
+          <span class="cp-match-emo" aria-hidden="true">💜</span>
+          <span class="cp-match-tx"><b>Leute kennenlernen</b><span>Swipe dich durch Leute, die offen für Connects sind</span></span>
+          <span class="cp-match-go" aria-hidden="true">›</span>
+        </button>
         <h2 class="modal-h" style="margin-top:4px">Für dich heute ✨</h2>
         <p class="modal-sub" id="dfSub">Leute, die zu dir passen — nach Nähe, Interessen &amp; gemeinsamen Freunden.</p>
         <button class="btn-sec" id="dfPostBtn" type="button" style="width:100%;margin:2px 0 10px">📸 Beitrag erstellen</button>
@@ -6876,6 +6881,39 @@ body.light :is(
         <div id="dfFeed" class="cp-feed"></div>
         <div class="ps-sec-l" style="margin-top:22px">👥 Crews entdecken</div>
         <div id="dfCrews" class="uc-list" style="padding:0"></div>
+      </div>
+    </div>
+  </div>
+  <!-- crew+ MATCHING (Tinder-Style Swipe-Deck) -->
+  <div class="modal" id="matchDeck">
+    <div class="modal-card md-card">
+      <div class="cp-head">
+        <button class="cp-back" data-close="matchDeck" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="cp-head-tx"><b>Kennenlernen</b><span>offen für Connects · im Umkreis</span></div>
+        <button class="md-matches-btn" id="mdMatchesBtn" type="button" aria-label="Deine Matches">💜<span class="md-matches-n" id="mdMatchesN" hidden>0</span></button>
+      </div>
+      <div class="md-stage" id="mdStage">
+        <div class="md-loading" id="mdLoading"><div class="spinner" style="margin:0 auto"></div></div>
+        <div class="md-empty" id="mdEmpty" hidden>
+          <div class="md-empty-emo">🫧</div>
+          <b>Gerade niemand Neues</b>
+          <span>Hier tauchen Leute auf, die offen für Connects sind und in deiner Nähe. Schau später nochmal — oder schalte selbst „Offen für Connects" an.</span>
+        </div>
+        <div class="md-cards" id="mdCards"></div>
+      </div>
+      <div class="md-actions" id="mdActions" hidden>
+        <button class="md-act pass" id="mdPass" type="button" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button class="md-act like" id="mdLike" type="button" aria-label="Like">💜</button>
+      </div>
+    </div>
+    <div class="md-match-ov" id="mdMatchOv" hidden>
+      <div class="md-match-inner">
+        <div class="md-match-spark" aria-hidden="true">✨</div>
+        <h2>Ihr matcht!</h2>
+        <p id="mdMatchTx">Ihr seid beide offen füreinander.</p>
+        <div class="md-match-avs"><span class="md-match-av" id="mdMatchMe"></span><span class="md-match-heart">💜</span><span class="md-match-av" id="mdMatchOther"></span></div>
+        <button class="btn-pri" id="mdMatchMsg" type="button" style="width:100%">💬 Nachricht schreiben</button>
+        <button class="btn-sec" id="mdMatchSkip" type="button" style="width:100%;margin-top:8px">Weiter swipen</button>
       </div>
     </div>
   </div>
@@ -10133,6 +10171,58 @@ body.light :is(
 .cp-feed{ display: flex; flex-direction: column; gap: 14px; }
 .cp-feed-empty{ font-size: 12.5px; color: var(--c-text-3); padding: 12px 6px; text-align: center; line-height: 1.5;
   background: rgba(var(--fg-rgb),.04); border: 1px solid rgba(var(--fg-rgb),.08); border-radius: 14px; }
+/* crew+ Kennenlernen-CTA */
+.cp-match-cta{ display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 14px 16px; border: 0; border-radius: 18px; text-align: left; cursor: pointer;
+  background: linear-gradient(135deg, rgba(139,92,246,.9), rgba(236,72,153,.82)); box-shadow: 0 12px 30px -14px rgba(168,140,255,.9); color: #fff; }
+.cp-match-cta:active{ transform: scale(.985); }
+.cp-match-emo{ font-size: 26px; flex: none; }
+.cp-match-tx{ flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.cp-match-tx b{ font-size: 15.5px; font-weight: 900; }
+.cp-match-tx span{ font-size: 12px; opacity: .92; }
+.cp-match-go{ font-size: 22px; font-weight: 800; opacity: .9; flex: none; }
+/* Swipe-Deck (Tinder-Style) */
+#matchDeck .modal-card{ height: 100vh; height: 100dvh; max-height: none; width: 100%; max-width: none; border-radius: 0; overflow: hidden; padding: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #160f26 0%, #0c0817 100%); }
+#matchDeck .modal-card::before{ display: none; }
+.md-matches-btn{ position: relative; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--c-surface-2); border: .5px solid var(--c-violet-line); font-size: 18px; display: grid; place-items: center; cursor: pointer; }
+.md-matches-n{ position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #EC4899; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.md-stage{ flex: 1 1 auto; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 14px 16px 4px; }
+.md-loading{ position: absolute; inset: 0; display: grid; place-items: center; }
+.md-empty{ max-width: 320px; text-align: center; display: flex; flex-direction: column; gap: 8px; padding: 20px; }
+.md-empty-emo{ font-size: 48px; }
+.md-empty b{ font-size: 18px; font-weight: 800; }
+.md-empty span{ font-size: 13px; color: var(--c-text-3); line-height: 1.5; }
+.md-cards{ position: relative; width: 100%; max-width: 420px; height: 100%; max-height: 620px; }
+.md-card-item{ position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: #241a3a; box-shadow: 0 24px 60px -20px rgba(0,0,0,.7); border: 1px solid rgba(255,255,255,.08);
+  will-change: transform; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.md-card-item.behind{ transform: scale(.94) translateY(14px); filter: brightness(.8); pointer-events: none; }
+.md-card-photo{ position: absolute; inset: 0; background-size: cover; background-position: center; background-color: #2b2440; }
+.md-card-photo.noimg{ display: grid; place-items: center; font-size: 88px; font-weight: 800; color: rgba(255,255,255,.85); background: linear-gradient(135deg,#5b4b86,#2b2440); }
+.md-card-grad{ position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(180deg, transparent, rgba(8,5,16,.92)); }
+.md-card-info{ position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 18px 20px; color: #fff; }
+.md-card-name{ font-size: 25px; font-weight: 900; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
+.md-card-name .age{ font-size: 20px; font-weight: 600; opacity: .92; }
+.md-card-dist{ font-size: 13px; opacity: .9; margin-top: 3px; }
+.md-card-bio{ font-size: 13.5px; opacity: .92; margin-top: 7px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.md-card-chips{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.md-card-chip{ font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(4px); }
+.md-stamp{ position: absolute; top: 26px; padding: 6px 14px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: .04em; border: 3px solid; opacity: 0; transform: rotate(-12deg); }
+.md-stamp.like{ left: 20px; color: #34D399; border-color: #34D399; }
+.md-stamp.nope{ right: 20px; color: #FF6B6B; border-color: #FF6B6B; transform: rotate(12deg); }
+.md-actions{ flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 8px 0 calc(var(--safe-bot) + 18px); }
+.md-act{ width: 64px; height: 64px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; box-shadow: 0 12px 28px -12px rgba(0,0,0,.7); }
+.md-act:active{ transform: scale(.9); }
+.md-act.pass{ background: #fff; color: #FF5A6E; }
+.md-act.pass svg{ width: 28px; height: 28px; }
+.md-act.like{ width: 72px; height: 72px; font-size: 32px; background: linear-gradient(135deg,#8B5CF6,#EC4899); color: #fff; }
+.md-match-ov{ position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(circle at 50% 38%, rgba(139,92,246,.5), rgba(8,5,16,.94) 70%); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.md-match-inner{ width: 100%; max-width: 360px; text-align: center; }
+.md-match-spark{ font-size: 40px; }
+.md-match-inner h2{ font-size: 34px; font-weight: 900; margin: 4px 0 4px; background: linear-gradient(135deg,#C4B5FD,#F9A8D4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.md-match-inner p{ font-size: 14px; color: var(--c-text-2); margin: 0 0 18px; }
+.md-match-avs{ display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 22px; }
+.md-match-av{ width: 84px; height: 84px; border-radius: 50%; background-size: cover; background-position: center; background-color: #2b2440; border: 3px solid rgba(255,255,255,.85); display: grid; place-items: center; font-size: 30px; font-weight: 800; color: #fff; }
+.md-match-heart{ font-size: 30px; }
 /* ============ /Home Glas-Politur Phase 2 ============ */
 </style>
 
@@ -11793,6 +11883,128 @@ body.light :is(
   if ($('fyDiscoverBtn')) $('fyDiscoverBtn').addEventListener('click', () => { try{ switchTab('crew'); }catch(_){ try{ openDiscoverFeed(); }catch(__){} } });
   /* crew + : der bewusste Schritt in die Social-Erweiterung (neue Leute) */
   if ($('crewPlusBtn')) $('crewPlusBtn').addEventListener('click', () => { try{ openCrewPlus(); }catch(_){} });
+
+  /* ===== crew+ Matching — Tinder-Style Swipe-Deck ===== */
+  let _mdQueue = [], _mdBusy = false, _mdLastMatch = null;
+  function _mdDist(km){ if (km == null) return ''; return km < 1 ? Math.round(km*1000)+' m' : km.toFixed(km<10?1:0)+' km'; }
+  function openMatchDeck(){
+    try{ hap('medium'); }catch(_){}
+    openModal('matchDeck');
+    const ov = $('mdMatchOv'); if (ov) ov.hidden = true;
+    loadMatchDeck();
+    try{ refreshMatchCount(); }catch(_){}
+  }
+  async function refreshMatchCount(){
+    try{ const r = await sb.rpc('get_my_matches'); const n = ((r && r.data) || []).length;
+      const el = $('mdMatchesN'); if (el){ el.textContent = n; el.hidden = n <= 0; } }catch(_){}
+  }
+  async function loadMatchDeck(){
+    const cards = $('mdCards'), empty = $('mdEmpty'), loading = $('mdLoading'), acts = $('mdActions');
+    if (!cards) return;
+    cards.innerHTML = ''; if (empty) empty.hidden = true; if (loading) loading.hidden = false; if (acts) acts.hidden = true;
+    if (typeof userLat !== 'number' || typeof userLng !== 'number'){
+      if (loading) loading.hidden = true;
+      if (empty){ empty.hidden = false; const b=empty.querySelector('b'), s=empty.querySelector('span'); if(b)b.textContent='Standort fehlt'; if(s)s.textContent='Mit Standort zeigen wir dir Leute in deiner Nähe.'; }
+      return;
+    }
+    let rows = [];
+    try{ const r = await sb.rpc('get_match_candidates', { p_lat: userLat, p_lng: userLng, p_radius_km: 50, p_limit: 30 }); rows = (r && r.data) || []; }catch(_){}
+    if (loading) loading.hidden = true;
+    _mdQueue = rows;
+    if (!rows.length){ if (empty) empty.hidden = false; if (acts) acts.hidden = true; return; }
+    if (acts) acts.hidden = false;
+    renderMatchCards();
+  }
+  function renderMatchCards(){
+    const host = $('mdCards'); if (!host) return;
+    host.innerHTML = '';
+    if (!_mdQueue.length){ const e=$('mdEmpty'); if(e)e.hidden=false; const a=$('mdActions'); if(a)a.hidden=true; return; }
+    const slice = _mdQueue.slice(0, 2);
+    slice.slice().reverse().forEach((p, idx, arr) => {
+      const isTop = (idx === arr.length - 1);
+      const el = document.createElement('div');
+      el.className = 'md-card-item' + (isTop ? '' : ' behind');
+      el.dataset.uid = p.user_id;
+      const photo = p.photo_url ? '<div class="md-card-photo" style="background-image:url(\''+esc(p.photo_url)+'\')"></div>'
+                                : '<div class="md-card-photo noimg">'+esc(initials(p.display_name||'?'))+'</div>';
+      const chips = (p.interests || []).slice(0,3).map(x => '<span class="md-card-chip">'+esc(x)+'</span>').join('')
+                  + (p.shared_interests > 0 ? '<span class="md-card-chip">✨ '+p.shared_interests+' gemeinsam</span>' : '');
+      const dist = _mdDist(p.distance_km);
+      el.innerHTML = photo + '<div class="md-card-grad"></div>' +
+        '<div class="md-stamp like">LIKE</div><div class="md-stamp nope">NÖ</div>' +
+        '<div class="md-card-info">' +
+          '<div class="md-card-name">'+esc((p.display_name||'Crew').split(' ')[0])+(p.age?'<span class="age">'+p.age+'</span>':'')+'</div>' +
+          ((dist || p.is_active) ? '<div class="md-card-dist">'+(dist?'📍 '+esc(dist)+' entfernt':'')+(dist&&p.is_active?' · ':'')+(p.is_active?'gerade aktiv':'')+'</div>' : '') +
+          ((p.bio || p.tagline) ? '<div class="md-card-bio">'+esc(p.bio||p.tagline)+'</div>' : '') +
+          (chips ? '<div class="md-card-chips">'+chips+'</div>' : '') +
+        '</div>';
+      host.appendChild(el);
+      if (isTop) _mdAttachDrag(el, p);
+    });
+  }
+  function _mdTopCard(){ const h=$('mdCards'); return h ? h.querySelector('.md-card-item:not(.behind)') : null; }
+  function _mdAttachDrag(el, p){
+    let sx=0, sy=0, dx=0, dy=0, dragging=false, moved=false;
+    const like = el.querySelector('.md-stamp.like'), nope = el.querySelector('.md-stamp.nope');
+    el.addEventListener('pointerdown', e => { dragging=true; moved=false; sx=e.clientX; sy=e.clientY; el.style.transition='none'; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+    el.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      dx=e.clientX-sx; dy=e.clientY-sy;
+      if (Math.abs(dx) > 6) moved=true;
+      el.style.transform = 'translate('+dx+'px,'+(dy*.3)+'px) rotate('+(dx*.05)+'deg)';
+      if (like) like.style.opacity = Math.max(0, Math.min(1, dx/90));
+      if (nope) nope.style.opacity = Math.max(0, Math.min(1, -dx/90));
+    });
+    const end = () => {
+      if (!dragging) return; dragging=false;
+      el.style.transition='transform .3s ease, opacity .3s ease';
+      if (dx > 95){ _mdFly(el,1); doSwipe('like', p); }
+      else if (dx < -95){ _mdFly(el,-1); doSwipe('pass', p); }
+      else { el.style.transform=''; if(like)like.style.opacity=0; if(nope)nope.style.opacity=0; }
+      dx=dy=0;
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('click', (e) => { if (moved){ e.stopPropagation(); e.preventDefault(); return; } try{ openProfileSheet({ user_id: p.user_id, display_name: p.display_name, photo_url: p.photo_url }); }catch(_){} });
+  }
+  function _mdFly(el, dir){ el.style.transition='transform .32s ease, opacity .32s ease'; el.style.transform='translate('+(dir*window.innerWidth)+'px,40px) rotate('+(dir*18)+'deg)'; el.style.opacity='0'; }
+  async function doSwipe(action, p){
+    if (_mdBusy || !p) return; _mdBusy = true;
+    try{ hap(action==='like'?'medium':'light'); }catch(_){}
+    _mdQueue = _mdQueue.filter(x => x.user_id !== p.user_id);
+    setTimeout(() => { renderMatchCards(); _mdBusy = false; }, 300);
+    try{
+      const r = await sb.rpc('swipe_user', { p_to: p.user_id, p_action: action });
+      const d = r && r.data;
+      if (d && d.is_match){ _mdShowMatch(p); try{ refreshMatchCount(); }catch(_){} }
+    }catch(_){ _mdBusy = false; }
+  }
+  function _mdShowMatch(p){
+    const ov = $('mdMatchOv'); if (!ov) return;
+    _mdLastMatch = p;
+    const me=$('mdMatchMe'), other=$('mdMatchOther');
+    const myPhoto = profile && profile.photo_url;
+    if (me){ me.style.backgroundImage = myPhoto ? 'url(\''+esc(myPhoto)+'\')' : ''; me.textContent = myPhoto ? '' : esc(initials((profile&&(profile.name||profile.username))||'Du')); }
+    if (other){ other.style.backgroundImage = p.photo_url ? 'url(\''+esc(p.photo_url)+'\')' : ''; other.textContent = p.photo_url ? '' : esc(initials(p.display_name||'?')); }
+    const tx=$('mdMatchTx'); if (tx) tx.textContent = 'Du und '+((p.display_name||'Crew').split(' ')[0])+' seid beide offen füreinander.';
+    ov.hidden = false;
+    try{ if (typeof hapPattern==='function') hapPattern('joy'); }catch(_){}
+  }
+  $('cpMatchCta') && $('cpMatchCta').addEventListener('click', openMatchDeck);
+  $('mdLike') && $('mdLike').addEventListener('click', () => { const c=_mdTopCard(), p=_mdQueue[0]; if (c&&p){ _mdFly(c,1); doSwipe('like', p); } });
+  $('mdPass') && $('mdPass').addEventListener('click', () => { const c=_mdTopCard(), p=_mdQueue[0]; if (c&&p){ _mdFly(c,-1); doSwipe('pass', p); } });
+  $('mdMatchSkip') && $('mdMatchSkip').addEventListener('click', () => { const ov=$('mdMatchOv'); if (ov) ov.hidden = true; });
+  $('mdMatchMsg') && $('mdMatchMsg').addEventListener('click', () => {
+    const p=_mdLastMatch, ov=$('mdMatchOv'); if (ov) ov.hidden = true; if (!p) return;
+    try{ closeModal('matchDeck'); }catch(_){}
+    try{ openDm({ user_id: p.user_id, display_name: p.display_name, photo_url: p.photo_url || '' }); }catch(_){}
+  });
+  $('mdMatchesBtn') && $('mdMatchesBtn').addEventListener('click', async () => {
+    try{ const r = await sb.rpc('get_my_matches'); const list=(r&&r.data)||[];
+      if (!list.length){ toast('Noch keine Matches — swipe los 💜', null, null, 'info'); return; }
+      const m = list[0]; try{ closeModal('matchDeck'); }catch(_){} openDm({ user_id: m.user_id, display_name: m.display_name, photo_url: m.photo_url || '' });
+    }catch(_){ toast('Konnte Matches nicht laden'); }
+  });
 
   /* Für-dich / Gefolgt Umschalter unter dem Hero (Home-Scope) */
   (function(){
@@ -17148,6 +17360,11 @@ body.light :is(
   }
   $('dmMicCancel') && $('dmMicCancel').addEventListener('click', cancelVoice);
   $('gcMicCancel') && $('gcMicCancel').addEventListener('click', cancelVoice);
+  /* Chat: Tap auf Profilbild/Name oben → Profil der Person öffnen */
+  ['dmAva','dmName'].forEach(id => {
+    const el = $(id);
+    if (el){ el.style.cursor = 'pointer'; el.addEventListener('click', () => { if (dmPartner && dmPartner.user_id){ try{ hap('light'); }catch(_){} try{ openProfileSheet({ user_id: dmPartner.user_id }); }catch(_){} } }); }
+  });
   $('dmMicBtn') && $('dmMicBtn').addEventListener('click', () => {
     if (!dmPartner) return;
     toggleVoice($('dmMicBtn'), async (body) => {
@@ -19481,7 +19698,7 @@ body.light :is(
         const dur = Date.now() - recStart;
         if (dur < 500){ recorder = null; return; }
         const blob = new Blob(recChunks, { type: (recChunks[0] && recChunks[0].type) || 'audio/mp4' });
-        await uploadVoice(blob, dur);
+        await uploadSpotVoice(blob, dur);
         recorder = null;
       };
       recorder.start();
@@ -19503,7 +19720,7 @@ body.light :is(
     $('dtVoice').classList.remove('recording');
     if (recOverlay){ recOverlay.remove(); recOverlay = null; }
   }
-  async function uploadVoice(blob, durMs){
+  async function uploadSpotVoice(blob, durMs){
     if (!currentDetailSpot) return;
     try{
       const ext = (blob.type || '').includes('mp4') ? 'm4a' : ((blob.type || '').includes('webm') ? 'webm' : 'dat');
