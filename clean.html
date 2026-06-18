@@ -1439,6 +1439,9 @@ body.modal-open .tab{ overflow: hidden; }
 .df-chips{ display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .df-chip{ font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 100px; background: rgba(168,140,255,.14); color: var(--c-lavender); border: 1px solid rgba(168,140,255,.22); }
 .df-go{ flex: none; color: var(--c-lavender); font-size: 22px; font-weight: 700; }
+.df-connect{ flex: none; align-self: center; padding: 9px 13px; border: 0; border-radius: 11px; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg,#8B5CF6,#6D28D9); box-shadow: 0 6px 16px -10px rgba(139,92,246,.9); cursor: pointer; white-space: nowrap; }
+.df-connect.on{ background: rgba(var(--fg-rgb),.12); color: var(--c-text-2); box-shadow: none; }
+.df-connect:active{ transform: scale(.95); }
 .df-city{ font-size: 13px; font-weight: 700; color: var(--c-lavender); margin: 2px 0 10px; padding: 9px 13px; background: rgba(168,140,255,.10); border: 1px solid rgba(168,140,255,.2); border-radius: 12px; }
 .df-city b{ color: #F5F3FF; }
 .df-empty{ text-align: center; padding: 34px 18px; color: var(--c-text-2); display: flex; flex-direction: column; gap: 6px; }
@@ -7228,12 +7231,7 @@ body.light :is(
       </div>
       <div class="cw-usearch" style="display:none"><input id="cwUserSearch" type="search" placeholder="Leute suchen (@handle oder Name)" autocapitalize="none" autocorrect="off" /></div>
       <div class="cw-search-res" id="cwSearchRes"></div>
-      <button class="cw-crew-card cw-privat-sec" id="cwCrewCard" type="button">
-        <span class="cw-crew-card-tx"><b>Bring deine Crew zusammen <i>✦</i></b><span>Lade Leute ein, plant was zusammen.</span></span>
-        <span class="cw-crew-card-go">›</span>
-      </button>
-      <div class="cw-sec-h cw-privat-sec"><span class="cw-sec-bar"></span><span class="cw-sec-t">Was deine Leute machen</span><span class="cw-sec-hint" id="cwFeedHint" hidden>← wischen →</span></div>
-      <div class="cw-feed" id="cwFeed"></div>
+      <!-- Nachrichten zuerst — Chats ganz oben -->
       <div class="cw-sec-h cw-privat-sec"><span class="cw-sec-bar"></span><span class="cw-sec-t">Nachrichten</span></div>
       <button class="cw-chat-card cw-privat-sec" id="cwChatPrivate" type="button">
         <span class="cw-chat-ic priv">💬</span>
@@ -7246,11 +7244,7 @@ body.light :is(
         <span class="cw-chat-tx"><b>Crew Chats</b><span>Gruppen-Nachrichten deiner Crews</span></span>
         <span class="cw-chat-go">›</span>
       </button>
-      <button class="cw-add-friends" id="cwAddFriends" hidden>
-        <span class="cw-af-ic">👋</span>
-        <span class="cw-af-tx"><b>Freunde hinzufügen</b><span>Per Code, Link oder Email einladen</span></span>
-        <span class="cw-af-go">›</span>
-      </button>
+      <!-- Freundschaftsanfragen + Deine Freunde direkt darunter -->
       <button class="cw-req-banner" id="cwReqBanner" hidden>
         <span class="cw-req-ic">📨</span>
         <span class="cw-req-tx" id="cwReqText">Neue Freundschaftsanfragen</span>
@@ -7258,8 +7252,21 @@ body.light :is(
       </button>
       <div class="cw-req-list" id="cwReqList"></div>
       <div class="cw-req-list" id="cwFollowReq"></div>
-      <div class="cw-groups" id="cwGroups"></div>
       <div class="cw-friends" id="cwFriends"></div>
+      <button class="cw-add-friends" id="cwAddFriends" hidden>
+        <span class="cw-af-ic">👋</span>
+        <span class="cw-af-tx"><b>Freunde hinzufügen</b><span>Per Code, Link oder Email einladen</span></span>
+        <span class="cw-af-go">›</span>
+      </button>
+      <!-- Crew-CTA -->
+      <button class="cw-crew-card cw-privat-sec" id="cwCrewCard" type="button">
+        <span class="cw-crew-card-tx"><b>Bring deine Crew zusammen <i>✦</i></b><span>Lade Leute ein, plant was zusammen.</span></span>
+        <span class="cw-crew-card-go">›</span>
+      </button>
+      <!-- Aktivität darunter -->
+      <div class="cw-sec-h cw-privat-sec"><span class="cw-sec-bar"></span><span class="cw-sec-t">Was deine Leute machen</span><span class="cw-sec-hint" id="cwFeedHint" hidden>← wischen →</span></div>
+      <div class="cw-feed" id="cwFeed"></div>
+      <div class="cw-groups" id="cwGroups"></div>
       <div class="cw-suggest" id="cwSuggest"></div>
       <!-- V6: Emoji-Summary-Karten entfernt — die Zähler stecken in den Segment-Badges (Safety/Freunde/Crews) -->
       <input class="cw-search" id="cwSearch" placeholder="Suche Crew-Mitglied …" />
@@ -9434,7 +9441,8 @@ body.light :is(
 .cwf-n{ font-size: 14px; font-weight: 700; color: var(--c-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cwf-h{ font-size: 12px; color: var(--c-text-3); }
 .cwf-go{ color: var(--c-text-3); font-size: 20px; }
-.cwf-msg{ width: 38px; height: 38px; flex: none; border: 0; border-radius: 11px; font-size: 16px; background: rgba(var(--c-violet-rgb),.16); cursor: pointer; }
+.cwf-msg{ display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; flex: none; border: 0; border-radius: 11px; font-size: 12.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg,#8B5CF6,#6D28D9); box-shadow: 0 6px 16px -10px rgba(139,92,246,.95); cursor: pointer; }
+.cwf-msg svg{ width: 16px; height: 16px; }
 .cwf-msg:active{ transform: scale(.95); }
 /* Foto-Feed (Instagram-Stil) */
 .photo-feed{ display: flex; flex-direction: column; gap: 16px; }
@@ -11652,7 +11660,7 @@ body.light :is(
       const reasons = dfReasons(p).map(x => '<span class="df-chip">' + esc(x) + '</span>').join('');
       const dist = dfDist(p.distance_km);
       const sub = p.tagline || p.bio || '';
-      return '<button class="df-card" type="button" data-df-uid="' + esc(p.user_id) + '">' +
+      return '<div class="df-card" data-df-uid="' + esc(p.user_id) + '">' +
         '<div class="df-av" style="' + av + '">' + (av ? '' : esc(initials(p.display_name || '?'))) + (p.is_active ? '<span class="df-live"></span>' : '') + '</div>' +
         '<div class="df-main">' +
           '<div class="df-nm">' + esc((p.display_name || 'Crew').split(' ')[0]) +
@@ -11661,13 +11669,27 @@ body.light :is(
           (sub ? '<div class="df-bio">' + esc(sub.slice(0, 70)) + '</div>' : '') +
           (reasons ? '<div class="df-chips">' + reasons + '</div>' : '') +
         '</div>' +
-        '<span class="df-go" aria-hidden="true">›</span>' +
-      '</button>';
+        '<button class="df-connect" type="button" data-dfollow="' + esc(p.user_id) + '">+ Vernetzen</button>' +
+      '</div>';
     }).join('');
-    host.querySelectorAll('.df-card[data-df-uid]').forEach(c => c.addEventListener('click', () => {
+    host.querySelectorAll('.df-card[data-df-uid]').forEach(c => c.addEventListener('click', (e) => {
+      if (e.target.closest('.df-connect')) return;
       const uid = c.dataset.dfUid;
       try{ closeModal('discoverFeedModal'); }catch(_){}
       try{ openProfileSheet({ user_id: uid }); }catch(_){}
+    }));
+    host.querySelectorAll('.df-connect').forEach(b => b.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (b.classList.contains('on') || b.disabled) return;
+      b.disabled = true; b.textContent = '…';
+      try{
+        const r = await sb.rpc('follow_user', { p_user_id: b.dataset.dfollow });
+        if (r && r.error) throw r.error;
+        const st = r && r.data;
+        b.classList.add('on');
+        b.textContent = st === 'friends' ? '🫶 Befreundet' : (st === 'pending' ? '⏳ Angefragt' : '✓ Vernetzt');
+        hap('light');
+      }catch(err){ b.disabled = false; b.textContent = '+ Vernetzen'; try{ toast('Vernetzen hat nicht geklappt — nochmal?'); }catch(_){} }
     }));
   }
   function openDiscoverFeed(){
@@ -21119,7 +21141,7 @@ body.light :is(
       const live = f.is_live ? '<span class="cwf-live"></span>' : '';
       return '<div class="cwf-row" data-open-uid="' + f.user_id + '"><div class="cwf-av" style="' + av + '">' + (av ? '' : esc(initials(f.display_name || '?'))) + live + '</div>' +
         '<div class="cwf-tx"><div class="cwf-n">' + esc(f.display_name || 'Crew') + '</div><div class="cwf-h">' + (f.username ? '@' + esc(f.username) : '') + '</div></div>' +
-        '<button class="cwf-msg" data-msg-uid="' + f.user_id + '" data-nm="' + esc(f.display_name || 'Crew') + '" data-ph="' + esc(f.photo_url || '') + '" data-la="' + esc(f.last_active || '') + '" aria-label="Nachricht">💬</button></div>';
+        '<button class="cwf-msg" data-msg-uid="' + f.user_id + '" data-nm="' + esc(f.display_name || 'Crew') + '" data-ph="' + esc(f.photo_url || '') + '" data-la="' + esc(f.last_active || '') + '" aria-label="Nachricht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Nachricht</button></div>';
     }).join('') + '</div>';
     host.querySelectorAll('.cwf-row[data-open-uid]').forEach(c => c.addEventListener('click', (e) => { if (e.target.closest('.cwf-msg')) return; openProfileSheet({ user_id: c.dataset.openUid }); }));
     host.querySelectorAll('.cwf-msg').forEach(b => b.addEventListener('click', () => openDm({ user_id: b.dataset.msgUid, display_name: b.dataset.nm, photo_url: b.dataset.ph || '', last_seen_at: b.dataset.la || null })));

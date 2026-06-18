@@ -8,8 +8,10 @@
    V29-FIX: Cache-Bump v8→v9 — Build mit Voice-Playback-Fix (iOS-Geste) +
    sauber abgerundeten Onboarding-Bildern.
    V30-FIX: Cache-Bump v9→v10 — crew+ Vollbild (Header+Zurück), öffentlicher
-   Feed, „Offen für Connects" nur noch in crew+. */
-const CACHE = 'crew-v10';
+   Feed, „Offen für Connects" nur noch in crew+.
+   V31-FIX: Cache-Bump v10→v11 — Crew-Tab neu geordnet (Chats+Freunde oben),
+   Freunde-Nachricht-Button poliert, crew+ Vernetzen-Button. */
+const CACHE = 'crew-v11';
 const ASSETS = [
   '/index.html',
   '/manifest.json',
