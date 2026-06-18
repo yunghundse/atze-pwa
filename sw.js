@@ -16,8 +16,10 @@
    V33-FIX: Cache-Bump v12→v13 — crew+ Matching (Tinder-Style Swipe-Deck,
    get_match_candidates/swipe_user/get_my_matches).
    V34-FIX: Cache-Bump v13→v14 — crew+ eigene Leiste (Für dich / Feed / Crews),
-   Crew-Suche + „Crew gründen". */
-const CACHE = 'crew-v14';
+   Crew-Suche + „Crew gründen".
+   V35-FIX: Cache-Bump v14→v15 — Heimweg komplett raus, Home-Badge größer,
+   Online-Status an echte Präsenz gekoppelt, Push-Diagnose-Logging. */
+const CACHE = 'crew-v15';
 const ASSETS = [
   '/index.html',
   '/manifest.json',
