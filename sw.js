@@ -20,8 +20,10 @@
    V35-FIX: Cache-Bump v14→v15 — Heimweg komplett raus, Home-Badge größer,
    Online-Status an echte Präsenz gekoppelt, Push-Diagnose-Logging.
    V36-FIX: Cache-Bump v15→v16 — Connect-Profil (mehrere Fotos + Bio),
-   Match-Deck blättert Fotos, Push beidseitiger Environment-Retry. */
-const CACHE = 'crew-v16';
+   Match-Deck blättert Fotos, Push beidseitiger Environment-Retry.
+   V37-FIX: Cache-Bump v16→v17 — Push-Token wird bei jedem Start aufgefrischt
+   (kein Hängenbleiben veralteter Tokens mehr). */
+const CACHE = 'crew-v17';
 const ASSETS = [
   '/index.html',
   '/manifest.json',

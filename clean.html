@@ -12520,7 +12520,13 @@ body.light :is(
     try{ const r = await sb.from('device_tokens').select('id', { count: 'exact', head: true }).eq('user_id', user.id); hasToken = !!(r && r.count && r.count > 0); }catch(_){}
     try{ perm = nat.pushPermission ? await nat.pushPermission() : 'prompt'; }catch(_){}
     /* Erledigt nur, wenn Erlaubnis erteilt UND Token vorhanden */
-    if (perm === 'granted' && hasToken){ el.hidden = true; return; }
+    if (perm === 'granted' && hasToken){
+      el.hidden = true;
+      /* V37: trotzdem still den AKTUELLEN Token auffrischen (upsert) — sonst bleibt nach Reinstalls
+         ein veralteter Token hängen und Push schlägt mit BadDeviceToken fehl. */
+      try{ if (nat.registerPushDetailed) nat.registerPushDetailed(sb, user.id); else if (nat.registerPush) nat.registerPush(sb, user.id); }catch(_){}
+      return;
+    }
     /* V27: Erlaubnis da, aber Token fehlt (Neuinstallation!) → still neu registrieren, keine Karte nötig */
     if (perm === 'granted' && !hasToken && nat.registerPushDetailed){
       el.hidden = true;
