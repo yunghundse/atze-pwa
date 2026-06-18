@@ -7103,7 +7103,7 @@ body.light :is(
       </div>
       <div class="home-w-near">
       <div class="home-div">In deiner Nähe</div>
-      <div class="sec">
+      <div class="sec" hidden>
         <div class="sec-h"><h3>Frei jetzt</h3><span class="sec-hint" id="peopleNearHint">wer ist in der Nähe</span></div>
         <button class="open-bar" id="openBar" type="button">
           <span class="open-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M12 3l1.9 5.1a2 2 0 0 0 1.2 1.2L20 11l-4.9 1.7a2 2 0 0 0-1.2 1.2L12 19l-1.9-5.1a2 2 0 0 0-1.2-1.2L4 11l4.9-1.7a2 2 0 0 0 1.2-1.2L12 3z"/></svg></span>
@@ -8213,7 +8213,7 @@ body.light :is(
           </div>
           <button class="set-toggle" id="setWorldRank" type="button"></button>
         </div>
-        <div class="set-toggle-row">
+        <div class="set-toggle-row" hidden>
           <div>
             <div class="set-row-t">🌟 In „Könnte passen" auffindbar</div>
             <div class="set-row-s">Leute mit deinem Vibe in der Nähe finden dich & können „Hi" sagen. Opt-in.</div>
@@ -10070,6 +10070,8 @@ body.light :is(
   border-radius: var(--r-3);
   box-shadow: var(--elev-2), var(--glass-edge);
 }
+/* Home: mehr Bodenluft, damit die letzte Karte sicher frei über der Glas-Nav liegt */
+#tab-home{ padding-bottom: calc(var(--nav-h) + var(--safe-bot) + 52px) !important; }
 /* ============ /Home Glas-Politur Phase 2 ============ */
 </style>
 
@@ -14012,7 +14014,7 @@ body.light :is(
     }
     let actsHtml;
     if (fs === 'self'){ actsHtml = ''; }
-    else if (fs === 'friends'){ actsHtml = '<button class="mab pri" data-x="message">💬 Nachricht</button><button class="mab" data-x="poke">👉 Anstupsen</button>' + routeBtn + '<button class="mab danger" data-x="unfriend">Entfernen</button>'; }
+    else if (fs === 'friends'){ actsHtml = '<button class="mab" data-x="poke">👉 Anstupsen</button>' + routeBtn + '<button class="mab danger" data-x="unfriend">Entfernen</button>'; }
     else if (fs === 'pending_out' || fs === 'pending_in'){ actsHtml = routeBtn; }
     else if (fs === 'blocked'){ actsHtml = ''; }
     /* V23: Ein System statt zwei — Folgen (oben in der Action-Row) ist der einzige Connect-Weg.
@@ -14100,7 +14102,10 @@ body.light :is(
     const statusLine = (fs !== 'self' && cleanStatus) ? '<div class="vp-relline" id="psActmeta">' + cleanStatus + '</div>' : '';
     /* Beziehungs-Button (Home-Pill-Stil), zustandsabhängig — nicht bei Freunden (Status reicht) */
     let relBtn = '';
-    if (fs !== 'self' && fs !== 'blocked' && !_isFriend){
+    if (_isFriend){
+      /* IG-Stil: befreundet → direkt schreiben, prominent oben */
+      relBtn = '<button class="vp-rel mab pri" data-x="message">💬 Nachricht</button>';
+    } else if (fs !== 'self' && fs !== 'blocked'){
       if (_iFollow) relBtn = '<button class="vp-rel mab" data-x="unfollow">✓ Du folgst</button>';
       else if (fl && fl.state === 'pending') relBtn = '<button class="vp-rel mab" data-x="unfollow">⏳ Angefragt</button>';
       else if (_followsMe) relBtn = '<button class="vp-rel mab pri" data-x="follow">+ Zurückfolgen</button>';
@@ -14647,7 +14652,7 @@ body.light :is(
   let hsOnlyOfficial = false;
   let hsViewMode = 'map';         /* 'map' | 'list' */
   /* ── Karten-Layer-Umschalter (Prototyp-Logik: ein aktiver Layer steuert die Anzeige) ── */
-  let mapLayer = 'orte';
+  let mapLayer = 'freunde'; /* Karte zeigt nur Freunde — Spots kommen später in crew+ */
   function clearHotspotMarkers(){ mapMarkers.forEach(m => { try{ m.remove(); }catch(_){} }); mapMarkers = []; }
   /* V25: „Draußen"-Layer — Bänke & Grünflächen aus OpenStreetMap (Bubatz-Prinzip), gecacht */
   let glOutdoor = [], _outdoorAt = 0, _outdoorCache = null;
@@ -14687,11 +14692,7 @@ body.light :is(
   function renderHsBar(){
     const bar = $('hsBar'); if (!bar) return;
     const layers = [
-      { id: 'orte',       e: '📍', t: 'Orte' },
-      { id: 'freunde',    e: '👥', t: 'Freunde' },
-      { id: 'momente',    e: '📸', t: 'Momente' },
-      { id: 'offen',      e: '✨', t: 'Offen' },
-      { id: 'draussen',   e: '🌳', t: 'Draußen' }
+      { id: 'freunde',    e: '👥', t: 'Freunde' }
     ];
     bar.innerHTML = layers.map(l => `<button class="hs-chip ${l.id === mapLayer ? 'on' : ''}" data-l="${l.id}"><span>${l.t}</span></button>`).join('');
     bar.querySelectorAll('.hs-chip').forEach(c => c.addEventListener('click', () => setMapLayer(c.dataset.l)));
@@ -14928,6 +14929,8 @@ body.light :is(
       return;
     }
     $('mapState').hidden = true;
+    /* Karte zeigt nur Freunde — keine Spot-Pins mehr laden (Spots → später crew+). */
+    if (mapLayer !== 'orte'){ try{ clearHotspotMarkers(); }catch(_){} try{ renderGLPresence(); }catch(_){} return; }
     try{
       const kind = hsActiveFilter || hsFilter || null;
       /* Officials/Partner: Radius weiter ziehen, damit man sie auch findet */
