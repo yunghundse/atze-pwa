@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
+# Die App selbst (clean.html) + interne/alte Seiten gehören nicht in die öffentliche Suche.
+Disallow: /clean.html
+Disallow: /app.html
+Disallow: /beta.html
+Disallow: /preview-v11.html
+Disallow: /preview-v12.html
+Disallow: /preview-v13.html
 
 Sitemap: https://partycrew.app/sitemap.xml
