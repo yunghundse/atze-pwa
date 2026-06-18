@@ -7883,6 +7883,11 @@ body.light :is(
       <!-- Crew v3: Admin-Bereich — echte Sheets statt prompt() -->
       <div id="cdmAdminPanel" hidden style="margin-top:16px">
         <div class="cdm-invite-label" style="margin-bottom:8px">👑 Admin-Bereich</div>
+        <div class="set-toggle-row" id="cdmDiscoverableRow" hidden>
+          <div><strong>In crew+ entdeckbar</strong><br/><span style="font-size:12px;color:var(--c-text-3)">Leute finden deine private Crew &amp; treten auf Anfrage bei</span></div>
+          <button class="set-toggle" id="cdmDiscoverable" type="button"><span></span></button>
+        </div>
+        <div id="cdmJoinReqs" style="margin:6px 0 8px"></div>
         <button class="cdm-sheet-act" id="apBanner" type="button">🖼 Banner ändern<small>eigenes Bild als Cover hochladen</small></button>
         <button class="cdm-sheet-act" id="apMeta" type="button">📝 Beschreibung &amp; Regeln<small>plus Zeitraum und Ort</small></button>
         <button class="cdm-sheet-act" id="apAnnounce" type="button">📢 Ankündigung anpinnen</button>
@@ -11646,24 +11651,36 @@ body.light :is(
     const host = $('dfCrews'); if (!host) return;
     host.innerHTML = '<div class="empty"><div class="spinner" style="margin:14px auto"></div></div>';
     let data = [];
-    try{ const r = await sb.rpc('discover_public_crews', { p_query: null, p_limit: 20 }); data = (r && r.data) || []; }catch(_){ host.innerHTML = ''; return; }
-    if (!data.length){ host.innerHTML = '<div class="uc-empty" style="padding:8px 4px"><p style="font-size:12.5px;color:var(--c-text-3);margin:0">Noch keine öffentlichen Crews — gründe selbst eine und mach sie öffentlich.</p></div>'; return; }
+    try{ const r = await sb.rpc('discover_crews_plus', { p_query: null, p_limit: 20 }); data = (r && r.data) || []; }catch(_){ host.innerHTML = ''; return; }
+    if (!data.length){ host.innerHTML = '<div class="uc-empty" style="padding:8px 4px"><p style="font-size:12.5px;color:var(--c-text-3);margin:0">Noch keine Crews zum Entdecken — gründe selbst eine (öffentlich oder „in crew+ entdeckbar").</p></div>'; return; }
     host.innerHTML = data.map(c => {
       const fxKey = (c.emoji && FX[c.emoji]) ? c.emoji : 'crew';
+      let label, cls;
+      if (c.is_member){ label = '✓ Drin'; cls = 'in'; }
+      else if (c.requested){ label = '⏳ Angefragt'; cls = 'in'; }
+      else if (c.is_private){ label = '🔒 Anfragen'; cls = ''; }
+      else { label = 'Beitreten'; cls = ''; }
+      const dis = (c.is_member || c.requested) ? ' disabled' : '';
       return '<div class="uc-item">' +
         '<div class="uc-item-emo"><img loading="lazy" decoding="async" class="emo3d" src="' + FX[fxKey] + '" alt=""/></div>' +
-        '<div class="uc-item-info"><div class="uc-item-name">' + esc(c.name) + '</div>' +
+        '<div class="uc-item-info"><div class="uc-item-name">' + esc(c.name) + (c.is_private ? ' <span style="font-size:9px;background:rgba(45,212,191,.16);color:#7ff0e0;padding:1px 6px;border-radius:6px">privat</span>' : '') + '</div>' +
           '<div class="uc-item-meta">' + c.member_count + ' Mitglied' + (Number(c.member_count) !== 1 ? 'er' : '') + (c.description ? ' · ' + esc(c.description.slice(0, 40)) : '') + '</div></div>' +
-        '<button class="cw-circle-btn ' + (c.is_member ? 'in' : '') + '" data-dfjoin="' + c.id + '"' + (c.is_member ? ' disabled' : '') + '>' + (c.is_member ? '✓ Drin' : 'Beitreten') + '</button>' +
+        '<button class="cw-circle-btn ' + cls + '" data-dfjoin="' + c.id + '" data-priv="' + (c.is_private ? '1' : '0') + '"' + dis + '>' + label + '</button>' +
       '</div>';
     }).join('');
     host.querySelectorAll('[data-dfjoin]').forEach(b => b.addEventListener('click', async () => {
-      const id = b.dataset.dfjoin; b.disabled = true; b.textContent = 'Trete bei …';
+      const id = b.dataset.dfjoin; const priv = b.dataset.priv === '1';
+      b.disabled = true; b.textContent = priv ? 'Anfrage …' : 'Trete bei …';
       try{
-        const r2 = await sb.rpc('join_public_crew', { p_crew_id: id }); if (r2 && r2.error) throw r2.error;
-        toast('Crew beigetreten', null, null, 'success'); b.textContent = '✓ Drin'; b.classList.add('in');
-        try{ renderMyCrewsList(); }catch(_){} try{ renderGroups(); }catch(_){}
-      }catch(e){ toast('Fehler: ' + (e.message || e)); b.disabled = false; b.textContent = 'Beitreten'; }
+        if (priv){
+          const r = await sb.rpc('request_join_crew', { p_crew_id: id }); if (r && r.error) throw r.error;
+          if ((r && r.data) === 'joined'){ b.textContent = '✓ Drin'; b.classList.add('in'); try{ renderMyCrewsList(); }catch(_){} }
+          else { b.textContent = '⏳ Angefragt'; b.classList.add('in'); toast('Anfrage gesendet — der Owner bestätigt', null, null, 'info'); }
+        } else {
+          const r = await sb.rpc('join_public_crew', { p_crew_id: id }); if (r && r.error) throw r.error;
+          b.textContent = '✓ Drin'; b.classList.add('in'); toast('Crew beigetreten', null, null, 'success'); try{ renderMyCrewsList(); }catch(_){} try{ renderGroups(); }catch(_){}
+        }
+      }catch(e){ toast('Fehler: ' + (e.message || e)); b.disabled = false; b.textContent = priv ? '🔒 Anfragen' : 'Beitreten'; }
     }));
   }
   /* crew+ : Bestätigungs-Gate vor dem öffentlichen Bereich (einmal bestätigen, dann gemerkt) */
@@ -18387,10 +18404,47 @@ body.light :is(
   function cdmSheetClose(){ const sh = $('cdmSheet'); if (sh) sh.classList.remove('show'); }
   $('cdmSheet') && $('cdmSheet').addEventListener('click', (e) => { if (e.target === $('cdmSheet')) cdmSheetClose(); });
   /* Admin-Bereich (Mehr-Tab) */
+  async function renderCdmJoinRequests(){
+    const host = $('cdmJoinReqs'); if (!host || !cdmCurrent) return;
+    if (cdmCurrent.owner_id !== user.id){ host.innerHTML = ''; return; }
+    let rows = [];
+    try{ const r = await sb.rpc('list_crew_join_requests', { p_crew_id: cdmCurrent.id }); rows = (r && r.data) || []; }catch(_){ host.innerHTML = ''; return; }
+    if (!rows.length){ host.innerHTML = ''; return; }
+    host.innerHTML = '<div class="cdm-invite-label" style="margin:2px 0 6px">📨 ' + rows.length + ' Beitritts-Anfrage' + (rows.length !== 1 ? 'n' : '') + '</div>' +
+      rows.map(r => '<div class="uc-item">' +
+        '<div class="uc-item-emo uc-init"' + (r.photo_url ? ' style="background-image:url(' + esc(r.photo_url) + ');background-size:cover"' : '') + '>' + (r.photo_url ? '' : esc((r.name || '?').slice(0,1).toUpperCase())) + '</div>' +
+        '<div class="uc-item-info"><div class="uc-item-name">' + esc(r.name || 'Jemand') + '</div><div class="uc-item-meta">möchte beitreten</div></div>' +
+        '<div style="display:flex;gap:6px"><button class="cw-circle-btn" data-acc="' + r.id + '">Annehmen</button><button class="cw-circle-btn" data-dec="' + r.id + '" style="background:rgba(var(--fg-rgb),.07)">✕</button></div>' +
+      '</div>').join('');
+    host.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true; try{ await sb.rpc('respond_crew_join_request', { p_request_id: b.dataset.acc, p_accept: true }); toast('Angenommen — ist jetzt in der Crew', null, null, 'success'); renderCdmJoinRequests(); try{ renderCdmMemberList(); }catch(_){} }catch(e){ b.disabled = false; toast('Fehler: ' + (e.message || e)); }
+    }));
+    host.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true; try{ await sb.rpc('respond_crew_join_request', { p_request_id: b.dataset.dec, p_accept: false }); renderCdmJoinRequests(); }catch(e){ b.disabled = false; toast('Fehler: ' + (e.message || e)); }
+    }));
+  }
   function renderCdmAdminPanel(){
     const panel = $('cdmAdminPanel'); if (!panel) return;
     panel.hidden = !cdmIsAdmin();
     if (panel.hidden) return;
+    /* crew+ : Entdeckbarkeit (nur private Crews) + Beitritts-Anfragen */
+    (async () => {
+      try{
+        const row = $('cdmDiscoverableRow'), tg = $('cdmDiscoverable');
+        if (row && tg && cdmCurrent){
+          let d = null;
+          try{ const r = await sb.from('user_crews_v2').select('discoverable,is_private').eq('id', cdmCurrent.id).limit(1); d = r && r.data && r.data[0]; }catch(_){}
+          row.hidden = !(d && d.is_private);
+          tg.classList.toggle('on', !!(d && d.discoverable));
+          tg.onclick = async () => {
+            const on = !tg.classList.contains('on'); tg.classList.toggle('on', on);
+            try{ await sb.rpc('set_crew_discoverable', { p_crew_id: cdmCurrent.id, p_on: on }); toast(on ? 'Crew ist jetzt in crew+ entdeckbar' : 'Wieder privat — nicht entdeckbar', null, null, 'info'); }
+            catch(e){ tg.classList.toggle('on', !on); toast('Fehler: ' + (e.message || e)); }
+          };
+        }
+      }catch(_){}
+      try{ renderCdmJoinRequests(); }catch(_){}
+    })();
     $('apBanner').onclick = () => $('cdmBannerFile').click();
     $('apAnnounce').onclick = () => cdmEditAnnounce();
     $('apMeta').onclick = () => {
