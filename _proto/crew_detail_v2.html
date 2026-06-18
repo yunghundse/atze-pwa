@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>crew_detail_v2 — Mockup</title>
+<style>
+:root{
+  --c-violet:#8B5CF6; --c-violet-2:#6366F1; --c-violet-3:#A855F7; --c-violet-rgb:139,92,246;
+  --c-lavender:#C4B5FD; --pink:#EC4899; --amber:#FF9D6E; --safe:#34D399;
+  --c-bg:#0A0713; --fg-rgb:255,255,255;
+  --c-text-1:#FAFAFA; --c-text-2:rgba(255,255,255,.78); --c-text-3:rgba(255,255,255,.55);
+  --c-line:rgba(255,255,255,.07);
+  --surface-card:linear-gradient(180deg, rgba(48,40,78,.6) 0%, rgba(22,17,40,.66) 100%);
+  --glass-bg:rgba(58,48,92,.42); --glass-border:rgba(255,255,255,.14);
+  --elev-2:0 16px 36px -20px rgba(0,0,0,.82), inset 0 1px 0 rgba(255,255,255,.06);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --r:18px;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; }
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  color:var(--c-text-1); background:var(--c-bg);
+  background-image:
+    radial-gradient(120% 70% at 12% -5%, rgba(var(--c-violet-rgb),.30) 0%, transparent 55%),
+    radial-gradient(70% 40% at 50% 105%, rgba(var(--c-violet-rgb),.20) 0%, transparent 60%);
+  -webkit-font-smoothing:antialiased;
+}
+.app{ width:100%; max-width:430px; margin:0 auto; min-height:100vh; padding-bottom:84px; position:relative; }
+.fx{ width:1em; height:1em; object-fit:contain; vertical-align:-.16em; display:inline-block; }
+img.fx{ filter:drop-shadow(0 2px 5px rgba(0,0,0,.35)); }
+
+/* ============ HERO ============ */
+.hero{ position:relative; height:204px; overflow:hidden;
+  background:
+    radial-gradient(130% 95% at 80% 6%, rgba(var(--c-violet-rgb),.55), transparent 52%),
+    linear-gradient(140deg,#5a4790 0%,#2f2350 58%,#160f26 100%); }
+.hero::after{ content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(10,7,19,0) 26%, rgba(10,7,19,.55) 64%, var(--c-bg) 100%); }
+.hero-top{ position:absolute; top:0; left:0; right:0; z-index:3;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:14px 14px 0; padding-top:max(14px, env(safe-area-inset-top)); }
+.icon-btn{ width:36px; height:36px; border-radius:50%; border:0; cursor:pointer;
+  background:rgba(10,7,19,.5); color:#fff; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  display:grid; place-items:center; }
+.icon-btn svg{ width:18px; height:18px; stroke:#fff; stroke-width:2.4; fill:none; }
+
+/* Bereichs-Marker (sicherer Kern) */
+.area-badge{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px;
+  font-size:11.5px; font-weight:700; letter-spacing:.01em;
+  background:rgba(var(--c-violet-rgb),.14); border:1px solid rgba(168,140,255,.30);
+  color:var(--c-lavender); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+.area-badge .fx{ width:15px; height:15px; }
+
+/* Frosted-Glass-Info ueber Hero-Unterkante */
+.hero-info{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:0 18px 14px;
+  display:flex; align-items:flex-end; gap:13px; }
+.crew-av{ position:relative; width:66px; height:66px; border-radius:19px; flex:none;
+  background:linear-gradient(150deg,#6d59b0,#3a2c63); border:2.5px solid var(--c-bg);
+  box-shadow:0 10px 26px -10px rgba(var(--c-violet-rgb),.8);
+  display:grid; place-items:center; font-size:25px; font-weight:800; color:#E9E1FF; }
+.crew-av .crown{ position:absolute; top:-12px; right:-9px; width:26px; height:26px; transform:rotate(14deg); }
+.hero-titles{ flex:1; min-width:0; padding-bottom:3px; }
+.hero-titles h1{ margin:0; font-size:24px; font-weight:800; letter-spacing:-.02em; line-height:1.1;
+  text-shadow:0 2px 12px rgba(0,0,0,.5); }
+.hero-sub{ margin-top:4px; font-size:12.5px; color:rgba(255,255,255,.72); font-weight:600; }
+.hero-sub b{ color:#fff; }
+
+/* Vibe-Persona (ersetzt den Fake-„automatisch aus Interessen"-Block) */
+.vibe{ margin:13px 16px 0; display:flex; align-items:center; gap:10px;
+  background:var(--surface-card); border:1px solid var(--c-line); border-radius:14px; padding:11px 13px; }
+.vibe .fx{ width:26px; height:26px; flex:none; }
+.vibe p{ margin:0; font-size:13px; line-height:1.4; color:var(--c-text-2); }
+.vibe p b{ color:var(--c-lavender); font-weight:700; }
+
+/* ============ LIVE-PRAESENZ ============ */
+.section{ margin:20px 16px 0; }
+.sec-h{ display:flex; align-items:center; justify-content:space-between; margin:0 2px 10px; }
+.sec-h h2{ margin:0; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--c-text-3); }
+.sec-h .link{ font-size:12px; font-weight:700; color:var(--c-lavender); }
+
+.presence{ background:var(--surface-card); border:1px solid var(--c-line); border-radius:var(--r); padding:14px 14px 13px; }
+.pres-rail{ display:flex; gap:14px; }
+.pres-p{ display:flex; flex-direction:column; align-items:center; gap:6px; width:54px; }
+.av{ position:relative; width:50px; height:50px; border-radius:50%;
+  background:linear-gradient(150deg,#5b4a8f,#332a52); display:grid; place-items:center;
+  font-size:15px; font-weight:800; color:#E9E1FF; }
+.ring-out{ box-shadow:0 0 0 2.5px var(--c-bg), 0 0 0 5px var(--safe), 0 0 16px rgba(52,211,153,.45); }
+.ring-open{ box-shadow:0 0 0 2.5px var(--c-bg), 0 0 0 5px var(--c-lavender), 0 0 16px rgba(196,181,253,.4); }
+.ring-home{ box-shadow:0 0 0 2.5px var(--c-bg), 0 0 0 5px rgba(255,255,255,.16); opacity:.82; }
+.av .live-dot{ position:absolute; right:-1px; bottom:-1px; width:13px; height:13px; border-radius:50%;
+  background:var(--safe); border:2.5px solid var(--c-bg); }
+.pres-nm{ font-size:11px; font-weight:600; color:var(--c-text-2); }
+.pres-st{ font-size:9.5px; color:var(--c-text-3); }
+.pres-line{ margin-top:13px; padding-top:12px; border-top:1px solid var(--c-line);
+  font-size:12.5px; color:var(--c-text-2); display:flex; align-items:center; gap:7px; }
+.pulse-dot{ width:8px; height:8px; border-radius:50%; background:var(--safe); flex:none;
+  box-shadow:0 0 0 0 rgba(52,211,153,.6); animation:pulse 2s infinite; }
+@keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(52,211,153,.5);} 70%{ box-shadow:0 0 0 9px rgba(52,211,153,0);} 100%{ box-shadow:0 0 0 0 rgba(52,211,153,0);} }
+.pres-line b{ color:#fff; }
+
+/* ============ SAFETY BENTO ============ */
+.bento{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.bento-card{ position:relative; border-radius:16px; padding:14px; cursor:pointer; overflow:hidden;
+  background:var(--surface-card); border:1px solid var(--c-line); transition:transform .12s var(--ease); }
+.bento-card:active{ transform:scale(.98); }
+.bento-card .fx{ width:30px; height:30px; }
+.bento-card h3{ margin:9px 0 2px; font-size:14.5px; font-weight:800; }
+.bento-card p{ margin:0; font-size:11.5px; color:var(--c-text-3); line-height:1.35; }
+.bento-wide{ grid-column:1 / -1; display:flex; align-items:center; gap:14px;
+  background:linear-gradient(100deg, rgba(52,211,153,.16), rgba(var(--c-violet-rgb),.10));
+  border:1px solid rgba(52,211,153,.28); }
+.bento-wide .fx{ width:38px; height:38px; flex:none; }
+.bento-wide .bw-tx{ flex:1; }
+.bento-wide h3{ margin:0 0 2px; }
+.bento-sos{ background:linear-gradient(150deg, rgba(255,157,110,.16), rgba(236,72,153,.10));
+  border:1px solid rgba(255,157,110,.32); }
+.bento-go{ margin-left:auto; align-self:center; color:var(--safe); font-weight:800; font-size:13px; }
+
+/* ============ AKTIONEN ============ */
+.actions{ display:flex; gap:10px; }
+.btn{ flex:1; border:0; cursor:pointer; border-radius:14px; padding:13px; font-size:14px; font-weight:800;
+  display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .12s var(--ease); }
+.btn:active{ transform:scale(.97); }
+.btn .fx{ width:19px; height:19px; }
+.btn-primary{ background:linear-gradient(135deg,#FFB48C,var(--amber)); color:#2a1408; box-shadow:0 10px 22px -12px rgba(255,157,110,.9); }
+.btn-ghost{ background:var(--glass-bg); border:1px solid var(--glass-border); color:#fff; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+
+/* ============ MOMENTE ============ */
+.moments{ display:flex; gap:11px; overflow-x:auto; padding:2px 16px 4px; margin:0 -16px;
+  scrollbar-width:none; }
+.moments::-webkit-scrollbar{ display:none; }
+.moment{ flex:none; width:120px; height:152px; border-radius:16px; position:relative; overflow:hidden;
+  border:1px solid var(--c-line); background-size:cover; background-position:center; }
+.m1{ background:linear-gradient(160deg,#7b4bd0,#3a1f63); }
+.m2{ background:linear-gradient(160deg,#d0617f,#5a2440); }
+.m3{ background:linear-gradient(160deg,#4b63d0,#1f2a5a); }
+.moment::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 40%,rgba(10,7,19,.8)); }
+.moment .m-meta{ position:absolute; left:9px; right:9px; bottom:9px; z-index:2; font-size:11px; font-weight:700; }
+.moment .m-sub{ font-size:9.5px; color:rgba(255,255,255,.7); font-weight:600; }
+.live-badge{ position:absolute; top:8px; left:8px; z-index:3; display:flex; align-items:center; gap:5px;
+  background:rgba(236,72,153,.92); color:#fff; font-size:9.5px; font-weight:800; letter-spacing:.06em;
+  padding:3px 8px; border-radius:999px; box-shadow:0 4px 12px rgba(236,72,153,.5); }
+.live-badge .ld{ width:6px; height:6px; border-radius:50%; background:#fff; animation:blink 1.1s infinite; }
+@keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+.moment-add{ flex:none; width:120px; height:152px; border-radius:16px; cursor:pointer;
+  border:1.5px dashed rgba(var(--c-violet-rgb),.45); background:rgba(var(--c-violet-rgb),.07);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  color:var(--c-lavender); font-size:12px; font-weight:700; }
+.moment-add .fx{ width:26px; height:26px; }
+
+/* ============ ANGEPINNT ============ */
+.pinned{ display:flex; gap:12px; background:linear-gradient(100deg, rgba(var(--c-violet-rgb),.14), rgba(168,140,255,.05));
+  border:1px solid rgba(var(--c-violet-rgb),.26); border-radius:16px; padding:13px 14px; }
+.pinned .fx{ width:24px; height:24px; flex:none; margin-top:1px; }
+.pinned .pin-lbl{ font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--c-lavender); }
+.pinned .pin-tx{ font-size:13.5px; color:var(--c-text-1); margin-top:3px; line-height:1.4; }
+.pinned .pin-by{ font-size:11px; color:var(--c-text-3); margin-top:4px; }
+
+/* ============ MITGLIEDER ============ */
+.mem{ background:var(--surface-card); border:1px solid var(--c-line); border-radius:var(--r); overflow:hidden; }
+.mem-row{ display:flex; align-items:center; gap:12px; padding:12px 14px; border-bottom:1px solid var(--c-line); }
+.mem-row:last-child{ border-bottom:0; }
+.mem-av{ width:42px; height:42px; border-radius:50%; flex:none; background:linear-gradient(150deg,#5b4a8f,#332a52);
+  display:grid; place-items:center; font-size:14px; font-weight:800; color:#E9E1FF; }
+.mem-main{ flex:1; min-width:0; }
+.mem-nm{ font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px; }
+.role{ display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; }
+.role .fx{ width:12px; height:12px; }
+.role-owner{ background:rgba(255,193,80,.16); color:#FFD27D; }
+.role-admin{ background:rgba(var(--c-violet-rgb),.16); color:var(--c-lavender); }
+.mem-st{ font-size:11.5px; color:var(--c-text-3); margin-top:1px; }
+.mem-dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+.dot-out{ background:var(--safe); } .dot-open{ background:var(--c-lavender); } .dot-home{ background:rgba(255,255,255,.25); }
+.mem-invite{ display:flex; align-items:center; justify-content:center; gap:8px; padding:13px;
+  color:var(--c-lavender); font-size:13px; font-weight:700; cursor:pointer; background:rgba(var(--c-violet-rgb),.06); }
+
+/* warmer Empty-State */
+.empty{ text-align:center; padding:22px 18px; background:var(--surface-card); border:1px dashed var(--c-line); border-radius:var(--r); }
+.empty .fx{ width:34px; height:34px; }
+.empty h3{ margin:8px 0 3px; font-size:14px; }
+.empty p{ margin:0; font-size:12px; color:var(--c-text-3); }
+
+/* ============ TABS ============ */
+.tabs{ position:fixed; left:0; right:0; bottom:0; z-index:10; display:flex; gap:4px; padding:8px 14px;
+  padding-bottom:max(10px, env(safe-area-inset-bottom)); max-width:430px; margin:0 auto;
+  background:linear-gradient(180deg, rgba(10,7,19,0), rgba(10,7,19,.92) 35%); }
+.tab{ flex:1; text-align:center; padding:10px; border-radius:13px; font-size:12.5px; font-weight:700;
+  color:var(--c-text-3); border:0; background:transparent; cursor:pointer; }
+.tab.on{ color:#fff; background:var(--glass-bg); border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <button class="icon-btn" aria-label="zurueck"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <span class="area-badge"><img class="fx" src="/img/fluentui/Shield/3D/shield_3d.png" alt=""> crew · sicherer Bereich</span>
+    </div>
+    <div class="hero-info">
+      <div class="crew-av">MA<img class="crown fx" src="/img/fluentui/Crown/3D/crown_3d.png" alt=""></div>
+      <div class="hero-titles">
+        <h1>Mauerpark Crew</h1>
+        <div class="hero-sub"><b>4 Mitglieder</b> · 2 gerade unterwegs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIBE-PERSONA (kein Fake-Auto-Block) -->
+  <div class="vibe">
+    <img class="fx" src="/img/fluentui/Mirror ball/3D/mirror_ball_3d.png" alt="">
+    <p><b>Spontane Naechte, immer zusammen heim.</b> Eure Crew lebt von kurzfristigen Plaenen und langen Abenden.</p>
+  </div>
+
+  <!-- LIVE-PRAESENZ -->
+  <div class="section">
+    <div class="sec-h"><h2>Gerade da</h2><span class="link">Karte</span></div>
+    <div class="presence">
+      <div class="pres-rail">
+        <div class="pres-p"><div class="av ring-out">JA<span class="live-dot"></span></div><span class="pres-nm">Jan</span><span class="pres-st">unterwegs</span></div>
+        <div class="pres-p"><div class="av ring-out">MI<span class="live-dot"></span></div><span class="pres-nm">Mia</span><span class="pres-st">unterwegs</span></div>
+        <div class="pres-p"><div class="av ring-open">LE</div><span class="pres-nm">Leon</span><span class="pres-st">offen</span></div>
+        <div class="pres-p"><div class="av ring-home">SA</div><span class="pres-nm">Sara</span><span class="pres-st">daheim</span></div>
+      </div>
+      <div class="pres-line"><span class="pulse-dot"></span><span><b>Mia</b> ist gerade im Crew-Chat</span></div>
+    </div>
+  </div>
+
+  <!-- SAFETY BENTO -->
+  <div class="section">
+    <div class="sec-h"><h2>Safety</h2></div>
+    <div class="bento">
+      <div class="bento-card bento-wide">
+        <img class="fx" src="/img/fluentui/Shield/3D/shield_3d.png" alt="">
+        <div class="bw-tx"><h3>Heimweg starten</h3><p>Deine Crew kriegt Bescheid, wenn du nicht ankommst.</p></div>
+        <span class="bento-go">Los &rsaquo;</span>
+      </div>
+      <div class="bento-card">
+        <img class="fx" src="/img/fluentui/Round pushpin/3D/round_pushpin_3d.png" alt="">
+        <h3>Live-Standort</h3><p>Teile deine Position mit der Crew.</p>
+      </div>
+      <div class="bento-card bento-sos">
+        <img class="fx" src="/img/fluentui/Sos button/3D/sos_button_3d.png" alt="">
+        <h3>SOS</h3><p>Sofort-Alarm an alle Safety-Kontakte.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AKTIONEN -->
+  <div class="section">
+    <div class="actions">
+      <button class="btn btn-primary"><img class="fx" src="/img/fluentui/Party popper/3D/party_popper_3d.png" alt=""> Plan starten</button>
+      <button class="btn btn-ghost"><img class="fx" src="/img/fluentui/Camera/3D/camera_3d.png" alt=""> Moment</button>
+    </div>
+  </div>
+
+  <!-- MOMENTE -->
+  <div class="section">
+    <div class="sec-h"><h2>Eure Momente</h2><span class="link">Alle</span></div>
+    <div class="moments">
+      <div class="moment m1">
+        <span class="live-badge"><span class="ld"></span>LIVE</span>
+        <div class="m-meta">Heute Abend<div class="m-sub">3 dabei · gerade aktiv</div></div>
+      </div>
+      <div class="moment m2"><div class="m-meta">Maliege Festival<div class="m-sub">vor 2 Wochen</div></div></div>
+      <div class="moment m3"><div class="m-meta">Mias Geburtstag<div class="m-sub">im Mai</div></div></div>
+      <div class="moment-add"><img class="fx" src="/img/fluentui/Camera with flash/3D/camera_with_flash_3d.png" alt="">Moment<br>teilen</div>
+    </div>
+  </div>
+
+  <!-- ANGEPINNT -->
+  <div class="section">
+    <div class="pinned">
+      <img class="fx" src="/img/fluentui/Round pushpin/3D/round_pushpin_3d.png" alt="">
+      <div>
+        <div class="pin-lbl">Angepinnt</div>
+        <div class="pin-tx">Samstag 22 Uhr Vorgluehen bei Mia. Bringt was zu trinken mit.</div>
+        <div class="pin-by">von Jan</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MITGLIEDER -->
+  <div class="section">
+    <div class="sec-h"><h2>Mitglieder · 4</h2></div>
+    <div class="mem">
+      <div class="mem-row">
+        <div class="mem-av">JA</div>
+        <div class="mem-main"><div class="mem-nm">Jan <span class="role role-owner"><img class="fx" src="/img/fluentui/Crown/3D/crown_3d.png" alt="">Owner</span></div><div class="mem-st">gerade unterwegs</div></div>
+        <span class="mem-dot dot-out"></span>
+      </div>
+      <div class="mem-row">
+        <div class="mem-av">MI</div>
+        <div class="mem-main"><div class="mem-nm">Mia <span class="role role-admin"><img class="fx" src="/img/fluentui/Star/3D/star_3d.png" alt="">Co-Admin</span></div><div class="mem-st">gerade unterwegs</div></div>
+        <span class="mem-dot dot-out"></span>
+      </div>
+      <div class="mem-row">
+        <div class="mem-av">LE</div>
+        <div class="mem-main"><div class="mem-nm">Leon</div><div class="mem-st">offen fuer Begegnungen</div></div>
+        <span class="mem-dot dot-open"></span>
+      </div>
+      <div class="mem-row">
+        <div class="mem-av">SA</div>
+        <div class="mem-main"><div class="mem-nm">Sara</div><div class="mem-st">daheim · vor 3 Std aktiv</div></div>
+        <span class="mem-dot dot-home"></span>
+      </div>
+      <div class="mem-invite"><img class="fx" src="/img/fluentui/People hugging/3D/people_hugging_3d.png" alt="" style="width:18px;height:18px"> Freund einladen</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on">Crew</button>
+    <button class="tab">Chat</button>
+    <button class="tab">Map</button>
+    <button class="tab">Mehr</button>
+  </div>
+
+</div>
+</body>
+</html>

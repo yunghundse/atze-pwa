@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"/>
+<title>crew. · Karten-Navigation (Snap-Logik) Prototyp</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{
+  --bg:#0F0A1F; --violet:#8B5CF6; --violet2:#6366F1; --lav:#A88CFF; --amber:#FF9D6E;
+  --green:#34D399; --pink:#EC4899; --gold:#FFD60A; --blue:#60A5FA;
+  --ink:#fff; --ink2:rgba(255,255,255,.74); --ink3:rgba(255,255,255,.5);
+  --line:rgba(168,140,255,.18); --glass:rgba(15,15,28,.82);
+  --disp:'Sora',sans-serif; --body:'Inter',sans-serif;
+  --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+#map{position:fixed;inset:0;width:100vw;height:100dvh}
+
+/* ===== Kopf: Ort + Wetter (wie Snap-Header) ===== */
+.top-head{position:fixed;top:calc(var(--safe-top) + 10px);left:60px;right:60px;z-index:20;text-align:center;pointer-events:none}
+.top-head .place{font-family:var(--disp);font-weight:800;font-size:19px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.top-head .wx{font-size:12.5px;color:var(--ink2);margin-top:1px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.head-ava{position:fixed;top:calc(var(--safe-top) + 8px);left:14px;z-index:21;width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--violet),var(--violet2));display:grid;place-items:center;font-weight:900;font-size:15px;
+  border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.head-globe{position:fixed;top:calc(var(--safe-top) + 8px);right:14px;z-index:21;width:42px;height:42px;border-radius:50%;
+  background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
+
+/* ===== Top-Chips (Layer-Wechsel — Kern der Snap-Logik) ===== */
+.chips{position:fixed;top:calc(var(--safe-top) + 60px);left:0;right:0;z-index:20;display:flex;gap:8px;overflow-x:auto;
+  padding:6px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:100px;
+  background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);
+  font-weight:700;font-size:13.5px;color:var(--ink2);white-space:nowrap;transition:transform .12s}
+.chip .e{font-size:15px}
+.chip:active{transform:scale(.94)}
+.chip.on{background:linear-gradient(135deg,var(--violet),var(--violet2));border-color:transparent;color:#fff;box-shadow:0 6px 18px -6px rgba(139,92,246,.8)}
+
+/* ===== Marker ===== */
+.mk{cursor:pointer}
+/* Place (Ort) */
+.mk-place{display:flex;align-items:center;gap:6px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+.mk-place .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none;
+  background:linear-gradient(135deg,var(--violet),var(--violet2));border:2px solid rgba(255,255,255,.92);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.mk-place .lbl{font-family:var(--disp);font-weight:800;font-size:12.5px;color:#fff;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.mk-place.mine .ic{background:linear-gradient(135deg,var(--gold),var(--violet))}
+.mk-place.visited .ic{background:linear-gradient(135deg,var(--green),#1ea860)}
+.mk-place.visited .ic::after{content:"✓";position:absolute;transform:translate(11px,-11px);font-size:11px;background:var(--green);border-radius:50%;width:15px;height:15px;display:grid;place-items:center;border:1.5px solid #fff}
+/* Friend (Bitmoji-Stand-in) */
+.mk-friend{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.mk-friend .av{width:46px;height:46px;border-radius:50%;background-size:cover;background-position:center;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.mk-friend.story .av{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 6px 16px rgba(0,0,0,.6)}
+.mk-friend .nm{margin-top:4px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:100px;padding:2px 8px;font-weight:700;font-size:10.5px;white-space:nowrap}
+.mk-me .av{border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,92,246,.5),0 6px 16px rgba(0,0,0,.6)}
+.mk-me .beam{position:absolute;top:40px;left:50%;transform:translateX(-50%);width:64px;height:42px;background:radial-gradient(54% 100% at 50% 0%,rgba(139,92,246,.5),transparent 72%);clip-path:polygon(50% 0,100% 100%,0 100%);z-index:-1}
+/* Trend (glühender Hotspot) */
+.mk-trend{width:54px;height:54px;border-radius:50%;cursor:pointer;background-size:cover;background-position:center;border:2px solid var(--amber);
+  box-shadow:0 0 0 4px rgba(255,157,110,.25),0 0 22px rgba(255,157,110,.6);animation:trendpulse 2.2s ease-in-out infinite}
+@keyframes trendpulse{0%,100%{box-shadow:0 0 0 4px rgba(255,157,110,.25),0 0 22px rgba(255,157,110,.5)}50%{box-shadow:0 0 0 9px rgba(255,157,110,0),0 0 28px rgba(255,157,110,.8)}}
+/* Memory (Foto-Pin) */
+.mk-mem{width:48px;height:48px;border-radius:14px;cursor:pointer;background-size:cover;background-position:center;border:2.5px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.6);transform:rotate(-4deg)}
+
+/* ===== Rechte Steuer-Säule ===== */
+.ctrls{position:fixed;right:14px;bottom:calc(var(--safe-bot) + 150px);z-index:20;display:flex;flex-direction:column;gap:11px}
+.ctrl{width:46px;height:46px;border-radius:15px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid var(--line);color:var(--lav);display:grid;place-items:center;font-size:18px}
+.ctrl:active{transform:scale(.92)}
+.ctrl.on{background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;border-color:transparent}
+.ctrl.ghost.on{background:linear-gradient(135deg,#3A4A5C,#2b2440)}
+
+/* FAB (UNSER Button — bleibt) */
+.fab{position:fixed;right:16px;bottom:calc(var(--safe-bot) + 92px);z-index:22;width:60px;height:60px;border-radius:50%;border:0;
+  background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;font-size:30px;display:grid;place-items:center;
+  box-shadow:0 12px 30px -8px rgba(139,92,246,.9)}
+.fab:active{transform:scale(.93)}
+
+/* % entdeckt-Band (Fußspuren) */
+.disc{position:fixed;left:14px;bottom:calc(var(--safe-bot) + 92px);z-index:20;display:flex;align-items:center;gap:7px;
+  background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);
+  border-radius:100px;padding:9px 14px;font-weight:800;font-size:12.5px}
+.disc b{color:var(--lav)}
+
+/* ===== Unten: Suche + Freunde-Carousel ===== */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(var(--safe-bot) + 12px);
+  background:linear-gradient(0deg,rgba(8,6,15,.92),transparent)}
+.dock-search{display:flex;align-items:center;gap:9px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:100px;padding:11px 16px;margin-bottom:10px}
+.dock-search input{flex:1;border:0;background:transparent;color:#fff;font-size:14px;outline:none}
+.dock-search input::placeholder{color:var(--ink3)}
+.dock-friends{display:flex;gap:11px;overflow-x:auto;scrollbar-width:none}
+.dock-friends::-webkit-scrollbar{display:none}
+.df{flex:0 0 auto;text-align:center;cursor:pointer}
+.df .av{width:50px;height:50px;border-radius:50%;background-size:cover;background-position:center;border:2px solid var(--line)}
+.df.story .av{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+.df .nm{font-size:10px;color:var(--ink2);margin-top:3px;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== Bottom-Sheet (Place / Friend / Memory / Layer-Listen) ===== */
+.sheet-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#15101f;border-radius:26px 26px 0 0;border-top:1px solid var(--line);
+  transform:translateY(102%);transition:transform .3s cubic-bezier(.22,1,.36,1);max-height:82vh;overflow-y:auto;
+  padding:10px 18px calc(var(--safe-bot) + 22px)}
+.sheet.on{transform:none}
+.sheet-grip{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:4px auto 14px}
+.sheet-hero{height:160px;border-radius:18px;background-size:cover;background-position:center;margin-bottom:14px;position:relative;background-color:#0d0a18}
+.sheet-hero .cat{position:absolute;left:10px;bottom:10px;background:rgba(8,6,15,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:100px;padding:5px 12px;font-weight:800;font-size:12px}
+.sheet h2{font-family:var(--disp);font-size:23px;font-weight:900;margin:0 0 4px;letter-spacing:-.4px}
+.sheet .sub{color:var(--ink2);font-size:14px;margin:0 0 14px;line-height:1.5}
+.sheet-stats{display:flex;gap:10px;margin-bottom:16px}
+.sheet-stat{flex:1;background:#1b1530;border:1px solid var(--line);border-radius:14px;padding:11px;text-align:center}
+.sheet-stat .v{font-family:var(--disp);font-weight:800;font-size:16px}
+.sheet-stat .k{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.sheet-acts{display:flex;gap:9px}
+.sheet-acts button{flex:1;border:0;border-radius:14px;padding:14px;font-family:var(--disp);font-weight:800;font-size:14px;color:#fff;background:#1b1530;border:1px solid var(--line)}
+.sheet-acts button.pri{background:linear-gradient(135deg,var(--violet),var(--violet2));border-color:transparent}
+.sheet-acts button.danger{background:rgba(236,72,153,.15);border-color:rgba(236,72,153,.4);color:#FCA5C7}
+.sheet-acts button:active{transform:scale(.97)}
+/* Layer-Liste (Memories / Besucht / Im Trend / Freunde) */
+.lyr-title{font-family:var(--disp);font-weight:900;font-size:21px;margin:2px 0 4px}
+.lyr-sub{color:var(--ink2);font-size:13px;margin:0 0 14px}
+.lyr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lyr-grid .cell{aspect-ratio:1;border-radius:14px;background-size:cover;background-position:center;background-color:#1b1530;position:relative;cursor:pointer}
+.lyr-grid .cell .tag{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:700;text-shadow:0 1px 3px #000}
+.lyr-row{display:flex;align-items:center;gap:13px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.lyr-row .av{width:44px;height:44px;border-radius:50%;background-size:cover;background-position:center;flex:none;background-color:#1b1530;display:grid;place-items:center;font-weight:800}
+.lyr-row .av.story{border:2px solid var(--pink)}
+.lyr-row .tx{flex:1;min-width:0}
+.lyr-row .tx b{display:block;font-size:15px}
+.lyr-row .tx span{font-size:12.5px;color:var(--ink3)}
+.lyr-row .go{color:var(--ink3);font-size:18px}
+.proto{position:fixed;top:calc(var(--safe-top) + 60px);right:8px;z-index:30;font-size:9px;color:var(--ink3);background:rgba(0,0,0,.4);padding:2px 6px;border-radius:6px;pointer-events:none}
+
+/* Memory-Viewer (Vollbild) */
+.memview{position:fixed;inset:0;z-index:60;background:#000;display:none;align-items:center;justify-content:center}
+.memview.on{display:flex}
+.memview img{max-width:100%;max-height:100%}
+.memview .x{position:absolute;top:calc(var(--safe-top) + 14px);right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);border:0;color:#fff;font-size:20px}
+.memview .meta{position:absolute;left:16px;bottom:calc(var(--safe-bot) + 20px);font-weight:700;text-shadow:0 1px 4px #000}
+</style></head>
+<body>
+<div id="map"></div>
+
+<div class="head-ava" id="headAva">JN</div>
+<div class="top-head"><div class="place" id="hPlace">Radolfzell am Bodensee</div><div class="wx">☀️ 23 °C</div></div>
+<div class="head-globe" id="hGlobe">🌍</div>
+
+<!-- Top-Chips = Layer-Wechsel (Snap-Logik) -->
+<div class="chips" id="chips"></div>
+
+<div class="ctrls">
+  <button class="ctrl ghost" id="cGhost" title="Geistmodus">👻</button>
+  <button class="ctrl" id="cLayers" title="3D">🧊</button>
+  <button class="ctrl" id="cLocate" title="Auf mich">🎯</button>
+</div>
+
+<div class="disc" id="disc" hidden>👣 <b id="discPct">24,2 %</b> entdeckt</div>
+<button class="fab" id="fab" aria-label="Spot anlegen">＋</button>
+
+<div class="dock">
+  <div class="dock-search"><span>🔍</span><input id="search" placeholder="Orte, Freunde, Spots suchen"/></div>
+  <div class="dock-friends" id="dockFriends"></div>
+</div>
+
+<div class="sheet-scrim" id="scrim"></div>
+<div class="sheet" id="sheet"><div class="sheet-grip"></div><div id="sheetBody"></div></div>
+
+<div class="memview" id="memview"><button class="x" id="memX">✕</button><img id="memImg" alt=""/><div class="meta" id="memMeta"></div></div>
+<div class="proto">Prototyp · Snap-Karten-Logik</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const C={lng:8.969,lat:47.742};   /* Radolfzell */
+
+/* ============================================================
+   DATEN-MODELL — Mock. So docken die Layer später an unser System an:
+   places     → hotspots (is_official / öffentliche Orte)         RPC get_visible_hotspots_v3
+   mySpots    → hotspots WHERE owner_id = me                       (eigene Spots, löschbar)
+   friends    → get_crew_live_locations + get_friend_live_locations
+   trending   → hotspots/stories mit hoher Aktivität (member_count, heat)
+   memories   → location-getaggte Fotos (neue Tabelle: memories)
+   visited    → places die man besucht hat (Fußspur-Crossing / check-ins)
+   footprints → fog/trail (crew_fog + crew_trail, % entdeckt)
+   ============================================================ */
+const DB = {
+  places:[
+    {id:'p1',name:"McDonald's",cat:'Fast Food',e:'🍔',lng:8.961,lat:47.747,img:'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600'},
+    {id:'p2',name:'Lidl',cat:'Supermarkt',e:'🛒',lng:8.973,lat:47.740,img:'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=600'},
+    {id:'p3',name:'REWE',cat:'Supermarkt',e:'🛒',lng:8.982,lat:47.741,img:'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=600'},
+    {id:'p4',name:'Hotel K99',cat:'Hotel',e:'🏨',lng:8.972,lat:47.751,img:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600'},
+    {id:'p5',name:'Top Game Casino',cat:'Freizeit',e:'🎲',lng:8.979,lat:47.733,img:'https://images.unsplash.com/photo-1606167668584-78701c57f13d?w=600'},
+    {id:'p6',name:'Liebe Pizza & Kebap',cat:'Restaurant',e:'🍕',lng:8.972,lat:47.728,img:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600'}
+  ],
+  mySpots:[
+    {id:'m1',name:'Unser Treffpunkt',cat:'Eigener Spot',e:'📍',lng:8.966,lat:47.744,mine:true,img:'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=600'}
+  ],
+  friends:[
+    {id:'f1',name:'Lena',lng:8.984,lat:47.742,story:true,ago:'eben',av:'https://i.pravatar.cc/100?img=5'},
+    {id:'f2',name:'Jonas',lng:8.958,lat:47.736,story:false,ago:'vor 4 Min',av:'https://i.pravatar.cc/100?img=12'},
+    {id:'f3',name:'Mia',lng:8.990,lat:47.748,story:true,ago:'vor 12 Min',av:'https://i.pravatar.cc/100?img=32'},
+    {id:'f4',name:'Tim',lng:8.951,lat:47.749,story:false,ago:'vor 1 Std',av:'https://i.pravatar.cc/100?img=15'}
+  ],
+  trending:[
+    {id:'t1',name:'Seehalle',cat:'Event heute',views:312,lng:8.977,lat:47.746,img:'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600'},
+    {id:'t2',name:'Strandbad',cat:'Im Trend',views:188,lng:8.96,lat:47.731,img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600'}
+  ],
+  memories:[
+    {id:'me1',title:'Festival',date:'vor 3 T',lng:8.969,lat:47.744,img:'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=600'},
+    {id:'me2',title:'See',date:'vor 1 Wo',lng:8.98,lat:47.738,img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600'},
+    {id:'me3',title:'Crew-Abend',date:'vor 2 Wo',lng:8.955,lat:47.745,img:'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600'}
+  ],
+  visited:['p1','p2','p4']   /* place-ids die man besucht hat */
+};
+
+/* ===== Karte ===== */
+let map, markers=[];
+map=new maplibregl.Map({container:'map',style:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+  center:[C.lng,C.lat],zoom:14,pitch:0,attributionControl:false});
+let is3d=false;
+map.on('load',()=>{ recolor(); setLayer('friends'); setTimeout(()=>map.resize(),200); });
+map.on('styledata',()=>{ try{recolor();}catch(_){}});
+function recolor(){
+  const ly=(map.getStyle().layers)||[];let firstSym;
+  ly.forEach(l=>{const id=(l.id||'').toLowerCase(),t=l.type;if(!firstSym&&t==='symbol')firstSym=l.id;try{
+    if(t==='background')map.setPaintProperty(l.id,'background-color','#0F0A1F');
+    else if(id.includes('water'))map.setPaintProperty(l.id,'fill-color','#0a0716');
+    else if(/park|wood|grass|green/.test(id)&&t==='fill')map.setPaintProperty(l.id,'fill-color','#14112a');
+    else if(id.includes('building')&&t==='fill'){map.setPaintProperty(l.id,'fill-color','#1b1530');map.setPaintProperty(l.id,'fill-opacity',.85);}
+    else if(/road|street|bridge|rail/.test(id)&&t==='line'){const mj=/motorway|trunk|primary/.test(id);map.setPaintProperty(l.id,'line-color',mj?'#3a2e5e':'#241c3d');}
+    else if(t==='fill')map.setPaintProperty(l.id,'fill-color','#120d24');
+    if(t==='symbol'){try{if(map.getLayoutProperty(l.id,'text-field')!==undefined)map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:de'],['get','name']]);}catch(_){}
+      map.setPaintProperty(l.id,'text-color','#A88CFF');map.setPaintProperty(l.id,'text-halo-color','#0a0716');map.setPaintProperty(l.id,'text-halo-width',1.4);}
+  }catch(_){}});
+  map._firstSym=firstSym; add3d(firstSym);
+}
+function add3d(before){try{if(map.getLayer('b3d'))return;const src=map.getStyle().sources;const vk=Object.keys(src).find(k=>src[k].type==='vector');if(!vk)return;
+  map.addLayer({id:'b3d',type:'fill-extrusion',source:vk,'source-layer':'building',minzoom:14,
+    paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],['get','height'],0],0,'#1c1533',60,'#2a1f4a',160,'#3a2a63'],
+      'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.8}},before);
+  map.setLayoutProperty('b3d','visibility',is3d?'visible':'none');}catch(_){}}
+
+function clearMarkers(){markers.forEach(m=>{try{m.remove();}catch(_){}});markers=[];}
+function addEl(html,lng,lat,anchor,onClick){const el=document.createElement('div');el.className='mk';el.innerHTML=html;
+  if(onClick)el.addEventListener('click',e=>{e.stopPropagation();onClick();});
+  markers.push(new maplibregl.Marker({element:el,anchor:anchor||'center'}).setLngLat([lng,lat]).addTo(map));}
+
+/* ===== Layer-Logik (Snap-Kern: ein aktiver Layer steuert, was die Karte zeigt) ===== */
+const CHIPS=[
+  {id:'friends',  t:'Freunde',  e:'👥'},
+  {id:'trending', t:'Im Trend', e:'🔥'},
+  {id:'footprints',t:'Fußspuren',e:'👣'},
+  {id:'visited',  t:'Besucht',  e:'🕓'},
+  {id:'memories', t:'Memories', e:'📸'},
+  {id:'places',   t:'Orte',     e:'📍'}
+];
+let LAYER='friends';
+function renderChips(){
+  $('chips').innerHTML=CHIPS.map(c=>`<button class="chip ${c.id===LAYER?'on':''}" data-l="${c.id}"><span class="e">${c.e}</span>${c.t}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.l)));
+}
+function meHtml(){return `<div class="mk-me mk-friend"><div class="av init" style="background:linear-gradient(135deg,var(--violet),var(--violet2));display:grid;place-items:center;font-weight:900">JN</div><div class="nm" style="color:var(--green)">Ich · eben</div><div class="beam"></div></div>`;}
+
+function setLayer(id){
+  LAYER=id; renderChips(); clearMarkers();
+  $('disc').hidden = (id!=='footprints');
+  /* eigener Avatar immer sichtbar */
+  addEl(meHtml(),C.lng,C.lat,'center');
+  /* eigene Spots sind in fast allen Layern sichtbar (wie Snap „My Places") */
+  if(id==='places'||id==='visited'||id==='friends') DB.mySpots.forEach(s=>addEl(placeHtml(s,'mine'),s.lng,s.lat,'left',()=>openPlace(s,true)));
+
+  if(id==='friends'){
+    DB.friends.forEach(f=>addEl(`<div class="mk-friend ${f.story?'story':''}"><div class="av" style="background-image:url('${f.av}')"></div><div class="nm">${f.name}</div></div>`,f.lng,f.lat,'center',()=>openFriend(f)));
+  }
+  else if(id==='places'){
+    DB.places.forEach(p=>addEl(placeHtml(p,DB.visited.includes(p.id)?'visited':''),p.lng,p.lat,'left',()=>openPlace(p,false)));
+  }
+  else if(id==='trending'){
+    DB.trending.forEach(t=>addEl(`<div class="mk-trend" style="background-image:url('${t.img}')"></div>`,t.lng,t.lat,'center',()=>openTrend(t)));
+    openTrendList();
+  }
+  else if(id==='memories'){
+    DB.memories.forEach(m=>addEl(`<div class="mk-mem" style="background-image:url('${m.img}')"></div>`,m.lng,m.lat,'center',()=>openMemory(m)));
+    openMemList();
+  }
+  else if(id==='visited'){
+    DB.places.filter(p=>DB.visited.includes(p.id)).forEach(p=>addEl(placeHtml(p,'visited'),p.lng,p.lat,'left',()=>openPlace(p,false)));
+    openVisitedList();
+  }
+  else if(id==='footprints'){
+    drawTrail(); openFootprints();
+  } else { drawTrail(true); }
+}
+function placeHtml(p,extra){return `<div class="mk-place ${extra||''}"><div class="ic" style="position:relative">${p.e||'📍'}</div><span class="lbl">${p.name}</span></div>`;}
+
+/* Fußspur-Linie (Mock) */
+function drawTrail(remove){
+  ['trail-glow','trail'].forEach(l=>{try{if(map.getLayer(l))map.removeLayer(l);}catch(_){}});
+  try{if(map.getSource('trail'))map.removeSource('trail');}catch(_){}
+  if(remove)return;
+  const pts=[[8.969,47.742],[8.966,47.744],[8.964,47.747],[8.969,47.748],[8.974,47.746],[8.978,47.743],[8.973,47.740]];
+  map.addSource('trail',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:pts}}});
+  map.addLayer({id:'trail-glow',type:'line',source:'trail',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#A88CFF','line-width':10,'line-opacity':.25,'line-blur':6}},map._firstSym);
+  map.addLayer({id:'trail',type:'line',source:'trail',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#C4B5FD','line-width':3.4,'line-opacity':.95}},map._firstSym);
+}
+
+/* ===== Sheets ===== */
+function openSheet(html){$('sheetBody').innerHTML=html;$('sheet').classList.add('on');$('scrim').classList.add('on');}
+function closeSheet(){$('sheet').classList.remove('on');$('scrim').classList.remove('on');}
+$('scrim').addEventListener('click',closeSheet);
+
+function openPlace(p,mine){
+  map.flyTo({center:[p.lng,p.lat],zoom:16,duration:600});
+  const visited=DB.visited.includes(p.id);
+  openSheet(
+    `<div class="sheet-hero" style="background-image:url('${p.img||''}')"><span class="cat">${p.e||'📍'} ${p.cat||'Ort'}</span></div>`+
+    `<h2>${p.name}</h2><p class="sub">${mine?'Dein eigener Spot — nur du & deine Crew sehen ihn.':'Öffentlicher Ort in der Nähe.'}</p>`+
+    `<div class="sheet-stats"><div class="sheet-stat"><div class="v">${visited?'✓':'–'}</div><div class="k">Besucht</div></div>`+
+    `<div class="sheet-stat"><div class="v">${(Math.random()*0.9+0.1).toFixed(1)} km</div><div class="k">Entfernung</div></div>`+
+    `<div class="sheet-stat"><div class="v">${Math.floor(Math.random()*40)}</div><div class="k">waren hier</div></div></div>`+
+    `<div class="sheet-acts">`+
+      `<button class="pri" onclick="alert('Route (Prototyp)')">🧭 Route</button>`+
+      (mine
+        ? `<button class="danger" id="delSpot">Spot löschen</button>`
+        : `<button onclick="alert('Check-in (Prototyp)')">✋ Bin hier</button>`)+
+    `</div>`
+  );
+  if(mine){$('delSpot').onclick=()=>{DB.mySpots=DB.mySpots.filter(s=>s.id!==p.id);closeSheet();setLayer(LAYER);};}
+}
+function openFriend(f){
+  map.flyTo({center:[f.lng,f.lat],zoom:15,duration:600});
+  openSheet(
+    `<div style="display:flex;align-items:center;gap:14px;margin:6px 0 16px"><div style="width:60px;height:60px;border-radius:50%;background:url('${f.av}') center/cover;border:3px solid ${f.story?'var(--pink)':'var(--line)'}"></div>`+
+    `<div><h2 style="margin:0">${f.name}</h2><div class="sub" style="margin:2px 0 0">📍 zuletzt aktiv ${f.ago}</div></div></div>`+
+    (f.story?`<div class="sheet-hero" style="background:linear-gradient(135deg,#2a1f4a,#3a2a63);display:grid;place-items:center"><span style="font-weight:800">▶ Story ansehen</span></div>`:'')+
+    `<div class="sheet-acts"><button class="pri" onclick="alert('Nachricht (Prototyp)')">💬 Nachricht</button><button onclick="alert('Route (Prototyp)')">🧭 Hinfinden</button><button onclick="alert('Anstupsen (Prototyp)')">👉</button></div>`
+  );
+}
+function openTrend(t){
+  map.flyTo({center:[t.lng,t.lat],zoom:15.5,duration:600});
+  openSheet(`<div class="sheet-hero" style="background-image:url('${t.img}')"><span class="cat">🔥 ${t.cat}</span></div>`+
+    `<h2>${t.name}</h2><p class="sub">${t.views} Leute schauen das gerade · im Trend in deiner Nähe.</p>`+
+    `<div class="sheet-acts"><button class="pri" onclick="alert('Stories (Prototyp)')">▶ Stories ansehen</button><button onclick="alert('Route')">🧭 Route</button></div>`);
+}
+function openMemory(m){$('memImg').src=m.img;$('memMeta').textContent=m.title+' · '+m.date;$('memview').classList.add('on');}
+$('memX').addEventListener('click',()=>$('memview').classList.remove('on'));
+
+/* Layer-Listen (Snap zeigt zu jedem Layer auch eine Liste/Galerie) */
+function openTrendList(){
+  openSheet(`<div class="lyr-title">🔥 Im Trend</div><p class="lyr-sub">Was gerade in deiner Nähe abgeht.</p>`+
+    DB.trending.map(t=>`<div class="lyr-row" data-t="${t.id}"><div class="av" style="background-image:url('${t.img}')"></div><div class="tx"><b>${t.name}</b><span>${t.cat} · ${t.views} Views</span></div><span class="go">›</span></div>`).join(''));
+  $('sheetBody').querySelectorAll('[data-t]').forEach(el=>el.addEventListener('click',()=>{const t=DB.trending.find(x=>x.id===el.dataset.t);if(t)openTrend(t);}));
+}
+function openMemList(){
+  openSheet(`<div class="lyr-title">📸 Memories</div><p class="lyr-sub">Deine Erinnerungen an diesem Ort & in der Stadt.</p><div class="lyr-grid">`+
+    DB.memories.map(m=>`<div class="cell" data-m="${m.id}" style="background-image:url('${m.img}')"><span class="tag">${m.date}</span></div>`).join('')+`</div>`);
+  $('sheetBody').querySelectorAll('[data-m]').forEach(el=>el.addEventListener('click',()=>{const m=DB.memories.find(x=>x.id===el.dataset.m);if(m)openMemory(m);}));
+}
+function openVisitedList(){openSheet(`<div class="lyr-title">🕓 Besucht</div><p class="lyr-sub">Orte, an denen du schon warst.</p>`+
+  DB.places.filter(p=>DB.visited.includes(p.id)).map(p=>`<div class="lyr-row"><div class="av" style="display:grid;place-items:center;font-size:20px">${p.e}</div><div class="tx"><b>${p.name}</b><span>${p.cat} · ✓ besucht</span></div><span class="go">›</span></div>`).join(''));}
+function openFootprints(){openSheet(`<div class="lyr-title">👣 Deine Fußspuren</div><p class="lyr-sub">Jeder Weg deckt die Karte auf — präzise, nur deine eigene Spur.</p>`+
+  `<div class="sheet-stats"><div class="sheet-stat"><div class="v">24,2 %</div><div class="k">entdeckt</div></div><div class="sheet-stat"><div class="v">12,4 km</div><div class="k">diese Woche</div></div><div class="sheet-stat"><div class="v">3</div><div class="k">Gebiete</div></div></div>`+
+  `<div class="lyr-title" style="font-size:16px">🏆 Aktivste diese Woche</div>`+
+  [['Du','12,4 km',true],['Lena','9,1 km'],['Mia','7,8 km'],['Jonas','4,2 km']].map((r,i)=>`<div class="lyr-row" style="${r[2]?'background:rgba(139,92,246,.12);border-radius:12px;padding-left:8px':''}"><div class="av" style="display:grid;place-items:center">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div><div class="tx"><b>${r[0]}</b></div><span style="font-family:var(--disp);font-weight:800;color:var(--lav)">${r[1]}</span></div>`).join(''));}
+
+/* ===== Dock (Freunde-Carousel + Suche) ===== */
+$('dockFriends').innerHTML=DB.friends.map(f=>`<div class="df ${f.story?'story':''}" data-f="${f.id}"><div class="av" style="background-image:url('${f.av}')"></div><div class="nm">${f.name}</div></div>`).join('');
+$('dockFriends').querySelectorAll('.df').forEach(el=>el.addEventListener('click',()=>{const f=DB.friends.find(x=>x.id===el.dataset.f);if(f){setLayer('friends');openFriend(f);}}));
+
+/* ===== Steuer-Säule + FAB ===== */
+$('cGhost').addEventListener('click',()=>$('cGhost').classList.toggle('on'));
+$('cLayers').addEventListener('click',()=>{is3d=!is3d;$('cLayers').classList.toggle('on',is3d);map.easeTo({pitch:is3d?50:0,duration:600});try{map.setLayoutProperty('b3d','visibility',is3d?'visible':'none');}catch(_){}});
+$('cLocate').addEventListener('click',()=>map.flyTo({center:[C.lng,C.lat],zoom:15.5,duration:700}));
+$('hGlobe').addEventListener('click',()=>map.flyTo({center:[C.lng,C.lat],zoom:5,duration:900}));
+$('disc').addEventListener('click',()=>{setLayer('footprints');});
+$('fab').addEventListener('click',()=>{
+  /* „Spot anlegen" — Snap-Logik: Pin an aktueller Position droppen, sofort sichtbar */
+  const s={id:'m'+Date.now(),name:'Neuer Spot',cat:'Eigener Spot',e:'📍',lng:C.lng+(Math.random()-.5)*.004,lat:C.lat+(Math.random()-.5)*.004,mine:true,img:'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=600'};
+  DB.mySpots.push(s); setLayer('places'); openPlace(s,true);
+});
+renderChips();
+</script>
+</body></html>

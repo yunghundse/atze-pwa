@@ -2940,12 +2940,15 @@ button.ps-stat:active{ transform: scale(.95); }
 #crewDetailModal.cdm-chatfocus .cdm-actions,
 #crewDetailModal.cdm-chatfocus .cdm-memberrail,
 #crewDetailModal.cdm-chatfocus .cdm-tabs{ display: none !important; }
-#crewDetailModal.cdm-chatfocus .cdm-head{ margin-top: 0; padding: 12px 52px 12px var(--s-4); align-items: center; gap: 11px; border-bottom: .5px solid rgba(var(--fg-rgb),.08); background: rgba(20,14,34,.5); -webkit-backdrop-filter: var(--glass-blur-sm); backdrop-filter: var(--glass-blur-sm); cursor: pointer; }
+#crewDetailModal.cdm-chatfocus .cdm-head{ margin-top: 0; padding: calc(var(--safe-top) + 12px) 56px 11px var(--s-4); align-items: center; gap: 11px; border-bottom: .5px solid rgba(var(--fg-rgb),.07); background: rgba(20,14,34,.6); -webkit-backdrop-filter: var(--glass-blur-sm); backdrop-filter: var(--glass-blur-sm); cursor: pointer; }
 #crewDetailModal.cdm-chatfocus .cdm-emoji{ width: 40px; height: 40px; min-width: 40px; }
-#crewDetailModal.cdm-chatfocus .cdm-title{ font-size: 17px; }
+#crewDetailModal.cdm-chatfocus .cdm-photo-btn{ display: none; }
+#crewDetailModal.cdm-chatfocus .modal-close{ top: calc(var(--safe-top) + 16px); background: rgba(255,255,255,.08); }
+#crewDetailModal.cdm-chatfocus .cdm-title-wrap{ display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+#crewDetailModal.cdm-chatfocus .cdm-title{ font-size: 17px; line-height: 1.15; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #crewDetailModal.cdm-chatfocus .cdm-title::after{ content: ' ›'; opacity: .45; font-weight: 400; }
 #crewDetailModal.cdm-chatfocus .cdm-safebadge{ display: none; }
-#crewDetailModal.cdm-chatfocus .cdm-meta{ font-size: 11.5px; opacity: .7; }
+#crewDetailModal.cdm-chatfocus .cdm-meta{ font-size: 11.5px; opacity: .65; margin: 1px 0 0; }
 .cdm-input-row{
   display: flex;
   align-items: flex-end;
@@ -7110,10 +7113,12 @@ body.light :is(
         <div class="people-near" id="peopleNear"></div>
       </div>
       <div class="sec">
-        <!-- V32-S2: Spots zuerst — der spielerische Kern. „Was läuft" dahinter. -->
+        <!-- Spot vorerst raus (kommt später in crew+) — Sektion ausgeblendet, #feedSpots bleibt im DOM fürs JS -->
+        <div hidden>
         <div class="sec-h"><h3>📍 Spots in deiner Nähe</h3><button class="more" data-tab="hotspots">Map</button></div>
         <div class="feed" id="feedSpots"></div>
         <button class="spot-cta" id="spotCta" type="button"><span>📍 Eigenen Spot teilen</span></button>
+        </div>
         <div class="sec-h" style="margin-top:16px">
           <h3>Was läuft</h3>
           <div class="feed-tabs" id="feedTabs">
@@ -7151,7 +7156,6 @@ body.light :is(
         <button class="hs-fab-act sos" data-a="sos"><span class="lbl">SOS · Hilfe holen</span><span class="ic">🆘</span></button>
         <button class="hs-fab-act home" data-a="home"><span class="lbl">Heimweg starten</span><span class="ic">🏠</span></button>
         <button class="hs-fab-act checkin" data-a="checkin"><span class="lbl">Check-in · Bin hier</span><span class="ic">✋</span></button>
-        <button class="hs-fab-act spot" data-a="spot"><span class="lbl">Spot anlegen</span><span class="ic">📍</span></button>
       </div>
       <button class="hs-fab" id="hsFab" aria-label="Aktionen">
         <!-- Blitz statt Plus: Quick-Actions (SOS etc.) ≠ Post erstellen (nav-post behält das Plus) -->
@@ -8147,7 +8151,7 @@ body.light :is(
     </div>
 
     <div class="set-pane" data-set-pane="sos">
-      <div class="field">
+      <div class="field" hidden>
         <label>SOS-Knopf-Farbe</label>
         <div class="sos-color-grid">
           <button class="sos-color" data-color="pink" style="background:linear-gradient(135deg,#FE3C72,#FF1F5C)"></button>
@@ -8225,7 +8229,7 @@ body.light :is(
           <button class="btn-sec" id="refreshBlockedBtn" type="button">Liste aktualisieren</button>
         </div>
       </div>
-      <div class="priv-section">
+      <div class="priv-section" hidden>
         <div class="priv-sec-h">Darstellung</div>
         <div class="set-toggle-row">
           <div><div class="set-row-t">Light-Mode</div><div class="set-row-s">Heller Theme statt dunkel</div></div>
@@ -8262,10 +8266,7 @@ body.light :is(
       </div>
       <div class="set-glass">
         <div class="set-glass-h">Was dich erreichen darf</div>
-        <div class="set-toggle-row">
-          <div><div class="set-row-t">Spots in der Nähe</div><div class="set-row-s">Neue Orte in deinem Umkreis</div></div>
-          <button class="set-toggle on" data-npref="spots" type="button"></button>
-        </div>
+        <!-- Spot-Benachrichtigung vorerst raus (kommt später in crew+) -->
         <div class="set-toggle-row">
           <div><div class="set-row-t">Hype</div><div class="set-row-s">Wenn an einem Ort gerade viel los ist</div></div>
           <button class="set-toggle on" data-npref="hype" type="button"></button>
@@ -11386,7 +11387,7 @@ body.light :is(
       var pref = window.crew.store.get('crew-theme');
       var light = pref === 'light' ? true : pref === 'dark' ? false :
         (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-      document.body.classList.toggle('light', !!light);
+      document.body.classList.remove('light'); /* Light-Mode raus — nur Dark */
     })();
     /* Achievements */
     loadAchievements();
@@ -16934,7 +16935,7 @@ body.light :is(
     const path = user.id + '/' + Date.now() + '.' + ext;
     const up = await sb.storage.from('voice-messages').upload(path, blob, { contentType: blob.type || 'audio/mp4', upsert: false });
     if (up.error) throw up.error;
-    return sb.storage.from('voice-messages').getPublicUrl(path).data.publicUrl;
+    return path; /* V37: privater Bucket → Pfad speichern, signierte URL erst beim Abspielen holen */
   }
   async function toggleVoice(btn, onSend){
     if (_rec && _rec.state === 'recording'){ _rec.stop(); return; }
@@ -17008,31 +17009,42 @@ body.light :is(
         toast('Diese Sprachnachricht ist ein altes Format — bitte neu aufnehmen 🎤', null, null, 'warning');
         return;
       }
-      _vaAudio = new Audio(); _vaEl = va;
-      _vaAudio.preload = 'auto';
-      _vaAudio.src = url;
-      va.classList.add('loading');                         /* sofort Feedback, KEIN voreiliger Fehler-Toast */
-      let _vaPlayed = false, _vaDone = false;
-      const _vaFail = () => {
-        /* nur melden, wenn wirklich nichts laeuft UND der Browser final gescheitert ist */
-        if (_vaDone || _vaPlayed || _vaEl !== va || !_vaAudio) return;
-        if (_vaAudio.readyState >= 2 || !_vaAudio.paused) return;   /* spielt doch / ist ladebereit */
-        _vaDone = true;
-        va.classList.remove('playing', 'loading');
-        toast('Sprachnachricht lädt noch — gleich nochmal tippen 🎤', null, null, 'warning');
+      const _vaPlay = (playUrl) => {
+        _vaAudio = new Audio(); _vaEl = va;
+        _vaAudio.preload = 'auto';
+        _vaAudio.src = playUrl;
+        va.classList.add('loading');                         /* sofort Feedback, KEIN voreiliger Fehler-Toast */
+        let _vaPlayed = false, _vaDone = false;
+        const _vaFail = () => {
+          if (_vaDone || _vaPlayed || _vaEl !== va || !_vaAudio) return;
+          if (_vaAudio.readyState >= 2 || !_vaAudio.paused) return;
+          _vaDone = true;
+          va.classList.remove('playing', 'loading');
+          toast('Sprachnachricht lädt noch — gleich nochmal tippen 🎤', null, null, 'warning');
+        };
+        const _vaTry = () => {
+          if (_vaDone || !_vaAudio) return;
+          _vaAudio.play().then(() => {
+            _vaPlayed = true; va.classList.remove('loading'); va.classList.add('playing');
+          }).catch(() => {});
+        };
+        _vaAudio.onended   = () => { _vaDone = true; va.classList.remove('playing', 'loading'); };
+        _vaAudio.oncanplay = _vaTry;
+        _vaAudio.onerror   = () => setTimeout(_vaFail, 1800);
+        _vaTry();
+        setTimeout(_vaTry, 550);
+        setTimeout(_vaFail, 7000);
       };
-      const _vaTry = () => {
-        if (_vaDone || !_vaAudio) return;
-        _vaAudio.play().then(() => {
-          _vaPlayed = true; va.classList.remove('loading'); va.classList.add('playing');
-        }).catch(() => { /* noch nicht gepuffert — canplay/Retry uebernehmen, kein Toast */ });
-      };
-      _vaAudio.onended   = () => { _vaDone = true; va.classList.remove('playing', 'loading'); };
-      _vaAudio.oncanplay = _vaTry;                          /* sobald genug gepuffert: abspielen */
-      _vaAudio.onerror   = () => setTimeout(_vaFail, 1800); /* erst nach Gnadenfrist pruefen */
-      _vaTry();                                             /* sofort versuchen (oft schon im Cache) */
-      setTimeout(_vaTry, 550);                              /* sanfter Retry, falls noch am Puffern */
-      setTimeout(_vaFail, 7000);                            /* erst nach echtem Timeout meckern */
+      /* V37: privater Bucket → Pfad gespeichert, beim Abspielen signierte URL holen. Alte Voices: schon volle URL. */
+      if (/^https?:\/\//.test(url)){ _vaPlay(url); }
+      else {
+        va.classList.add('loading');
+        sb.storage.from('voice-messages').createSignedUrl(url, 3600).then((s) => {
+          const su = s && s.data && s.data.signedUrl;
+          if (su){ _vaPlay(su); }
+          else { va.classList.remove('loading'); toast('Sprachnachricht nicht verfügbar', null, null, 'warning'); }
+        }).catch(() => { va.classList.remove('loading'); toast('Sprachnachricht nicht verfügbar', null, null, 'warning'); });
+      }
       return;
     }
     const cl = e.target.closest && e.target.closest('.chat-loc');
@@ -17758,6 +17770,7 @@ body.light :is(
     const host = $('cdmInfo'); if (!host) return;
     /* V25: Crew-Spots — eure Orte, nur für die Crew sichtbar (nach dem Info-Render angehängt) */
     setTimeout(async () => {
+      return; /* Spot in Gruppen vorerst raus — kommt später in crew+ (Backend dormant) */
       try{
         if (!cdmCurrent || !host.isConnected) return;
         const r = await sb.from('hotspots').select('id,name,emoji,lat,lng').eq('crew_id', cdmCurrent.id).is('closed_at', null).limit(10);
@@ -19367,7 +19380,7 @@ body.light :is(
     const pref = window.crew.store.get('crew-theme'); /* 'light' | 'dark' | null(=System) */
     const light = pref === 'light' ? true : pref === 'dark' ? false :
       (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-    document.body.classList.toggle('light', !!light);
+    document.body.classList.remove('light'); /* Light-Mode raus — nur Dark */
   }
   /* System-Wechsel live übernehmen, solange keine manuelle Wahl getroffen wurde */
   if (window.matchMedia){
@@ -19841,6 +19854,12 @@ body.light :is(
     const banner = $('hmBanner'), fill = $('hmBannerFill');
     const update = () => {
       const remain = eta - Date.now();
+      if (remain < -3*3600000){ /* >3h überfällig → abgebrochen, lokal aufräumen (Backend tut's via Cron) */
+        ['crew-home','crew-home-eta','crew-home-start','crew-home-note'].forEach(k => window.crew.store.remove(k));
+        homeOn = false; if (window.__hmInterval) clearInterval(window.__hmInterval);
+        banner.classList.remove('overdue'); $('hmBanner').hidden = true; try{ syncHeader(); }catch(_){}
+        return;
+      }
       if (remain <= 0){
         banner.classList.add('overdue');
         $('hmBannerSub').innerHTML = '<img loading="lazy" decoding="async" class="emo3d" style="width:14px;height:14px;vertical-align:-2px" src="'+FX.alarm+'" alt=""/> Zeit ist um · Bin da?';
