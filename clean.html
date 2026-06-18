@@ -1715,7 +1715,6 @@ body.modal-open .tab{ overflow: hidden; }
    Alles Öffentliche/Social/Modi wandert raus nach crew+ bzw. eigene Tabs.
    Reines CSS -> reversibel. crew-Kern bleibt: Marker, State-Chip, Greeting,
    Crew-Puls, crew+-Anker, Safety-Priority, Nacht-Schutznetz, Onboard/Push. ====== */
-#tab-home #storyRail,
 #tab-home #fyFeedTabs,
 #tab-home #tonightSec,
 #tab-home #feedMapWrap,
@@ -6977,10 +6976,10 @@ body.light :is(
       <!-- Bereichs-Marker: zeigt jederzeit, dass man im sicheren crew-Kern ist (nicht crew+) -->
       <div class="area-badge area-safe" id="homeAreaBadge"><span class="ab-ic" aria-hidden="true">🛡</span><span class="ab-tx">crew · sicherer Bereich</span></div>
       <!-- Magic-Home: State-Chip-Rueckgrat — immer sichtbar, Farbe Tag->Nacht, Tap wechselt State -->
-      <button class="home-state-chip" id="homeStateChip" type="button" data-state="home" aria-label="Status wechseln">
-        <span class="hsc-dot" aria-hidden="true"></span>
-        <span class="hsc-tx"><b>Ruhig</b><span>Niemand sieht dich</span></span>
-        <span class="hsc-go" aria-hidden="true">›</span>
+      <button class="home-state-chip" id="connectsToggle" type="button" aria-label="Offen für Connects an/aus">
+        <span class="hsc-dot" id="connectsDot" aria-hidden="true"></span>
+        <span class="hsc-tx"><b>Offen für Connects</b><span id="connectsSub">Aus</span></span>
+        <span class="hm-sw" id="connectsSw"></span>
       </button>
       <div class="story-rail" id="storyRail"></div>
       <div class="fy-hero">
@@ -10096,6 +10095,8 @@ body.light :is(
 }
 /* Home: mehr Bodenluft, damit die letzte Karte sicher frei über der Glas-Nav liegt */
 #tab-home{ padding-bottom: calc(var(--nav-h) + var(--safe-bot) + 52px) !important; }
+/* crew+ als eigene Vollbild-Abteilung (statt Mini-Popup) */
+#discoverFeedModal .modal-card{ height: 100vh; height: 100dvh; max-height: none; width: 100%; max-width: none; border-radius: 0; overflow-y: auto; padding-top: calc(var(--safe-top) + 16px); padding-bottom: calc(var(--safe-bot) + 24px); }
 /* ============ /Home Glas-Politur Phase 2 ============ */
 </style>
 
@@ -11266,6 +11267,7 @@ body.light :is(
       });
       renderStateVis(state);
       try{ if (typeof renderHomeStateChip === 'function') renderHomeStateChip(); }catch(_){}
+      try{ if (typeof renderOpenState === 'function') renderOpenState(); }catch(_){}
     }
     /* ─── State-Picker-Sheet Wiring (v2) ─── */
     /* Pill-Click → Sheet öffnen. Sheet-Card-Click → State setzen + zumachen. */
@@ -12116,6 +12118,12 @@ body.light :is(
     if (sw) sw.classList.toggle('on', on);
     if (bar) bar.classList.toggle('on', on);
     if (sub) sub.textContent = on ? 'Du bist sichtbar für Leute in der Nähe' : 'Aus';
+    /* Home-Connects-Toggle (ersetzt den alten State-Chip) */
+    const ct = $('connectsToggle'), csw = $('connectsSw'), csub = $('connectsSub'), cdot = $('connectsDot');
+    if (csw) csw.classList.toggle('on', on);
+    if (ct) ct.classList.toggle('on', on);
+    if (csub) csub.textContent = on ? 'An — Leute in der Nähe sehen dich' : 'Aus — niemand sieht dich';
+    if (cdot) cdot.style.background = on ? 'var(--c-online, #34D399)' : 'rgba(var(--fg-rgb),.4)';
   }
   async function toggleOpen(){
     const next = !(profile && profile.show_in_discovery);
@@ -12131,6 +12139,7 @@ body.light :is(
     renderPeopleNearby();
   }
   $('openBar') && $('openBar').addEventListener('click', toggleOpen);
+  $('connectsToggle') && $('connectsToggle').addEventListener('click', toggleOpen);   /* Home: „Offen für Connects" an/aus */
   /* Streak-Mechanik entfernt (Magic-Home: "Verbindung statt Performance", keine Vergleiche) */
   /* In-App-Aktivität für jemanden schreiben (erscheint in dessen Glocke/Aktivität) */
   function notifyActivity(uid, type, title, body, link){
