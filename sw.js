@@ -18,8 +18,10 @@
    V34-FIX: Cache-Bump v13→v14 — crew+ eigene Leiste (Für dich / Feed / Crews),
    Crew-Suche + „Crew gründen".
    V35-FIX: Cache-Bump v14→v15 — Heimweg komplett raus, Home-Badge größer,
-   Online-Status an echte Präsenz gekoppelt, Push-Diagnose-Logging. */
-const CACHE = 'crew-v15';
+   Online-Status an echte Präsenz gekoppelt, Push-Diagnose-Logging.
+   V36-FIX: Cache-Bump v15→v16 — Connect-Profil (mehrere Fotos + Bio),
+   Match-Deck blättert Fotos, Push beidseitiger Environment-Retry. */
+const CACHE = 'crew-v16';
 const ASSETS = [
   '/index.html',
   '/manifest.json',

@@ -6880,6 +6880,11 @@ body.light :is(
             <span class="cp-match-tx"><b>Leute kennenlernen</b><span>Swipe dich durch Leute, die offen für Connects sind</span></span>
             <span class="cp-match-go" aria-hidden="true">›</span>
           </button>
+          <button class="cp-editconnect" id="cpEditConnect" type="button">
+            <span class="cp-ec-emo" aria-hidden="true">🪪</span>
+            <span class="cp-ec-tx"><b>Mein Connect-Profil</b><span>Fotos &amp; Bio fürs Kennenlernen</span></span>
+            <span class="cp-ec-go" aria-hidden="true">›</span>
+          </button>
           <div class="cp-pane-h"><b>Für dich heute ✨</b><span>nach Nähe, Interessen &amp; gemeinsamen Freunden</span></div>
           <div class="df-city" id="dfCity" hidden></div>
           <div class="df-list" id="dfList"></div>
@@ -6930,6 +6935,26 @@ body.light :is(
         <div class="md-match-avs"><span class="md-match-av" id="mdMatchMe"></span><span class="md-match-heart">💜</span><span class="md-match-av" id="mdMatchOther"></span></div>
         <button class="btn-pri" id="mdMatchMsg" type="button" style="width:100%">💬 Nachricht schreiben</button>
         <button class="btn-sec" id="mdMatchSkip" type="button" style="width:100%;margin-top:8px">Weiter swipen</button>
+      </div>
+    </div>
+  </div>
+  <!-- CONNECT-PROFIL EDITOR (mehrere Fotos + Bio) -->
+  <div class="modal" id="connectProfileModal">
+    <div class="modal-card">
+      <div class="cp-head">
+        <button class="cp-back" data-close="connectProfileModal" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="cp-head-tx"><b>Connect-Profil</b><span>so sehen dich Leute beim Kennenlernen</span></div>
+        <span class="cp-head-badge" aria-hidden="true">🪪</span>
+      </div>
+      <div class="cp-body">
+        <div class="cpe-hint">Erstes Foto = Hauptbild. Tipp auf ein Foto, um es nach vorne zu holen. Bis zu 6 Fotos.</div>
+        <div class="cpe-grid" id="cpeGrid"></div>
+        <input type="file" id="cpePhotoInput" accept="image/*" hidden/>
+        <div class="cpe-field"><label>Über dich (fürs Kennenlernen)</label>
+          <textarea id="cpeBio" maxlength="300" rows="3" placeholder="Was sollten Leute über dich wissen? Was suchst du hier?"></textarea>
+          <span class="cpe-count" id="cpeBioCount">0/300</span>
+        </div>
+        <button class="btn-pri" id="cpeSave" type="button" style="width:100%">Speichern</button>
       </div>
     </div>
   </div>
@@ -10265,6 +10290,34 @@ body.light :is(
 .md-match-avs{ display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 22px; }
 .md-match-av{ width: 84px; height: 84px; border-radius: 50%; background-size: cover; background-position: center; background-color: #2b2440; border: 3px solid rgba(255,255,255,.85); display: grid; place-items: center; font-size: 30px; font-weight: 800; color: #fff; }
 .md-match-heart{ font-size: 30px; }
+/* crew+ Connect-Profil Eintrag + Editor */
+.cp-editconnect{ display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 13px 15px; border: 0; border-radius: 16px; cursor: pointer;
+  background: rgba(var(--fg-rgb),.05); border: 1px solid rgba(var(--fg-rgb),.1); color: var(--c-fg); }
+.cp-editconnect:active{ transform: scale(.985); }
+.cp-ec-emo{ font-size: 22px; flex: none; }
+.cp-ec-tx{ flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; text-align: left; }
+.cp-ec-tx b{ font-size: 14.5px; font-weight: 800; }
+.cp-ec-tx span{ font-size: 12px; color: var(--c-text-3); }
+.cp-ec-go{ font-size: 20px; color: var(--c-text-3); flex: none; }
+.cpe-hint{ font-size: 12px; color: var(--c-text-3); line-height: 1.5; margin: 0 0 12px; }
+.cpe-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.cpe-tile{ position: relative; aspect-ratio: 3/4; border-radius: 14px; overflow: hidden; background-size: cover; background-position: center; background-color: #2b2440; border: 1px solid rgba(255,255,255,.08); cursor: pointer; }
+.cpe-tile.main{ border: 2px solid #8B5CF6; }
+.cpe-tile-main-lbl{ position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #8B5CF6; color: #fff; }
+.cpe-tile-x{ position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 14px; display: grid; place-items: center; cursor: pointer; }
+.cpe-add{ aspect-ratio: 3/4; border-radius: 14px; border: 1.5px dashed rgba(168,140,255,.5); background: rgba(168,140,255,.08); color: var(--c-lavender); font-size: 30px; display: grid; place-items: center; cursor: pointer; }
+.cpe-add:active{ transform: scale(.95); }
+.cpe-field{ margin-bottom: 14px; position: relative; }
+.cpe-field label{ display: block; font-size: 12.5px; font-weight: 800; color: var(--c-text-2); margin-bottom: 6px; }
+.cpe-field textarea{ width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(var(--fg-rgb),.12); background: rgba(var(--fg-rgb),.05); color: var(--c-fg); font-size: 14px; font-family: inherit; resize: vertical; -webkit-appearance: none; }
+.cpe-field textarea:focus{ outline: none; border-color: rgba(139,92,246,.5); }
+.cpe-count{ position: absolute; right: 4px; bottom: -16px; font-size: 10.5px; color: var(--c-text-3); }
+/* Match-Deck: mehrere Fotos durchblättern (Tinder-Style Tap links/rechts) */
+.md-photo-dots{ position: absolute; top: 8px; left: 10px; right: 10px; display: flex; gap: 4px; z-index: 3; }
+.md-photo-dot{ flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.32); }
+.md-photo-dot.on{ background: rgba(255,255,255,.95); }
+.md-tap-l, .md-tap-r{ position: absolute; top: 0; bottom: 28%; width: 40%; z-index: 2; }
+.md-tap-l{ left: 0; } .md-tap-r{ right: 0; }
 /* ============ /Home Glas-Politur Phase 2 ============ */
 </style>
 
@@ -11981,21 +12034,37 @@ body.light :is(
       const el = document.createElement('div');
       el.className = 'md-card-item' + (isTop ? '' : ' behind');
       el.dataset.uid = p.user_id;
-      const photo = p.photo_url ? '<div class="md-card-photo" style="background-image:url(\''+esc(p.photo_url)+'\')"></div>'
-                                : '<div class="md-card-photo noimg">'+esc(initials(p.display_name||'?'))+'</div>';
+      const photos = (Array.isArray(p.connection_photos) && p.connection_photos.length) ? p.connection_photos
+                    : (p.photo_url ? [p.photo_url] : []);
+      const photo = photos.length ? '<div class="md-card-photo" data-mdphoto style="background-image:url(\''+esc(photos[0])+'\')"></div>'
+                                  : '<div class="md-card-photo noimg">'+esc(initials(p.display_name||'?'))+'</div>';
+      const dots = photos.length > 1 ? '<div class="md-photo-dots">'+photos.map((_,i)=>'<span class="md-photo-dot'+(i===0?' on':'')+'"></span>').join('')+'</div>' : '';
+      const taps = photos.length > 1 ? '<div class="md-tap-l" data-mdtap="-1"></div><div class="md-tap-r" data-mdtap="1"></div>' : '';
       const chips = (p.interests || []).slice(0,3).map(x => '<span class="md-card-chip">'+esc(x)+'</span>').join('')
                   + (p.shared_interests > 0 ? '<span class="md-card-chip">✨ '+p.shared_interests+' gemeinsam</span>' : '');
       const dist = _mdDist(p.distance_km);
-      el.innerHTML = photo + '<div class="md-card-grad"></div>' +
+      const bioTx = p.connect_bio || p.bio || p.tagline;
+      el._photos = photos; el._pi = 0;
+      el.innerHTML = photo + dots + '<div class="md-card-grad"></div>' + taps +
         '<div class="md-stamp like">LIKE</div><div class="md-stamp nope">NÖ</div>' +
         '<div class="md-card-info">' +
           '<div class="md-card-name">'+esc((p.display_name||'Crew').split(' ')[0])+(p.age?'<span class="age">'+p.age+'</span>':'')+'</div>' +
           ((dist || p.is_active) ? '<div class="md-card-dist">'+(dist?'📍 '+esc(dist)+' entfernt':'')+(dist&&p.is_active?' · ':'')+(p.is_active?'gerade aktiv':'')+'</div>' : '') +
-          ((p.bio || p.tagline) ? '<div class="md-card-bio">'+esc(p.bio||p.tagline)+'</div>' : '') +
+          (bioTx ? '<div class="md-card-bio">'+esc(bioTx)+'</div>' : '') +
           (chips ? '<div class="md-card-chips">'+chips+'</div>' : '') +
         '</div>';
       host.appendChild(el);
-      if (isTop) _mdAttachDrag(el, p);
+      if (isTop){
+        _mdAttachDrag(el, p);
+        el.querySelectorAll('[data-mdtap]').forEach(z => z.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (!el._photos || el._photos.length < 2) return;
+          el._pi = (el._pi + (+z.dataset.mdtap) + el._photos.length) % el._photos.length;
+          const ph = el.querySelector('[data-mdphoto]'); if (ph) ph.style.backgroundImage = "url('"+el._photos[el._pi]+"')";
+          el.querySelectorAll('.md-photo-dot').forEach((d,i)=>d.classList.toggle('on', i===el._pi));
+          try{ hap('light'); }catch(_){}
+        }));
+      }
     });
   }
   function _mdTopCard(){ const h=$('mdCards'); return h ? h.querySelector('.md-card-item:not(.behind)') : null; }
@@ -12061,6 +12130,67 @@ body.light :is(
       const m = list[0]; try{ closeModal('matchDeck'); }catch(_){} openDm({ user_id: m.user_id, display_name: m.display_name, photo_url: m.photo_url || '' });
     }catch(_){ toast('Konnte Matches nicht laden'); }
   });
+
+  /* ===== Connect-Profil Editor — mehrere Fotos + Bio (separat fürs Kennenlernen) ===== */
+  let _cpePhotos = [];
+  function openConnectProfile(){
+    try{ hap('medium'); }catch(_){}
+    _cpePhotos = (profile && Array.isArray(profile.connection_photos) && profile.connection_photos.length)
+      ? profile.connection_photos.slice()
+      : ((profile && profile.photo_url) ? [profile.photo_url] : []);
+    const bio = $('cpeBio'); if (bio){ bio.value = (profile && profile.connect_bio) || ''; const c=$('cpeBioCount'); if(c)c.textContent=bio.value.length+'/300'; }
+    renderCpeGrid();
+    openModal('connectProfileModal');
+  }
+  function renderCpeGrid(){
+    const host = $('cpeGrid'); if (!host) return;
+    let html = _cpePhotos.map((u, i) =>
+      '<div class="cpe-tile' + (i===0?' main':'') + '" data-cpe-i="' + i + '" style="background-image:url(\'' + esc(u) + '\')">' +
+        (i===0 ? '<span class="cpe-tile-main-lbl">Hauptbild</span>' : '') +
+        '<button class="cpe-tile-x" data-cpe-rm="' + i + '" type="button" aria-label="Entfernen">✕</button>' +
+      '</div>').join('');
+    if (_cpePhotos.length < 6) html += '<button class="cpe-add" id="cpeAdd" type="button" aria-label="Foto hinzufügen">＋</button>';
+    host.innerHTML = html;
+    const add = $('cpeAdd'); if (add) add.addEventListener('click', () => { const inp=$('cpePhotoInput'); if (inp) inp.click(); });
+    host.querySelectorAll('.cpe-tile').forEach(t => t.addEventListener('click', (e) => {
+      if (e.target.closest('.cpe-tile-x')) return;
+      const i = +t.dataset.cpeI; if (i>0){ const [p]=_cpePhotos.splice(i,1); _cpePhotos.unshift(p); renderCpeGrid(); try{ hap('light'); }catch(_){} }
+    }));
+    host.querySelectorAll('.cpe-tile-x').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation(); const i=+b.dataset.cpeRm; _cpePhotos.splice(i,1); renderCpeGrid();
+    }));
+  }
+  $('cpePhotoInput') && $('cpePhotoInput').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    if (file.size > 5*1024*1024){ toast('Foto zu groß (max 5 MB)'); e.target.value=''; return; }
+    if (_cpePhotos.length >= 6){ toast('Max 6 Fotos'); e.target.value=''; return; }
+    toast('Foto wird hochgeladen …');
+    try{
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = user.id + '/connect_' + Date.now() + '_' + Math.random().toString(36).slice(2,8) + '.' + ext;
+      const _cf = (typeof compressImage === 'function') ? await compressImage(file, 720, 0.85) : file;
+      const up = await sb.storage.from('profile-photos').upload(path, _cf, { cacheControl:'3600', upsert:false, contentType:_cf.type||'image/jpeg' });
+      if (up.error) throw up.error;
+      const url = sb.storage.from('profile-photos').getPublicUrl(path).data.publicUrl;
+      _cpePhotos.push(url); renderCpeGrid();
+      toast('Foto hinzugefügt', null, null, 'success');
+    }catch(err){ toast('Upload fehlgeschlagen: ' + (err.message||err)); }
+    finally{ e.target.value=''; }
+  });
+  $('cpeBio') && $('cpeBio').addEventListener('input', () => { const c=$('cpeBioCount'); if(c)c.textContent=$('cpeBio').value.length+'/300'; });
+  $('cpeSave') && $('cpeSave').addEventListener('click', async () => {
+    const btn=$('cpeSave'); btn.disabled=true; btn.textContent='Speichert …';
+    try{
+      const bio = ($('cpeBio') && $('cpeBio').value.trim()) || null;
+      const r = await sb.from('profiles').update({ connection_photos: _cpePhotos, connect_bio: bio }).eq('user_id', user.id);
+      if (r.error) throw r.error;
+      if (profile){ profile.connection_photos=_cpePhotos.slice(); profile.connect_bio=bio; }
+      toast('Connect-Profil gespeichert 🪪', null, null, 'success');
+      closeModal('connectProfileModal');
+    }catch(err){ toast('Konnte nicht speichern: ' + (err.message||err)); }
+    finally{ btn.disabled=false; btn.textContent='Speichern'; }
+  });
+  $('cpEditConnect') && $('cpEditConnect').addEventListener('click', openConnectProfile);
 
   /* Für-dich / Gefolgt Umschalter unter dem Hero (Home-Scope) */
   (function(){
