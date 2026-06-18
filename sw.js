@@ -4,8 +4,12 @@
    V27-FIX: Shell-Fallback auf /index.html (native Shell heisst index.html, nicht
    clean.html) + Cache-Bump v6→v7 erzwingt Loeschung alter Caches beim activate.
    V28-FIX: Cache-Bump v7→v8 — neuer Build (Crew-Nachrichten + lokale Fonts)
-   loescht alte Caches sicher, damit nie mehr die alte App ausgeliefert wird. */
-const CACHE = 'crew-v8';
+   loescht alte Caches sicher, damit nie mehr die alte App ausgeliefert wird.
+   V29-FIX: Cache-Bump v8→v9 — Build mit Voice-Playback-Fix (iOS-Geste) +
+   sauber abgerundeten Onboarding-Bildern.
+   V30-FIX: Cache-Bump v9→v10 — crew+ Vollbild (Header+Zurück), öffentlicher
+   Feed, „Offen für Connects" nur noch in crew+. */
+const CACHE = 'crew-v10';
 const ASSETS = [
   '/index.html',
   '/manifest.json',

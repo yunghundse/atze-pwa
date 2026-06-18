@@ -483,15 +483,15 @@ body.mode-native .web-only { display: none !important; }
    verschwindet der img-Tag via onerror, kein layout-shift. */
 .ob-stage-image {
   display: block;
-  width: calc(100% + 44px);
-  margin: -28px -22px 8px;
+  width: 100%;
+  margin: 0 0 16px;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  border-radius: 0;            /* Card clippt jetzt via overflow:hidden — kein doppeltes Runden/Sliver */
-  /* Weicher Auslauf nach unten: Bild schmilzt in den dunklen Card-Hintergrund
-     statt mit harter Kante zu enden — wirkt integriert, nicht aufgeklebt. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgba(0,0,0,.5) 80%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 56%, rgba(0,0,0,.5) 80%, transparent 100%);
+  /* Sauber abgerundete Card auf ALLEN Ecken — wie das Hug-Icon im Startscreen.
+     Kein Full-Bleed, keine weiche Auslauf-Maske mehr (wirkte verbuggt). */
+  border-radius: 20px;
+  border: .5px solid rgba(255,255,255,.08);
+  box-shadow: 0 14px 34px rgba(0,0,0,.28);
 }
 
 /* Welcome-Stage (Stage 0) */
@@ -6850,14 +6850,30 @@ body.light :is(
 
   <div class="modal" id="discoverFeedModal">
     <div class="modal-card">
-      <button class="modal-close" data-close="discoverFeedModal" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      <h2 class="modal-h" style="margin-top:0">Für dich heute ✨</h2>
-      <p class="modal-sub" id="dfSub">Leute, die zu dir passen — nach Nähe, Interessen &amp; gemeinsamen Freunden.</p>
-      <button class="btn-sec" id="dfPostBtn" type="button" style="width:100%;margin:2px 0 10px">📸 Beitrag erstellen</button>
-      <div class="df-city" id="dfCity" hidden></div>
-      <div class="df-list" id="dfList"></div>
-      <div class="ps-sec-l" style="margin-top:18px">👥 Crews entdecken</div>
-      <div id="dfCrews" class="uc-list" style="padding:0"></div>
+      <div class="cp-head">
+        <button class="cp-back" data-close="discoverFeedModal" type="button" aria-label="Zurück in deinen Bereich">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="cp-head-tx"><b>crew+</b><span>öffentlicher Bereich · neue Leute &amp; Orte</span></div>
+        <span class="cp-head-badge" aria-hidden="true">🌍</span>
+      </div>
+      <div class="cp-body">
+        <!-- „Offen für Connects" lebt nur hier: an = Leute im öffentlichen Bereich sehen dich -->
+        <button class="home-state-chip cp-connects" id="connectsToggle" type="button" aria-label="Offen für Connects an/aus">
+          <span class="hsc-dot" id="connectsDot" aria-hidden="true"></span>
+          <span class="hsc-tx"><b>Offen für Connects</b><span id="connectsSub">Aus</span></span>
+          <span class="hm-sw" id="connectsSw"></span>
+        </button>
+        <h2 class="modal-h" style="margin-top:4px">Für dich heute ✨</h2>
+        <p class="modal-sub" id="dfSub">Leute, die zu dir passen — nach Nähe, Interessen &amp; gemeinsamen Freunden.</p>
+        <button class="btn-sec" id="dfPostBtn" type="button" style="width:100%;margin:2px 0 10px">📸 Beitrag erstellen</button>
+        <div class="df-city" id="dfCity" hidden></div>
+        <div class="df-list" id="dfList"></div>
+        <div class="ps-sec-l" style="margin-top:22px">📸 Was läuft im Umkreis</div>
+        <div id="dfFeed" class="cp-feed"></div>
+        <div class="ps-sec-l" style="margin-top:22px">👥 Crews entdecken</div>
+        <div id="dfCrews" class="uc-list" style="padding:0"></div>
+      </div>
     </div>
   </div>
   <!-- GEMEINSAME FOTO-TIMELINE -->
@@ -6975,12 +6991,8 @@ body.light :is(
     <section class="tab active" id="tab-home" data-fy-scope="foryou" data-home-ctx="day">
       <!-- Bereichs-Marker: zeigt jederzeit, dass man im sicheren crew-Kern ist (nicht crew+) -->
       <div class="area-badge area-safe" id="homeAreaBadge"><span class="ab-ic" aria-hidden="true">🛡</span><span class="ab-tx">crew · sicherer Bereich</span></div>
-      <!-- Magic-Home: State-Chip-Rueckgrat — immer sichtbar, Farbe Tag->Nacht, Tap wechselt State -->
-      <button class="home-state-chip" id="connectsToggle" type="button" aria-label="Offen für Connects an/aus">
-        <span class="hsc-dot" id="connectsDot" aria-hidden="true"></span>
-        <span class="hsc-tx"><b>Offen für Connects</b><span id="connectsSub">Aus</span></span>
-        <span class="hm-sw" id="connectsSw"></span>
-      </button>
+      <!-- „Offen für Connects" lebt jetzt in crew+ (öffentlicher Bereich), nicht mehr auf Home.
+           Home oben = Stories deiner Leute. -->
       <div class="story-rail" id="storyRail"></div>
       <div class="fy-hero">
         <div class="fy-hero-bg" aria-hidden="true"></div>
@@ -10095,8 +10107,24 @@ body.light :is(
 }
 /* Home: mehr Bodenluft, damit die letzte Karte sicher frei über der Glas-Nav liegt */
 #tab-home{ padding-bottom: calc(var(--nav-h) + var(--safe-bot) + 52px) !important; }
-/* crew+ als eigene Vollbild-Abteilung (statt Mini-Popup) */
-#discoverFeedModal .modal-card{ height: 100vh; height: 100dvh; max-height: none; width: 100%; max-width: none; border-radius: 0; overflow-y: auto; padding-top: calc(var(--safe-top) + 16px); padding-bottom: calc(var(--safe-bot) + 24px); }
+/* crew+ als eigene Vollbild-Abteilung (statt Mini-Popup): fixer Header + scrollender Body */
+#discoverFeedModal .modal-card{ height: 100vh; height: 100dvh; max-height: none; width: 100%; max-width: none; border-radius: 0; overflow: hidden; padding: 0; display: flex; flex-direction: column; }
+#discoverFeedModal .modal-card::before{ display: none; }   /* Grabber weg — ist Vollbild, kein Sheet */
+.cp-head{ position: sticky; top: 0; z-index: 5; flex: 0 0 auto; display: flex; align-items: center; gap: 12px;
+  padding: calc(var(--safe-top) + 10px) 14px 12px; background: linear-gradient(180deg, rgba(18,13,30,.97), rgba(18,13,30,.82));
+  -webkit-backdrop-filter: var(--glass-blur-md); backdrop-filter: var(--glass-blur-md); border-bottom: .5px solid var(--c-violet-line); }
+.cp-back{ width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; background: var(--c-surface-2); border: .5px solid var(--c-violet-line); color: var(--c-fg); display: grid; place-items: center; cursor: pointer; }
+.cp-back svg{ width: 21px; height: 21px; }
+.cp-back:active{ transform: scale(.92); }
+.cp-head-tx{ flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.18; min-width: 0; }
+.cp-head-tx b{ font-size: 18px; font-weight: 900; letter-spacing: -.015em; }
+.cp-head-tx span{ font-size: 11.5px; color: var(--c-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-head-badge{ font-size: 20px; flex: 0 0 auto; opacity: .9; }
+.cp-body{ flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px calc(var(--safe-bot) + 30px); }
+.cp-connects{ width: 100% !important; margin: 0 0 14px !important; }
+.cp-feed{ display: flex; flex-direction: column; gap: 14px; }
+.cp-feed-empty{ font-size: 12.5px; color: var(--c-text-3); padding: 12px 6px; text-align: center; line-height: 1.5;
+  background: rgba(var(--fg-rgb),.04); border: 1px solid rgba(var(--fg-rgb),.08); border-radius: 14px; }
 /* ============ /Home Glas-Politur Phase 2 ============ */
 </style>
 
@@ -11645,8 +11673,50 @@ body.light :is(
   function openDiscoverFeed(){
     try{ if (typeof hap === 'function') hap('medium'); }catch(_){}
     openModal('discoverFeedModal');
+    try{ renderOpenState(); }catch(_){}        /* „Offen für Connects"-Toggle lebt jetzt hier */
     renderDiscoverFeed();
+    try{ renderCrewPlusFeed(); }catch(_){}
     try{ renderDiscoverCrews(); }catch(_){}
+  }
+  /* crew+ : öffentlicher Feed — Beiträge im Umkreis (nutzt get_crewplus_feed, block-gefiltert) */
+  async function renderCrewPlusFeed(){
+    const host = $('dfFeed'); if (!host) return;
+    host.innerHTML = '<div class="sk-card"><div class="sk-row"><div class="sk-circle"></div><div class="sk-line" style="width:40%"></div></div><div class="sk-img"></div></div>';
+    let rows = [];
+    try{
+      const la = (typeof userLat === 'number') ? userLat : null;
+      const lo = (typeof userLng === 'number') ? userLng : null;
+      const r = await sb.rpc('get_crewplus_feed', { p_lat: la, p_lng: lo, p_limit: 30 });
+      rows = (r && r.data) || [];
+    }catch(_){ host.innerHTML = ''; return; }
+    if (!rows.length){ host.innerHTML = '<div class="cp-feed-empty">Noch nichts Öffentliches im Umkreis — teile den ersten Moment 📸</div>'; return; }
+    host.innerHTML = rows.map(p => {
+      const av = p.author_photo ? "background-image:url('" + esc(p.author_photo) + "')" : '';
+      const catChip = p.category ? '<span class="pf-cat">' + esc(p.category) + '</span>' : '';
+      const dist = (p.dist_km != null) ? dfDist(p.dist_km) : '';
+      const meta = (p.place_name ? '📍 ' + esc(p.place_name) + ' · ' : '') + (dist ? esc(dist) + ' · ' : '') + timeAgo(p.created_at);
+      return '<div class="pf-card"><div class="pf-head" data-open-uid="' + p.user_id + '"><div class="pf-av" style="' + av + '">' + (av ? '' : esc(initials(p.display_name || '?'))) + '</div><div class="pf-meta"><div class="pf-nm">' + esc(p.display_name || 'Crew') + catChip + '</div><div class="pf-time">' + meta + '</div></div></div>' +
+        '<img class="pf-img" data-view="' + p.id + '" src="' + esc(p.image_url) + '" loading="lazy" alt=""/>' +
+        '<div class="pf-actions"><button class="pf-like' + (p.liked_by_me ? ' on' : '') + '" data-post="' + p.id + '" data-author="' + p.user_id + '" aria-label="Gefällt mir">' + ICON_HEART + '</button><button class="pf-comment" data-view="' + p.id + '" aria-label="Kommentieren">' + ICON_COMMENT + '</button></div>' +
+        '<div class="pf-likes" data-n="' + p.like_count + '" data-likers="' + p.id + '"' + (p.like_count > 0 ? '' : ' hidden') + '>Gefällt <b>' + p.like_count + ' Mal</b></div>' +
+        (p.caption ? '<div class="pf-caption"><b>' + esc((p.display_name || '').split(' ')[0]) + '</b> ' + fmtCaption(p.caption) + '</div>' : '') + '</div>';
+    }).join('');
+    host.querySelectorAll('.pf-like').forEach(b => b.addEventListener('click', async () => {
+      hap('light');
+      try{
+        const r = await sb.rpc('toggle_post_like', { p_post_id: b.dataset.post }); const liked = r && r.data;
+        b.classList.toggle('on', liked);
+        const likesEl = b.closest('.pf-card') && b.closest('.pf-card').querySelector('.pf-likes');
+        if (likesEl){ let n = parseInt(likesEl.dataset.n, 10) || 0; n = liked ? n + 1 : Math.max(0, n - 1); likesEl.dataset.n = n; likesEl.innerHTML = 'Gefällt <b>' + n + ' Mal</b>'; likesEl.hidden = n <= 0; }
+        if (liked && b.dataset.author && b.dataset.author !== user.id){ const nm = (profile && (profile.name || profile.username)) || 'Jemand'; try{ notifyActivity(b.dataset.author, 'like', '❤️ ' + nm + ' gefällt dein Foto', null, '/app.html'); }catch(_){} }
+      }catch(_){}
+    }));
+    host.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => { try{ openPostViewer(el.dataset.view); }catch(_){} }));
+    host.querySelectorAll('.pf-head[data-open-uid]').forEach(c => c.addEventListener('click', () => { try{ openProfileSheet({ user_id: c.dataset.openUid }); }catch(_){} }));
+    host.querySelectorAll('.pf-img[data-view]').forEach(img => {
+      const card = img.closest('.pf-card'); const likeBtn = card && card.querySelector('.pf-like');
+      if (likeBtn && typeof wireDoubleTapLike === 'function') wireDoubleTapLike(img, () => { if (!likeBtn.classList.contains('on')) likeBtn.click(); });
+    });
   }
   /* crew+ : Öffentliche Crews zum Entdecken/Beitreten (nutzt discover_public_crews + join_public_crew) */
   async function renderDiscoverCrews(){
@@ -12860,6 +12930,8 @@ body.light :is(
       /* V14: Karte sofort aktuell, wenn der Momente-Layer offen ist */
       if (_postGeo && typeof mapLayer !== 'undefined' && mapLayer === 'momente'){ try{ renderMapMoments(); }catch(_){} }
       renderPhotoFeed();
+      /* crew+ offen? öffentlichen Feed sofort aktualisieren */
+      if (_postPublic){ try{ if ($('discoverFeedModal') && $('discoverFeedModal').classList.contains('on')) renderCrewPlusFeed(); }catch(_){} }
       const nm = (profile && (profile.name || profile.username)) || 'Jemand';
       _postTagged.forEach(uid => { notifyActivity(uid, 'tag', '📸 ' + nm + ' hat dich markiert', 'in einem neuen Foto', '/app.html'); try{ sb.functions.invoke('notify-user', { body: { user_id: uid, title: '📸 ' + nm + ' hat dich markiert', body: 'in einem neuen Foto', data: { thread: 'post', url: '/app.html' } } }); }catch(_){} });
     }catch(e){ toast('Konnte nicht posten: ' + (e.message || e)); }
@@ -16961,6 +17033,7 @@ body.light :is(
     const last = visible[visible.length - 1];
     if (last && last.sender_id === user.id && last.read_at){ html += '<div class="dm-seen">Gesehen ✓✓</div>'; }
     host.innerHTML = html;
+    try{ _signVoiceEls(host); }catch(_){}
     /* Neue Nachricht → letzte Bubble einploppen lassen */
     if (visible.length > _dmLastCount){
       const bubbles = host.querySelectorAll('.dm-msg');
@@ -17075,6 +17148,23 @@ body.light :is(
     let bars = '';
     for (let i = 0; i < 14; i++) bars += '<i style="height:' + (5 + ((i * 37) % 11)) + 'px"></i>';
     return '<button type="button" class="va" data-va="' + esc(m[1]) + '"><span class="va-btn">▶</span><span class="va-bars">' + bars + '</span><span class="va-len">' + m[2] + 's</span></button>';
+  }
+  /* V37: iOS-Fix — Voice-Pfade schon beim Rendern signieren, damit der Play-Tap
+     synchron in der Geste abspielt. Async createSignedUrl erst beim Tap = iOS blockt play(). */
+  async function _signVoiceEls(root){
+    try{
+      const els = (root || document).querySelectorAll('.va[data-va]');
+      for (const el of els){
+        const v = el.dataset.va;
+        if (!v || /^https?:\/\//.test(v) || el.dataset.vsigned === '1') continue;
+        el.dataset.vsigned = '1';
+        try{
+          const s = await sb.storage.from('voice-messages').createSignedUrl(v, 3600);
+          const su = s && s.data && s.data.signedUrl;
+          if (su) el.dataset.va = su;
+        }catch(_){ el.dataset.vsigned = ''; }
+      }
+    }catch(_){}
   }
   /* V33: Voice-Player-Steuerung (ein Audio zur Zeit) */
   let _vaAudio = null, _vaEl = null;
@@ -18061,6 +18151,7 @@ body.light :is(
         prevSender = m.sender_id;
       });
       host.innerHTML = html;
+      try{ _signVoiceEls(host); }catch(_){}
       host.scrollTop = host.scrollHeight;
       /* V8: Tap auf Chat-Avatar → Profil */
       host.querySelectorAll('[data-avopen]').forEach(a => a.addEventListener('click', () => openProfileSheet({ user_id: a.dataset.avopen })));
