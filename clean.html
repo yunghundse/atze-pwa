@@ -6857,6 +6857,8 @@ body.light :is(
       <button class="btn-sec" id="dfPostBtn" type="button" style="width:100%;margin:2px 0 10px">📸 Beitrag erstellen</button>
       <div class="df-city" id="dfCity" hidden></div>
       <div class="df-list" id="dfList"></div>
+      <div class="ps-sec-l" style="margin-top:18px">👥 Crews entdecken</div>
+      <div id="dfCrews" class="uc-list" style="padding:0"></div>
     </div>
   </div>
   <!-- GEMEINSAME FOTO-TIMELINE -->
@@ -11637,6 +11639,32 @@ body.light :is(
     try{ if (typeof hap === 'function') hap('medium'); }catch(_){}
     openModal('discoverFeedModal');
     renderDiscoverFeed();
+    try{ renderDiscoverCrews(); }catch(_){}
+  }
+  /* crew+ : Öffentliche Crews zum Entdecken/Beitreten (nutzt discover_public_crews + join_public_crew) */
+  async function renderDiscoverCrews(){
+    const host = $('dfCrews'); if (!host) return;
+    host.innerHTML = '<div class="empty"><div class="spinner" style="margin:14px auto"></div></div>';
+    let data = [];
+    try{ const r = await sb.rpc('discover_public_crews', { p_query: null, p_limit: 20 }); data = (r && r.data) || []; }catch(_){ host.innerHTML = ''; return; }
+    if (!data.length){ host.innerHTML = '<div class="uc-empty" style="padding:8px 4px"><p style="font-size:12.5px;color:var(--c-text-3);margin:0">Noch keine öffentlichen Crews — gründe selbst eine und mach sie öffentlich.</p></div>'; return; }
+    host.innerHTML = data.map(c => {
+      const fxKey = (c.emoji && FX[c.emoji]) ? c.emoji : 'crew';
+      return '<div class="uc-item">' +
+        '<div class="uc-item-emo"><img loading="lazy" decoding="async" class="emo3d" src="' + FX[fxKey] + '" alt=""/></div>' +
+        '<div class="uc-item-info"><div class="uc-item-name">' + esc(c.name) + '</div>' +
+          '<div class="uc-item-meta">' + c.member_count + ' Mitglied' + (Number(c.member_count) !== 1 ? 'er' : '') + (c.description ? ' · ' + esc(c.description.slice(0, 40)) : '') + '</div></div>' +
+        '<button class="cw-circle-btn ' + (c.is_member ? 'in' : '') + '" data-dfjoin="' + c.id + '"' + (c.is_member ? ' disabled' : '') + '>' + (c.is_member ? '✓ Drin' : 'Beitreten') + '</button>' +
+      '</div>';
+    }).join('');
+    host.querySelectorAll('[data-dfjoin]').forEach(b => b.addEventListener('click', async () => {
+      const id = b.dataset.dfjoin; b.disabled = true; b.textContent = 'Trete bei …';
+      try{
+        const r2 = await sb.rpc('join_public_crew', { p_crew_id: id }); if (r2 && r2.error) throw r2.error;
+        toast('Crew beigetreten', null, null, 'success'); b.textContent = '✓ Drin'; b.classList.add('in');
+        try{ renderMyCrewsList(); }catch(_){} try{ renderGroups(); }catch(_){}
+      }catch(e){ toast('Fehler: ' + (e.message || e)); b.disabled = false; b.textContent = 'Beitreten'; }
+    }));
   }
   /* crew+ : Bestätigungs-Gate vor dem öffentlichen Bereich (einmal bestätigen, dann gemerkt) */
   function openCrewPlus(){
