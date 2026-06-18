@@ -409,6 +409,7 @@ body.mode-native .web-only { display: none !important; }
   background: rgba(20,15,40,.76);
   border: .5px solid rgba(168,140,255,.18);
   border-radius: 22px;
+  overflow: hidden;            /* Hero-Foto sauber in die runden Ecken klemmen */
   backdrop-filter: blur(24px) saturate(1.2);
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
   color:var(--c-fg);
@@ -6555,7 +6556,7 @@ body.light :is(
     <!-- Step 0: WELCOME — Geborgenheit ab Sekunde 1 -->
     <div class="ob-step ob-welcome" data-ob-step="0">
       <img class="ob-stage-image" src="/img/onboarding/optimized/welcome.jpg" alt="" decoding="async" fetchpriority="high" onerror="if(this.src.includes('/optimized/')){this.src=this.src.replace('/optimized','');}else if(this.src.endsWith('.jpg')){this.src=this.src.replace(/\.jpg$/,'.png');}else{this.style.display='none';}"/>
-      <div class="ob-hero-wrap ob-hero-wrap--logo"><span class="ob-aurora" aria-hidden="true"></span><img class="ob-hero-logo" src="/img/brand/v2/crew-logo-2k.png" alt="crew." decoding="async" fetchpriority="high" onerror="if(this.src.endsWith('.png')&&this.src.includes('crew-logo-2k')){this.src='/img/brand/v2/crew-logo-hero.png';}else{this.style.display='none';}"/></div>
+      <div class="auth-logo" style="margin:2px auto 10px;justify-content:center"><img class="auth-hug" src="brand/hug-original.png" alt="crew." decoding="async" fetchpriority="high" onerror="this.style.display='none'"/><span class="auth-word">crew<span class="dot">.</span></span></div>
       <h1 class="ob-title">Schön, dass du da bist.</h1>
       <p class="ob-welcome-promise">Du bist jetzt nicht mehr alleine unterwegs.<br/>Drei Atemzüge, dann sind wir drin.</p>
       <div class="ob-trust-row">
@@ -9464,8 +9465,10 @@ body.light :is(
 .pv-send:hover{ filter: brightness(1.08); }
 /* Nachrichten-Center */
 .cw-msg-badge{ min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: linear-gradient(135deg,#EC4899,#BE185D); color:var(--c-fg); font-size: 11px; font-weight: 900; display: grid; place-items: center; margin-left: auto; }
-.msg-search{ width: 100%; box-sizing: border-box; background: rgba(var(--fg-rgb),.05); border: 1px solid var(--c-violet-line); border-radius: 12px; padding: 10px 13px; color:var(--c-fg); font-size: 14px; margin-bottom: 10px; outline: none; transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
-.msg-search:focus{ border-color: rgba(168,140,255,.6); box-shadow: 0 0 0 3px rgba(var(--c-violet-rgb),.16); }
+.msg-search{ width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; background: rgba(var(--fg-rgb),.06); border: 1px solid rgba(var(--fg-rgb),.10); border-radius: 12px; padding: 11px 14px; color:var(--c-fg); font-size: 14px; margin-bottom: 10px; outline: none; transition: border-color .2s var(--ease), background .2s var(--ease); }
+.msg-search::placeholder{ color: var(--c-text-3); }
+.msg-search::-webkit-search-cancel-button{ -webkit-appearance: none; appearance: none; }
+.msg-search:focus{ border-color: rgba(168,140,255,.45); background: rgba(var(--fg-rgb),.09); box-shadow: none; }
 .msg-list{ display: flex; flex-direction: column; gap: 2px; max-height: 62vh; overflow-y: auto; }
 .msg-empty{ text-align: center; padding: 30px 16px; }
 .msg-row{ display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-radius: 12px; cursor: pointer; transition: background .15s var(--ease); animation: fadeUp .3s var(--ease) both; }
@@ -18485,6 +18488,7 @@ body.light :is(
       closeModal('crewDetailModal'); toast('Crew gelöscht');
       try{ renderGroups(); }catch(_){}
       try{ renderMyCrewsList(); }catch(_){}
+      try{ if (typeof renderCrewPulse === 'function') renderCrewPulse(); }catch(_){}
     }catch(e){ toast((e && e.message) || 'Konnte nicht löschen'); }
   });
   $('cdmShareLive').addEventListener('click', async () => {
@@ -18516,6 +18520,8 @@ body.light :is(
       cdmCurrent = null;
       if (cdmChannel){ try{ sb.removeChannel(cdmChannel); }catch(_){} cdmChannel = null; }
       renderMyCrewsList();
+      try{ renderGroups(); }catch(_){}                 /* _myCrewsCache refreshen → kein toter Crew-Eintrag mehr */
+      try{ if (typeof renderCrewPulse === 'function') renderCrewPulse(); }catch(_){}
     }catch(e){ toast('Fehler: ' + (e.message || e)); }
   });
   $$('[data-close="crewDetailModal"]').forEach(b => b.addEventListener('click', () => {
