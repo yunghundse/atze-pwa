@@ -62,15 +62,12 @@ Jeder neue Layer **ergänzt** die App, **deaktiviert aber den vorherigen Layer n
 /* Spacing */
 --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
 
-/* Colors — Cosmic-Violet (Stand 2026-06-16, gespiegelt aus clean.html :root) */
---c-violet: #8B5CF6; --c-violet-2: #6366F1; --c-violet-3: #A855F7;
---c-violet-rgb: 139,92,246;   /* Akzent-Theming via rgba(var(--c-violet-rgb),x) */
---c-lavender: #C4B5FD; --c-gold: #FFD60A;
---c-sos: #EC4899; --c-green: #28C878; --c-safety: #2DD4BF; --c-homeway: #60A5FA;
---c-crew: #F59E0B;   /* Crew=amber-gold, Gruppe=violet (Crews-Redesign Tag 1) */
---c-bg: #0A0713; --c-fg: #fff;   /* --c-fg flippt im Light-Mode */
---fg-rgb: 255,255,255; --c-surface: rgba(var(--fg-rgb),.06);
---c-text-1: #FAFAFA; --c-text-2: rgba(var(--fg-rgb),.78);
+/* Colors */
+--c-pink: #FE3C72; --c-orange: #FF6D2E; --c-gold: #FFD60A;
+--c-green: #28C878; --c-blue: #3B82F6; --c-purple: #A855F7;
+--c-bg: #05050A; --c-surface: rgba(255,255,255,.04);
+--c-text-1: #FAFAFA; --c-text-2: rgba(255,255,255,.7);
+--c-line: rgba(255,255,255,.08);
 
 /* Radius */
 --r-1: 8px; --r-2: 12px; --r-3: 16px; --r-4: 20px; --r-5: 999px;
@@ -348,26 +345,5 @@ Vor jedem neuen Feature:
 
 ---
 
-**Version dieser Architektur-Datei:** 2.1 — 10.06.2026
+**Version dieser Architektur-Datei:** 2.0 — 04.05.2026
 **Nächster Sprint-Fokus:** Phase 2 (Layer-Reduktion)
-
----
-
-# ADRs — datierte Entscheidungen (ab 2026-06-10)
-Jede Claude-Session liest diese Sektion, BEVOR sie Architektur anfasst. Entscheidungen leben hier, nicht in Chat-Sessions. Einziger Unterzeichner: Jan.
-
-## ADR-1 (Bestand): Single-File-PWA bleibt
-clean.html bleibt EINE Datei (vanilla JS, kein Bundler). Bewusster Trade-off: Einfachheit gegen verschmolzenes State/Render. Neue, abgrenzbare Logik in `deploy/src/*.js` (Muster: native.js); Migration nur bei Berührung, kein Rewrite.
-
-## ADR-2 (2026-06-10): Glas-Token-System + Blur-Regel
-Glas nur über die Tokens (`--glass-bg`, `--glass-border`, `--glass-blur[-sm|-md]`, `--glass-edge`). NIE `blur(var(--glass-blur-*))` schreiben — doppelt verschachtelt = ungültiges CSS (hatte 14 Stellen still gebrochen).
-**Blur-Regel: kein backdrop-filter über animierendem Content** (Karte, Scroll-Listen, Transitions). Kosten = geblurte Fläche × Repaint-Frequenz, nicht Elementanzahl. In Scroll-Listen: `--surface-card` statt Glas.
-
-## ADR-3 (2026-06-10): Modal-System
-EIN Mechanismus: `openModal(id)`/`closeModal(id)` (.on-Klasse, Body-Scroll-Lock, Backdrop-Klick). ESC-Kette: fab-actions → quickSwitch → cdm-sheet → oberstes Modal. **sosPad + storyViewer bleiben bewusst eigenständig** (Sicherheitspfad bzw. Gestenlogik). Neue Overlays docken an die Kette an.
-
-## ADR-4 (2026-06-10): SECURITY-DEFINER-Policy (DB)
-Jede SECDEF-Funktion: `SET search_path = public, pg_catalog`, `auth.uid()`-Guard bei Userdaten, `REVOKE FROM PUBLIC/anon` + gezielter GRANT. Anon-EXECUTE nur als bewusste Ausnahme (Warteliste). Stand 2026-06-10: 0 SECDEF ohne search_path (Migrationen 2026-05-21 + 2026-06-10 applied + live verifiziert).
-
-## ADR-5 (2026-06-10): Animations-Budget
-Animationen pausieren im Hintergrund (`body.bg-paused` via visibilitychange), `prefers-reduced-motion` wird respektiert (inkl. iteration-count-Cap). Dauerhaft pulsen darf nur sicherheitsrelevante Aufmerksamkeit (SOS).

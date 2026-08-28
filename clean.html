@@ -2774,15 +2774,18 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-ann-by{ font-size: 10px; color: #9b94ad; margin-top: 4px; }
 /* ===== Crew v3: Banner-Hero, Stats, Momente-Carousel, Puls, Events, Sheets ===== */
 #crewDetailModal .cdm-hero{ height: 150px; }
+#crewDetailModal .cdm-hero.cdm-hero--empty{ height: 116px; }
+.cdm-hero-empty{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-bottom: 28px; z-index: 1; pointer-events: none; }
+.cdm-hero-init{ font-family: 'Sora', system-ui, sans-serif; font-size: 42px; font-weight: 800; letter-spacing: .06em; color: rgba(var(--fg-rgb),.26); }
 .cdm-banner-btn{ position: absolute; top: calc(var(--safe-top) + 8px); left: 14px; z-index: 6; display: flex; align-items: center; gap: 5px; background: rgba(10,7,19,.55); border: .5px solid rgba(var(--fg-rgb),.16); color: #cfc8de; font-size: 10.5px; font-weight: 700; border-radius: 100px; padding: 5px 11px; cursor: pointer; }
-.cdm-stats{ display: flex; gap: 6px; margin: 10px var(--s-4) 0; }
+.cdm-stats{ display: flex; gap: 8px; margin: 14px var(--s-4) 0; }
 .cdm-stats[hidden]{ display: none; }
-.cdm-stat{ flex: 1; background: rgba(var(--fg-rgb),.05); border: .5px solid rgba(var(--fg-rgb),.07); border-radius: 12px; padding: 8px 0; text-align: center; }
+.cdm-stat{ flex: 1; background: rgba(var(--fg-rgb),.05); border: .5px solid rgba(var(--fg-rgb),.09); border-radius: 16px; padding: 10px 0; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
 .cdm-stat b{ display: block; font-size: 15px; font-weight: 800; color:var(--c-fg); }
 .cdm-stat span{ font-size: 9.5px; color: var(--c-text-3); }
 .cdm-stat.live b{ color: #3ED598; }
 .cdm-stat.hot b{ color: #FF9D6E; }
-.cdm-sec-h{ display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 8px; }
+.cdm-sec-h{ display: flex; align-items: baseline; justify-content: space-between; margin: 22px 0 10px; }
 .cdm-sec-h h4{ margin: 0; font-size: 13.5px; font-weight: 800; color:var(--c-fg); }
 .cdm-sec-h button{ background: none; border: 0; color: var(--c-lavender,#C4B5FD); font-size: 11px; font-weight: 700; cursor: pointer; }
 .cdm-mem-carousel{ display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 calc(-1 * var(--s-4)); padding: 0 var(--s-4); }
@@ -2797,10 +2800,36 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-mem-card .cdm-mem-del{ z-index: 2; }
 .cdm-mem-addcard{ flex: none; width: 96px; height: 168px; border-radius: 16px; border: 1.5px dashed rgba(var(--c-violet-rgb),.45); background: rgba(var(--c-violet-rgb),.08); color: var(--c-lavender,#C4B5FD); font-size: 11px; font-weight: 700; line-height: 1.3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; scroll-snap-align: start; }
 .cdm-mem-addcard svg{ width: 18px; height: 18px; }
-.cdm-mem-dots{ display: flex; gap: 4px; justify-content: center; margin-top: 8px; min-height: 5px; }
+.cdm-mem-emptycard{ width: 100%; display: flex; align-items: center; gap: 13px; text-align: left; border-radius: 16px; border: 1.5px dashed rgba(var(--c-violet-rgb),.4); background: rgba(var(--c-violet-rgb),.07); padding: 15px 16px; cursor: pointer; }
+.cdm-mem-emptyic{ flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(var(--c-violet-rgb),.16); display: flex; align-items: center; justify-content: center; color: var(--c-lavender,#C4B5FD); }
+.cdm-mem-emptyic svg{ width: 20px; height: 20px; }
+.cdm-mem-emptytx b{ display: block; color: var(--c-fg); font-size: 14px; font-weight: 800; }
+.cdm-mem-emptytx small{ display: block; color: var(--c-text-3); font-size: 11.5px; margin-top: 2px; }
+/* Crew-erstellen-Modal: scrollbar, damit die Tastatur Felder/Buttons nicht verdeckt */
+#crewCreateModal .modal-card{ max-height: calc(100dvh - 28px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#crewCreateModal.modal.center{ align-items: flex-start; padding-top: max(env(safe-area-inset-top), 14px); }
+/* Crew v4: Stories-Reihe (Crew-Tab) + Galerie-Grid + Foto-Viewer */
+.cdm-stories{ display: flex; flex: none; gap: 13px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.cdm-stories::-webkit-scrollbar{ display: none; }
+.cdm-story{ flex: 0 0 auto; width: 60px; text-align: center; cursor: pointer; }
+.cdm-story-ring{ width: 58px; height: 58px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg,#8B5CF6,#EC4899,#FF9D6E); }
+.cdm-story-ring.add{ background: rgba(var(--fg-rgb),.12); }
+.cdm-story-av{ width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; background-color: #251B3E; border: 2px solid #0A0713; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 14px; }
+.cdm-story-ring.add .cdm-story-av{ border: 2px dashed rgba(var(--fg-rgb),.3); color: rgba(var(--fg-rgb),.6); }
+.cdm-story-av svg{ width: 22px; height: 22px; }
+.cdm-story-nm{ font-size: 10px; color: var(--c-text-3); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cdm-gallery-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 6px 0 4px; }
+.cdm-gtile{ aspect-ratio: 1; border-radius: 14px; background-size: cover; background-position: center; background-color: #251B3E; cursor: pointer; position: relative; }
+.cdm-photoview{ position: fixed; inset: 0; z-index: 1400; background: rgba(5,3,12,.93); display: none; align-items: center; justify-content: center; }
+.cdm-photoview.show{ display: flex; }
+.cdm-photoview img{ max-width: 94%; max-height: 78%; border-radius: 18px; }
+.cdm-photoview-x{ position: absolute; top: calc(var(--safe-top,0px) + 12px); right: 16px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.14); border: none; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cdm-photoview-x svg{ width: 18px; height: 18px; }
+.cdm-photoview-cap{ position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-bot,0px) + 26px); color: #fff; text-align: center; font-size: 13.5px; line-height: 1.5; }
+.cdm-mem-dots{ display: flex; gap: 4px; justify-content: center; margin-top: 8px; margin-bottom: 6px; min-height: 5px; }
 .cdm-mem-dots i{ width: 5px; height: 5px; border-radius: 100px; background: rgba(var(--fg-rgb),.18); transition: all .2s ease; }
 .cdm-mem-dots i.on{ width: 14px; background: var(--c-lavender,#A88CFF); }
-.cdm-ev-card{ background: var(--surface-card); border: .5px solid rgba(255,157,110,.28); border-radius: 16px; padding: 12px 13px; margin-bottom: 8px; }
+.cdm-ev-card{ background: var(--surface-card); border: .5px solid rgba(255,157,110,.28); border-radius: 16px; padding: 13px 14px; margin-bottom: 9px; box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
 .cdm-ev-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; cursor: pointer; }
 .cdm-ev-t{ font-size: 14px; font-weight: 800; color:var(--c-fg); }
 .cdm-ev-when{ font-size: 11px; color: #FF9D6E; font-weight: 700; margin-top: 2px; }
@@ -2813,7 +2842,7 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-ev-sum b{ color:var(--c-fg); }
 .cdm-ev-sum .fomo{ color: #FF9D6E; font-weight: 700; }
 .cdm-ev-cta{ display: flex; gap: 6px; margin-top: 10px; }
-.cdm-ev-cta button{ flex: 1; border-radius: 11px; padding: 8px 0; font-size: 12px; font-weight: 800; cursor: pointer; border: .5px solid rgba(var(--fg-rgb),.16); background: rgba(var(--fg-rgb),.06); color: #cfc8de; transition: transform .12s var(--ease); }
+.cdm-ev-cta button{ flex: 1; border-radius: 14px; padding: 8px 0; font-size: 12px; font-weight: 800; cursor: pointer; border: .5px solid rgba(var(--fg-rgb),.16); background: rgba(var(--fg-rgb),.06); color: #cfc8de; transition: transform .12s var(--ease); }
 .cdm-ev-cta button:active{ transform: scale(.96); }
 .cdm-ev-cta button.yes.on{ background: #3ED598; border-color: transparent; color: #04342C; }
 .cdm-ev-cta button.maybe.on{ background: rgba(255,214,10,.2); border-color: rgba(255,214,10,.45); color: #FFD60A; }
@@ -2837,7 +2866,7 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-ann-set{ width: 100%; background: none; border: 0; color: #ffd479; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 2px; text-align: left; }
 .cdm-ml-head{ font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--c-text-3); margin: 4px 0 9px; }
 .cdm-memberlist{ display: flex; flex-direction: column; gap: 7px; }
-.cdm-ml-row{ display: flex; align-items: center; gap: 11px; background: rgba(var(--fg-rgb),.04); border: .5px solid rgba(var(--fg-rgb),.08); border-radius: 14px; padding: 8px 11px; }
+.cdm-ml-row{ display: flex; align-items: center; gap: 11px; background: rgba(var(--fg-rgb),.05); border: .5px solid rgba(var(--fg-rgb),.09); border-radius: 16px; padding: 9px 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
 .cdm-ml-av{ width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; background-size: cover; background-position: center; background-color: #2b2440; border: 0; display: flex; align-items: center; justify-content: center; color:var(--c-fg); font-weight: 800; font-size: 14px; cursor: pointer; }
 .cdm-ml-b{ flex: 1; min-width: 0; }
 .cdm-ml-nm{ font-size: 13.5px; font-weight: 700; color:var(--c-fg); }
@@ -2845,11 +2874,11 @@ button.ps-stat:active{ transform: scale(.95); }
 .cdm-ml-role{ font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px; }
 .cdm-ml-role.owner{ background: rgba(255,214,10,.15); color: #ffd479; }
 .cdm-ml-role.co{ background: rgba(168,140,255,.16); color: #bfa8ff; }
-.cdm-ml-more{ background: rgba(var(--fg-rgb),.06); border: .5px solid rgba(var(--fg-rgb),.14); color: #9b94ad; border-radius: 9px; width: 30px; height: 30px; font-size: 15px; cursor: pointer; flex: 0 0 auto; }
-#crewDetailModal .cdm-emoji{ width: 60px; height: 60px; border: 2px solid #0A0713; border-radius: 17px; }
+.cdm-ml-more{ background: rgba(var(--fg-rgb),.06); border: .5px solid rgba(var(--fg-rgb),.14); color: #9b94ad; border-radius: 12px; width: 30px; height: 30px; font-size: 15px; cursor: pointer; flex: 0 0 auto; }
+#crewDetailModal .cdm-emoji{ width: 60px; height: 60px; border: 2px solid #0A0713; border-radius: 16px; }
 #crewDetailModal .cdm-title{ font-size: 22px; }
-.cdm-actions{ display: flex; gap: 8px; padding: 13px var(--s-4) 0; }
-.cdm-actions button{ flex: 1; padding: 11px 0; border-radius: 13px; font-size: 13px; font-weight: 800; cursor: pointer; border: none; }
+.cdm-actions{ display: flex; gap: 8px; padding: 14px var(--s-4) 0; }
+.cdm-actions button{ flex: 1; padding: 13px 0; border-radius: 14px; font-size: 13px; font-weight: 800; cursor: pointer; border: none; }
 .cdm-plan-btn{ background: linear-gradient(135deg,var(--c-violet),var(--c-violet-2)); color:var(--c-fg); }
 .cdm-heimweg-btn{ flex: 0 0 auto; padding: 11px 16px; background: rgba(62,213,152,.16); border: .5px solid rgba(62,213,152,.4); color: #9fe9cb; }
 .cdm-moment-btn{ flex: 0 0 auto; padding: 11px 16px; background: rgba(var(--c-violet-rgb),.18); border: .5px solid var(--c-violet-line); color: var(--c-fg); }
@@ -2863,7 +2892,7 @@ button.ps-stat:active{ transform: scale(.95); }
 .mom-ok-row button{ flex:1; padding:11px 0; border-radius:13px; font-size:13px; font-weight:800; cursor:pointer; border:none; }
 .mom-ok-good{ background:rgba(62,213,152,.18); border:.5px solid rgba(62,213,152,.4)!important; color:#9fe9cb; }
 .mom-ok-need{ background:rgba(var(--c-violet-rgb),.18); border:.5px solid var(--c-violet-line)!important; color:var(--c-fg); }
-.cdm-memberrail{ display: flex; gap: 11px; padding: 14px var(--s-4) 8px; overflow-x: auto; scrollbar-width: none; }
+.cdm-memberrail{ display: flex; flex: none; gap: 11px; padding: 14px var(--s-4) 8px; overflow-x: auto; scrollbar-width: none; }
 .cdm-memberrail::-webkit-scrollbar{ display: none; }
 .cdm-mr-item{ flex: 0 0 auto; text-align: center; width: 58px; }
 .cdm-mr-av{ position: relative; width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background-size: cover; background-position: center; background-color: #2b2440; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color:var(--c-fg); }
@@ -7938,14 +7967,14 @@ body.light :is(
     <div class="cdm-tabs">
       <button class="cdm-tab on" data-cdm-tab="info">Crew</button>
       <button class="cdm-tab" data-cdm-tab="chat">Chat</button>
-      <button class="cdm-tab" data-cdm-tab="map">Map</button>
+      <button class="cdm-tab" data-cdm-tab="gallery">Galerie</button>
+      <button class="cdm-tab" data-cdm-tab="map">Karte</button>
       <button class="cdm-tab" data-cdm-tab="settings">Mehr</button>
     </div>
     <div class="cdm-pane" data-cdm-pane="info">
       <div id="cdmEvents"></div>
-      <div class="cdm-sec-h"><h4>Eure Momente 📸</h4><span class="cdm-mem-count" id="cdmMemCount"></span></div>
-      <div class="cdm-mem-carousel" id="cdmMemGrid"></div>
-      <div class="cdm-mem-dots" id="cdmMemDots"></div>
+      <div class="cdm-sec-h"><h4>Stories ✨</h4><span class="cdm-mem-count" id="cdmMemCount"></span></div>
+      <div class="cdm-stories" id="cdmStoriesRow"></div>
       <input type="file" id="cdmMemFile" accept="image/*" hidden/>
       <div class="cdm-sec-h"><h4>Crew-Puls ⚡</h4></div>
       <div id="cdmPuls"></div>
@@ -7960,6 +7989,9 @@ body.light :is(
         <textarea class="dm-input" id="cdmInput" placeholder="Nachricht an Crew …" rows="1" maxlength="2000"></textarea>
         <button class="dm-send" id="cdmSend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
       </div>
+    </div>
+    <div class="cdm-pane" data-cdm-pane="gallery">
+      <div class="cdm-gallery-grid" id="cdmGalleryGrid"></div>
     </div>
     <div class="cdm-pane" data-cdm-pane="map">
       <div class="cdm-map" id="cdmMap"></div>
@@ -8001,6 +8033,11 @@ body.light :is(
 </div>
 
 <!-- Crew v3: generisches Aktions-Sheet (Verwaltung, Editoren) -->
+<div class="cdm-photoview" id="cdmPhotoView">
+  <button class="cdm-photoview-x" id="cdmPhotoViewX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  <img id="cdmPhotoViewImg" src="" alt=""/>
+  <div class="cdm-photoview-cap" id="cdmPhotoViewCap"></div>
+</div>
 <div class="cdm-sheet" id="cdmSheet">
   <div class="cdm-sheet-card" id="cdmSheetCard"></div>
 </div>
@@ -18318,20 +18355,9 @@ body.light :is(
     };
   }
   async function renderCrewVibe(crew){
-    const host = $('cdmCrewVibe'); if (!host || !crew) return;
-    let tags = [];
-    try{ const r = await sb.rpc('get_crew_vibe', { p_crew: crew.id }); const v = (r && r.data) || {}; tags = Array.isArray(v.tags) ? v.tags : []; }catch(_){}
-    if (!tags.length){ host.hidden = true; host.innerHTML = ''; return; }
-    host.hidden = false;
-    const counts = {}; tags.forEach(t => { const c = (typeof _intCat === 'function') ? _intCat(t) : null; if (c) counts[c] = (counts[c] || 0) + 1; });
-    let topCat = null, topN = 0; for (const k in counts){ if (counts[k] > topN){ topN = counts[k]; topCat = k; } }
-    const cat = (topCat && typeof VIBE_CATS !== 'undefined' && VIBE_CATS[topCat]) || { label: 'Crew', emoji: '✨', c: '236,72,153' };
-    const persona = cat.emoji + ' ' + (topCat ? (cat.label + '-Crew') : 'Eure Crew');
-    host.style.setProperty('--vh', cat.c);
-    const summary = (cdmFull && cdmFull.vibe_summary) ? '<div class="cdm-cv-sum">' + esc(cdmFull.vibe_summary) + '</div>' : '';
-    host.innerHTML = '<div class="cdm-cv-title">' + esc(persona) + '</div>' + summary +
-      '<div class="cdm-cv-chips">' + tags.slice(0,6).map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' +
-      '<div class="cdm-cv-note">✨ ' + (cdmFull && cdmFull.vibe_summary ? 'KI-Vibe' : 'automatisch') + ' aus Interessen, Aktivität &amp; Zusammenhalt</div>';
+    const host = $('cdmCrewVibe'); if (!host) return;
+    /* Crew-Redesign 2026-06-19: fake Auto-Vibe-Tags („Outdoor-Typ-Crew … automatisch aus Interessen") raus — wirkten generiert + kaputt bei kleinen Crews. */
+    host.hidden = true; host.innerHTML = '';
   }
   function renderCdmMemberRail(){
     const host = $('cdmMemberRail'); if (!host) return;
@@ -18408,20 +18434,23 @@ body.light :is(
     }, 450);
     const isOwner = crew.owner_id === user.id;
     function fmtDt(t){ if (!t) return null; const d = new Date(t); return d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr'; }
-    function durTxt(){ if (!crew.event_at || !crew.event_end_at) return null; const h = Math.round((new Date(crew.event_end_at) - new Date(crew.event_at)) / 3600000); return h > 48 ? Math.round(h/24) + ' Tage' : h + ' Std'; }
+    /* Crew-Redesign 2026-06-19: kein WAS/START/DAUER/WO/WER-Formular mehr. Nur gefuellte Infos als saubere Karte; Bearbeiten laeuft ueber den Admin-Bereich (Mehr). */
     const rows = [
-      { k: 'Was',    v: crew.description ? esc(crew.description) : null, ek: 'description' },
-      { k: 'Start',  v: fmtDt(crew.event_at), ek: 'event' },
-      { k: 'Dauer',  v: durTxt(), ek: 'event' },
-      { k: 'Wo',     v: crew.location_name ? esc(crew.location_name) : null, ek: 'location' },
-      { k: 'Wer',    v: '<span id="cdmWho">' + (Number(crew.member_count) === 1 ? '1 Mitglied' : (crew.member_count || 0) + ' Mitglieder') + '</span>', ek: null }
-    ];
-    host.innerHTML = rows.map(r => {
-      const has = !!r.v;
-      const edit = (isOwner && r.ek) ? ' <button class="cdm-info-edit" data-ek="' + r.ek + '">' + (has ? 'ändern' : '+ hinzufügen') + '</button>' : '';
-      if (!has && !isOwner) return '';
-      return '<div class="cdm-info-row"><span class="cdm-info-k">' + r.k + '</span><span class="cdm-info-v">' + (r.v || '<i>—</i>') + edit + '</span></div>';
-    }).join('');
+      { k: 'Was',  v: crew.description ? esc(crew.description) : null },
+      { k: 'Wann', v: fmtDt(crew.event_at) },
+      { k: 'Wo',   v: crew.location_name ? esc(crew.location_name) : null }
+    ].filter(r => r.v);
+    let html = '';
+    if (rows.length){
+      html += '<div style="background:rgba(255,255,255,.04);border:.5px solid rgba(255,255,255,.07);border-radius:16px;padding:2px 14px;margin:10px 0">' +
+        rows.map(r => '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:13px;border-bottom:.5px solid rgba(255,255,255,.05)"><span style="color:var(--c-text-3)">' + r.k + '</span><b style="color:#fff;font-weight:700;text-align:right">' + r.v + '</b></div>').join('') + '</div>';
+    }
+    html += '<div class="cdm-info-who" id="cdmWho" style="font-size:13px;color:var(--c-text-3);margin:10px 2px 2px">' + (Number(crew.member_count) === 1 ? '1 Mitglied' : (crew.member_count || 0) + ' Mitglieder') + '</div>';
+    if (isOwner){
+      html += '<button id="cdmInfoEdit" type="button" style="width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px dashed rgba(168,140,255,.4);background:rgba(139,92,246,.06);color:#A88CFF;font-size:13px;font-weight:700;cursor:pointer">Crew-Infos bearbeiten</button>';
+    }
+    host.innerHTML = html;
+    if (isOwner){ const eb = $('cdmInfoEdit'); if (eb) eb.onclick = () => { $$('.cdm-tab').forEach(b => b.classList.toggle('on', b.dataset.cdmTab === 'settings')); $$('.cdm-pane').forEach(p => p.classList.toggle('on', p.dataset.cdmPane === 'settings')); const ap = $('apMeta'); if (ap){ try{ ap.click(); }catch(_){} } }; }
     /* „Wer kommt heute" aus Check-ins anreichern */
     try{
       const r = await sb.rpc('get_crew_checkins', { p_groups: [crew.id] });
@@ -18431,102 +18460,86 @@ body.light :is(
         if (who) who.innerHTML = (Number(crew.member_count) === 1 ? '1 Mitglied' : (crew.member_count || 0) + ' Mitglieder') + ' · <b style="color:#6EE7B7">' + d.in_count + ' heute dabei</b>' + (d.maybe_count ? ' · ' + d.maybe_count + ' vielleicht' : '');
       }
     }catch(_){}
-    /* Owner-Edits (bewusst leichtgewichtig: prompt) */
-    host.querySelectorAll('.cdm-info-edit').forEach(b => b.onclick = async () => {
-      const ek = b.dataset.ek;
-      try{
-        if (ek === 'description'){
-          const v = prompt('Was ist diese Crew? (z. B. „Southside 2026 — unser Camp")', crew.description || ''); if (v === null) return;
-          await sb.rpc('update_crew_meta', { p_crew: crew.id, p_description: v.trim() }); crew.description = v.trim();
-        } else if (ek === 'location'){
-          const v = prompt('Wo findet es statt?', crew.location_name || ''); if (v === null) return;
-          await sb.rpc('update_crew_meta', { p_crew: crew.id, p_location: v.trim() }); crew.location_name = v.trim();
-        } else if (ek === 'event'){
-          const s = prompt('Start (z. B. 2026-06-19 14:00)', crew.event_at ? crew.event_at.slice(0,16).replace('T',' ') : ''); if (s === null) return;
-          const e2 = prompt('Ende (z. B. 2026-06-22 12:00) — leer lassen wenn offen', crew.event_end_at ? crew.event_end_at.slice(0,16).replace('T',' ') : '');
-          const sd = s.trim() ? new Date(s.trim().replace(' ','T')) : null;
-          const ed = (e2 || '').trim() ? new Date(e2.trim().replace(' ','T')) : null;
-          if (sd && isNaN(sd)) { toast('Start-Datum unverständlich'); return; }
-          await sb.rpc('update_crew_meta', { p_crew: crew.id, p_event_at: sd ? sd.toISOString() : null, p_event_end_at: (ed && !isNaN(ed)) ? ed.toISOString() : null });
-          if (sd) crew.event_at = sd.toISOString();
-          if (ed && !isNaN(ed)) crew.event_end_at = ed.toISOString();
-        }
-        renderCdmInfo(crew); renderMyCrewsList();
-      }catch(err){ toast('Konnte nicht speichern: ' + (err.message || err)); }
-    });
   }
   /* V5: „Eure Erinnerungen" — Memories mit Freemium (30 Fotos frei pro Crew) */
   const MEM_FREE_LIMIT = 30;
   /* Crew v3: Momente als Insta-Swipe-Carousel (scroll-snap) + Herz-Reactions */
   async function renderCrewMemories(crew){
-    const grid = $('cdmMemGrid'), cnt = $('cdmMemCount'), dots = $('cdmMemDots'); if (!grid) return;
-    grid.innerHTML = '<div class="spinner" style="margin:14px auto"></div>';
     let rows = [];
     try{ const r = await sb.rpc('get_crew_memories_full', { p_crew: crew.id }); rows = (r && r.data) || []; }catch(_){}
     cdmMemRows = rows;
-    renderCdmStats();
-    const total = rows.length;
-    if (cnt) cnt.textContent = total ? (total + ' · ← wischen →') : '';
-    const atLimit = total >= MEM_FREE_LIMIT;
-    const addTile = atLimit
-      ? '<button class="cdm-mem-addcard" id="cdmMemAdd"><span class="cdm-plus-lock">🔒</span><span>Mehr mit<br/>crew.+</span></button>'
-      : '<button class="cdm-mem-addcard" id="cdmMemAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Moment<br/>teilen</span></button>';
-    grid.innerHTML = rows.map(m => {
-      const nm = (m.name || 'Crew').split(' ')[0];
-      const canDel = m.user_id === user.id || crew.owner_id === user.id;
-      return '<div class="cdm-mem-card" style="background-image:url(' + esc(m.image_url) + ')" data-mid="' + m.id + '">' +
-        (canDel ? '<button class="cdm-mem-del" data-del="' + m.id + '">✕</button>' : '') +
-        '<div class="cdm-mem-cap">' + (m.caption ? '<b>' + esc(m.caption) + '</b>' : '<b>' + esc(nm) + '</b>') +
-          '<span>von ' + esc(nm) + (m.created_at ? ' · ' + timeAgo(m.created_at) : '') + '</span></div>' +
-        '<button class="cdm-mem-like' + (m.mine ? ' on' : '') + '" data-like="' + m.id + '">' + (m.mine ? '♥' : '♡') + ' <span>' + (m.reactions || 0) + '</span></button>' +
-      '</div>';
-    }).join('') + addTile +
-      (!rows.length ? '<div class="cdm-mem-empty" style="grid-column:auto;align-self:center;padding-left:8px">Noch keine Momente — teilt Fotos von eurem letzten Mal 📸</div>' : '');
-    /* Dots wie bei Insta */
-    if (dots){
-      const n = Math.min(rows.length, 8);
-      dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => '<i' + (i === 0 ? ' class="on"' : '') + '></i>').join('') : '';
-      grid.onscroll = () => {
-        const cards = grid.querySelectorAll('.cdm-mem-card');
-        if (!cards.length) return;
-        const w = cards[0].offsetWidth + 8;
-        const idx = Math.min(Math.round(grid.scrollLeft / w), n - 1);
-        dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === idx));
+    try{ renderCdmStats(); }catch(_){}
+    const mf = $('cdmMemFile');
+    if (mf && !mf._wired){
+      mf._wired = true;
+      mf.onchange = async (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f || !cdmCurrent) return;
+        toast('Lädt hoch …');
+        try{
+          const url = await uploadHotspotPhoto(f);
+          const r = await sb.rpc('add_crew_memory', { p_crew: cdmCurrent.id, p_image: url });
+          if (r && r.error) throw r.error;
+          hap('medium'); toast('📸 Moment geteilt', null, null, 'success');
+          renderCrewMemories(cdmCurrent);
+        }catch(err){
+          if (String(err.message || err).includes('MEMORY_LIMIT')) openMemUpsell();
+          else toast('Upload fehlgeschlagen: ' + (err.message || err));
+        }
+        e.target.value = '';
       };
     }
-    /* Herz: optimistisch togglen, Server entscheidet */
-    grid.querySelectorAll('[data-like]').forEach(b => b.addEventListener('click', async (e) => {
-      e.stopPropagation(); hap('light');
-      try{
-        const r = await sb.rpc('toggle_memory_reaction', { p_memory: b.dataset.like });
-        const d = (r && r.data) || {};
-        b.classList.toggle('on', !!d.mine);
-        b.innerHTML = (d.mine ? '♥' : '♡') + ' <span>' + (d.count || 0) + '</span>';
-      }catch(_){ toast('Nicht erlaubt'); }
+    renderCdmStories(crew, rows);
+    renderCdmGallery(crew, rows);
+  }
+  function cdmAddMoment(){
+    if ((cdmMemRows || []).length >= MEM_FREE_LIMIT){ openMemUpsell(); return; }
+    const f = $('cdmMemFile'); if (f) f.click();
+  }
+  /* Stories-Reihe (Crew-Tab): Momente als Ringe, ephemer-Optik, tippen oeffnet das Foto */
+  function renderCdmStories(crew, rows){
+    const host = $('cdmStoriesRow'); const cnt = $('cdmMemCount'); if (!host) return;
+    if (cnt) cnt.textContent = rows.length ? String(rows.length) : '';
+    let html = '<div class="cdm-story" data-storyadd="1"><div class="cdm-story-ring add"><div class="cdm-story-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div><div class="cdm-story-nm">deine</div></div>';
+    html += rows.map(m => {
+      const nm = (m.name || 'Crew').split(' ')[0];
+      const av = m.image_url ? "background-image:url('" + esc(m.image_url) + "')" : '';
+      return '<div class="cdm-story" data-storyid="' + esc(m.id) + '"><div class="cdm-story-ring"><div class="cdm-story-av" style="' + av + '"></div></div><div class="cdm-story-nm">' + esc(nm) + '</div></div>';
+    }).join('');
+    host.innerHTML = html;
+    const add = host.querySelector('[data-storyadd]'); if (add) add.onclick = cdmAddMoment;
+    host.querySelectorAll('[data-storyid]').forEach(s => s.addEventListener('click', () => {
+      const m = (cdmMemRows || []).find(x => String(x.id) === s.dataset.storyid); if (m) openCdmPhoto(m);
     }));
-    $('cdmMemAdd').onclick = () => {
-      if (atLimit){ openMemUpsell(); return; }
-      $('cdmMemFile').click();
-    };
-    $('cdmMemFile').onchange = async (e) => {
-      const f = e.target.files && e.target.files[0]; if (!f) return;
-      toast('Lädt hoch …');
-      try{
-        const url = await uploadHotspotPhoto(f);
-        const r = await sb.rpc('add_crew_memory', { p_crew: crew.id, p_image: url });
-        if (r && r.error) throw r.error;
-        hap('medium'); toast('📸 Erinnerung gespeichert', null, null, 'success');
-        renderCrewMemories(crew);
-      }catch(err){
-        if (String(err.message || err).includes('MEMORY_LIMIT')) openMemUpsell();
-        else toast('Upload fehlgeschlagen: ' + (err.message || err));
-      }
-      e.target.value = '';
-    };
-    grid.querySelectorAll('[data-del]').forEach(b => b.onclick = async (e) => {
-      e.stopPropagation();
+  }
+  /* Galerie-Tab: alle Momente als Grid (dauerhaft) */
+  function renderCdmGallery(crew, rows){
+    const host = $('cdmGalleryGrid'); if (!host) return;
+    if (!rows.length){
+      host.innerHTML = '<div class="cdm-mem-emptycard" id="cdmGalAdd" style="grid-column:1/-1;cursor:pointer"><span class="cdm-mem-emptyic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="cdm-mem-emptytx"><b>Noch keine Momente</b><small>Eure Stories landen hier dauerhaft</small></span></div>';
+      const ga = $('cdmGalAdd'); if (ga) ga.onclick = cdmAddMoment;
+      return;
+    }
+    host.innerHTML = rows.map(m => {
+      const canDel = m.user_id === user.id || crew.owner_id === user.id;
+      return '<div class="cdm-gtile" data-gid="' + esc(m.id) + '" style="background-image:url(' + esc(m.image_url) + ')">' + (canDel ? '<button class="cdm-mem-del" data-del="' + esc(m.id) + '">✕</button>' : '') + '</div>';
+    }).join('');
+    host.querySelectorAll('.cdm-gtile').forEach(t => t.addEventListener('click', (e) => {
+      if (e.target.closest('[data-del]')) return;
+      const m = (cdmMemRows || []).find(x => String(x.id) === t.dataset.gid); if (m) openCdmPhoto(m);
+    }));
+    host.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async (e) => {
+      e.stopPropagation(); try{ hap('light'); }catch(_){}
       try{ await sb.rpc('delete_crew_memory', { p_id: b.dataset.del }); renderCrewMemories(crew); }catch(_){}
-    });
+    }));
+  }
+  function openCdmPhoto(m){
+    const v = $('cdmPhotoView'); if (!v) return;
+    const img = $('cdmPhotoViewImg'); if (img) img.src = m.image_url || '';
+    const cap = $('cdmPhotoViewCap');
+    if (cap){ const nm = (m.name || 'Crew').split(' ')[0]; cap.innerHTML = (m.caption ? '<b>' + esc(m.caption) + '</b><br/>' : '') + 'von ' + esc(nm) + (m.created_at ? ' · ' + timeAgo(m.created_at) : ''); }
+    v.classList.add('show');
+    const x = $('cdmPhotoViewX'); if (x) x.onclick = () => v.classList.remove('show');
+    v.onclick = (e) => { if (e.target === v) v.classList.remove('show'); };
   }
   /* Freemium-Upsell (Stufe 1: nur Vormerken — kein Payment vor 1.000 aktiven Usern, Panel-Veto) */
   function openMemUpsell(){
@@ -18547,7 +18560,7 @@ body.light :is(
         : allMsgs;
       const host = $('cdmThread');
       if (!msgs.length){
-        host.innerHTML = '<div class="dm-empty" style="text-align:center;padding:30px 20px;color:var(--c-text-3)"><img loading="lazy" decoding="async" class="emo3d" style="width:42px;height:42px;margin-bottom:8px" src="/img/fluentui/Speech%20balloon/3D/speech_balloon_3d.png" alt=""/><div style="font-weight:600;color:#fff;margin-bottom:4px">Schreib etwas.</div><div style="font-size:12px">Kurze Nachrichten reichen.</div></div>';
+        host.innerHTML = '<div class="cdm-mem-emptycard" style="cursor:default;margin:16px"><span class="cdm-mem-emptyic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span class="cdm-mem-emptytx"><b>Schreib etwas</b><small>Kurze Nachrichten reichen</small></span></div>';
         return;
       }
       let html = '', lastDay = '', prevSender = null;
@@ -18613,19 +18626,29 @@ body.light :is(
   }
   /* ===== Crew v3: Hero, Stats, Events, Puls, Sheets, Admin ===== */
   let cdmEvents = [], cdmMemRows = [], cdmEventChannel = null, cevCurrent = null;
-  function cdmIsAdmin(){ return cdmFull && (cdmFull.my_role === 'owner' || cdmFull.my_role === 'admin' || cdmFull.my_role === 'coadmin'); }
+  function cdmIsAdmin(){
+    const c = cdmFull || cdmCurrent;
+    if (c && (c.my_role === 'owner' || c.my_role === 'admin' || c.my_role === 'coadmin')) return true;
+    /* v2-Fallback: get_crew_full (alte text-id) liefert null fuer uuid-Crews → Owner direkt pruefen */
+    return !!(cdmCurrent && cdmCurrent.owner_id && user && cdmCurrent.owner_id === user.id);
+  }
   function renderCdmHeroV3(crew){
     const hero = $('cdmHero'); if (!hero) return;
     hero.hidden = false;
     const img = crew.banner_url || crew.photo_url;
+    const bbHTML = '<button class="cdm-banner-btn" id="cdmBannerBtn" hidden type="button">🖼 Banner</button>';
     if (img){
+      hero.classList.remove('cdm-hero--empty');
       hero.style.background = '';
       hero.style.backgroundImage = 'url(' + img + ')';
       hero.style.backgroundSize = 'cover'; hero.style.backgroundPosition = 'center';
+      hero.innerHTML = bbHTML;
     } else {
       const c = crew.cover_color || '139,92,246';
+      hero.classList.add('cdm-hero--empty');
       hero.style.backgroundImage = '';
-      hero.style.background = 'linear-gradient(140deg, rgba(' + c + ',.85) 0%, rgba(' + c + ',.35) 45%, #150f24 100%)';
+      hero.style.background = 'linear-gradient(140deg, rgba(' + c + ',.8) 0%, rgba(' + c + ',.32) 55%, #140e24 100%)';
+      hero.innerHTML = bbHTML;
     }
     const bb = $('cdmBannerBtn');
     if (bb){
@@ -18817,7 +18840,7 @@ body.light :is(
     let rows = [];
     try{ const r = await sb.rpc('get_crew_activity', { p_crew: cdmCurrent.id, p_limit: 12 }); rows = (r && r.data) || []; }catch(_){}
     if (!rows.length){
-      host.innerHTML = '<div class="cdm-puls-empty">Noch ruhig hier — startet einen Plan oder teilt einen Moment ⚡</div>';
+      host.innerHTML = '<div class="cdm-mem-emptycard" style="cursor:default"><span class="cdm-mem-emptyic">⚡</span><span class="cdm-mem-emptytx"><b>Noch ruhig hier</b><small>Startet einen Plan oder teilt einen Moment, dann läuft der Puls</small></span></div>';
       return;
     }
     const K = {
